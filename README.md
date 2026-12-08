@@ -1,16 +1,34 @@
-# React + Vite
+# Avotu — Хроники Увядающего Мира
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Сайт тёмного фэнтези-романа **Avotu**: https://avotu-book.vercel.app/
 
-Currently, two official plugins are available:
+27 глав на русском и английском, озвучка глав 1–24, галерея персонажей, лор мира и страница **Avotu Learn** для изучения английского по тексту книги.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Структура
 
-## React Compiler
+- `src/App.jsx` — основной сайт книги (главы, персонажи, лор, комикс)
+- `src/LearnApp.jsx` — Avotu Learn (`learn.html`)
+- `public/content/{ru,en}/` — тексты глав, `book_index.json`, `characters.json`, `lore.json` в JSON
+- `public/audio/{ru,en}/` — озвучка глав (`chapter-N.mp3`)
+- `public/characters/` — референсы и аватары персонажей
+- `api/tts.js` — серверная озвучка (Edge TTS)
+- `scripts/` — скрипты генерации аудио глав
+- `dataset/` — датасет изображений Авоту для генерации артов
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Разработка
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev     # локальный сервер
+npm run build   # сборка в dist/
+npm run lint
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Публикация новой главы
+
+1. Добавить `public/content/ru/chapter-N.json` и `public/content/en/chapter-N.json` (`{ "title": "...", "paragraphs": [...] }`).
+2. Добавить главу в оба `book_index.json` — название должно совпадать с названием внутри файла главы.
+3. Положить озвучку в `public/audio/{ru,en}/chapter-N.mp3` и поднять `LAST_AUDIO_CHAPTER` в `src/App.jsx`.
+4. Добавить главу в `public/sitemap.xml`.
+
+Деплой — Vercel, автоматически из ветки `main`. Маршруты глав вида `/chapter/N` обслуживаются через `vercel.json`.

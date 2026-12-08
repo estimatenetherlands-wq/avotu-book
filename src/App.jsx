@@ -27,7 +27,8 @@ const COPY = {
     seoTitle: 'О проекте Avotu',
     seoText:
       'Добро пожаловать в мир Avotu — эпическую дарк-фэнтези сагу, доступную для чтения онлайн бесплатно. Это хроники огненного эльфа, людей из другого мира и тех, кто пытается сохранить человечность в мире пепла.',
-    audioMissing: 'Озвучка этой главы еще готовится. Подождите пару минут.',
+    audioMissing: 'Озвучка этой главы пока не готова.',
+    comicSoon: 'Комикс пока готовится. Загляните позже.',
     learnModeOn: 'Режим обучения: Вкл 🎓',
     learnModeOff: 'Режим обучения: Выкл 🎓',
     learnInstructions: 'Нажмите на слово или выделите фразу для дословного перевода.'
@@ -57,7 +58,8 @@ const COPY = {
     seoTitle: 'About Avotu Project',
     seoText:
       'Welcome to the world of Avotu, an epic dark fantasy saga available to read online for free. These are chronicles of a fire elf, people from another world, and survivors trying to keep their humanity in a world of ash.',
-    audioMissing: 'The audio for this chapter is still being prepared. Please wait a little.',
+    audioMissing: 'Audio for this chapter is not ready yet.',
+    comicSoon: 'The comic is still in the works. Please check back later.',
     learnModeOn: 'Learn Mode: On 🎓',
     learnModeOff: 'Learn Mode: Off 🎓',
     learnInstructions: 'Click any word or highlight a phrase for literal translation.'
@@ -75,35 +77,64 @@ function normaliseAlias(value, lang) {
   return value.toLocaleLowerCase(lang === 'ru' ? 'ru-RU' : 'en-US');
 }
 
-function buildRouteHash(route) {
-  if (route.view === 'CHAPTER') return `#chapter-${route.index + 1}`;
-  if (route.view === 'LORE') return '#lore';
-  if (route.view === 'CHARACTERS' && route.characterId) return `#characters/${encodeURIComponent(route.characterId)}`;
-  if (route.view === 'CHARACTERS') return '#characters';
-  if (route.view === 'COMIC') return '#comic';
-  return '#home';
+// Chapters with published audio (public/audio/{ru,en}/chapter-N.mp3).
+// Bump this when audio for new chapters is uploaded.
+const LAST_AUDIO_CHAPTER = 24;
+
+function buildRoutePath(route, lang) {
+  let path = '/';
+  if (route.view === 'CHAPTER') path = `/chapter/${route.index + 1}`;
+  else if (route.view === 'LORE') path = '/lore';
+  else if (route.view === 'CHARACTERS' && route.characterId) path = `/characters/${encodeURIComponent(route.characterId)}`;
+  else if (route.view === 'CHARACTERS') path = '/characters';
+  else if (route.view === 'COMIC') path = '/comic';
+  return lang === 'en' ? `${path}?lang=en` : path;
+}
+
+function parseRoutePath(pathname) {
+  const chapterMatch = pathname.match(/^\/chapter\/(\d+)\/?$/);
+  if (chapterMatch) return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
+  if (pathname === '/lore') return { view: 'LORE' };
+  if (pathname === '/characters') return { view: 'CHARACTERS' };
+  if (pathname === '/comic') return { view: 'COMIC' };
+  const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
+  if (characterMatch) return { view: 'CHARACTERS', characterId: decodeURIComponent(characterMatch[1]) };
+  return null;
 }
 
 function parseRouteHash(hash) {
   const cleanHash = hash.replace(/^#/, '');
   const chapterMatch = cleanHash.match(/^chapter-(\d+)$/);
-
-  if (chapterMatch) {
-    return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
-  }
-
+  if (chapterMatch) return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
   if (cleanHash === 'lore') return { view: 'LORE' };
   if (cleanHash === 'characters') return { view: 'CHARACTERS' };
   if (cleanHash === 'comic') return { view: 'COMIC' };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
   }
-
   return { view: 'HOME' };
 }
 
+function parseCurrentRoute() {
+  // Old shared links used hash routes (#chapter-1); keep them working.
+  if (window.location.hash && window.location.hash !== '#home') {
+    return parseRouteHash(window.location.hash);
+  }
+  return parseRoutePath(window.location.pathname) || { view: 'HOME' };
+}
+
+function getInitialLang() {
+  const fromUrl = new URLSearchParams(window.location.search).get('lang');
+  if (fromUrl === 'en' || fromUrl === 'ru') return fromUrl;
+  try {
+    const saved = localStorage.getItem('avotu_lang');
+    if (saved === 'en' || saved === 'ru') return saved;
+  } catch { /* localStorage unavailable */ }
+  return 'ru';
+}
+
 function App() {
-  const [lang, setLang] = useState('ru');
+  const [lang, setLang] = useState(getInitialLang);
   const [view, setView] = useState('HOME');
   const [bookIndex, setBookIndex] = useState(null);
   const [characters, setCharacters] = useState([]);
@@ -171,8 +202,21 @@ function App() {
   function writeRoute(route, options = {}) {
     const routeState = { avotuRoute: true, ...route };
     const method = options.replace ? 'replaceState' : 'pushState';
-    window.history[method](routeState, '', buildRouteHash(routeState));
+    window.history[method](routeState, '', buildRoutePath(routeState, lang));
   }
+
+  function changeLang(nextLang) {
+    setLang(nextLang);
+    try { localStorage.setItem('avotu_lang', nextLang); } catch { /* ignore */ }
+    const url = new URL(window.location.href);
+    if (nextLang === 'en') url.searchParams.set('lang', 'en');
+    else url.searchParams.delete('lang');
+    window.history.replaceState(window.history.state, '', url);
+  }
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   function rememberCurrentScroll() {
     if (view === 'CHAPTER' && currentIdx !== null) {
@@ -246,7 +290,7 @@ function App() {
 
     const route = window.history.state?.avotuRoute
       ? window.history.state
-      : parseRouteHash(window.location.hash);
+      : parseCurrentRoute();
 
     routeReadyRef.current = true;
     writeRoute(route, { replace: true });
@@ -260,7 +304,7 @@ function App() {
     const handlePopState = (event) => {
       const route = event.state?.avotuRoute
         ? event.state
-        : parseRouteHash(window.location.hash);
+        : parseCurrentRoute();
 
       applyRoute(route, { skipHistory: true });
     };
@@ -816,11 +860,11 @@ function App() {
       <header className="header">
         <div className="top-bar">
           <div className="lang-switcher">
-            <button className={lang === 'ru' ? 'active' : ''} onClick={() => setLang('ru')}>
+            <button className={lang === 'ru' ? 'active' : ''} onClick={() => changeLang('ru')}>
               RU
             </button>
             <span className="divider">|</span>
-            <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>
+            <button className={lang === 'en' ? 'active' : ''} onClick={() => changeLang('en')}>
               EN
             </button>
           </div>
@@ -843,9 +887,11 @@ function App() {
           <button className={`nav-link ${view === 'CHARACTERS' ? 'active' : ''}`} onClick={openCharacters}>
             {t.characters}
           </button>
-          <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} onClick={openComic}>
-            {t.comic}
-          </button>
+          {comicIssue?.pages?.length > 0 && (
+            <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} onClick={openComic}>
+              {t.comic}
+            </button>
+          )}
         </nav>
       </header>
 
@@ -873,7 +919,7 @@ function App() {
           <section className="comic-reader">
             <div className="comic-heading">
               <h2 className="chapter-title">{comicIssue?.title || t.comic}</h2>
-              <p>{t.comicIntro}</p>
+              <p>{comicIssue?.pages?.length > 0 ? t.comicIntro : t.comicSoon}</p>
             </div>
 
             <div className="comic-pages">
@@ -898,12 +944,12 @@ function App() {
                 <button
                   className={`tts-btn ${isReading ? 'reading' : ''} ${ttsLoading ? 'loading' : ''}`}
                   onClick={toggleSpeech}
-                  disabled={ttsLoading}
+                  disabled={ttsLoading || currentIdx >= LAST_AUDIO_CHAPTER}
                   type="button"
-                  aria-label={ttsLoading ? t.generating : isReading ? t.stop : t.listen}
+                  aria-label={currentIdx >= LAST_AUDIO_CHAPTER ? t.audioMissing : ttsLoading ? t.generating : isReading ? t.stop : t.listen}
                 >
                   <span className="tts-icon">{ttsLoading ? '...' : isReading ? '■' : '♪'}</span>
-                  <span className="tts-tooltip">{ttsLoading ? t.generating : isReading ? t.stop : t.listen}</span>
+                  <span className="tts-tooltip">{currentIdx >= LAST_AUDIO_CHAPTER ? t.audioMissing : ttsLoading ? t.generating : isReading ? t.stop : t.listen}</span>
                 </button>
 
                 {lang === 'en' && (

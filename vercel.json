@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/chapter/:n",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/lore",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/characters",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/characters/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/comic",
+      "destination": "/index.html"
+    }
+  ]
+}
