@@ -12,7 +12,7 @@ const COPY = {
     prev: 'Предыдущая глава',
     next: 'Следующая глава',
     author: 'Автор',
-    telegram: 'Телеграм-канал',
+    telegram: 'Telegram: Mays Netherlands Life',
     subscribe: 'Уведомлять о новых главах',
     views: 'просмотров',
     likes: 'лайков',
@@ -44,7 +44,7 @@ const COPY = {
     prev: 'Previous Chapter',
     next: 'Next Chapter',
     author: 'Author',
-    telegram: 'Join Telegram',
+    telegram: 'Telegram: Mays Netherlands Life',
     subscribe: 'Notify me about new chapters',
     views: 'views',
     likes: 'likes',
@@ -1110,7 +1110,7 @@ function App() {
           </button>
         </div>
         <div className="footer-actions">
-          <a href="https://t.me/avotubook" target="_blank" rel="noopener noreferrer" className="social-btn telegram">
+          <a href="https://t.me/+DvrrPepDmjphMDli" target="_blank" rel="noopener noreferrer" className="social-btn telegram">
             <span>{t.telegram}</span>
           </a>
           <a href="https://www.instagram.com/mays_csq?igsh=Zmh6aGo3cG42OHk4" target="_blank" rel="noopener noreferrer" className="social-btn instagram">
