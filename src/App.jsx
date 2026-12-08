@@ -1116,6 +1116,9 @@ function App() {
           <a href="https://www.instagram.com/mays_csq?igsh=Zmh6aGo3cG42OHk4" target="_blank" rel="noopener noreferrer" className="social-btn instagram">
             <span>Instagram</span>
           </a>
+          <a href="https://www.tiktok.com/@maysauthor" target="_blank" rel="noopener noreferrer" className="social-btn tiktok">
+            <span>TikTok</span>
+          </a>
         </div>
       </footer>
 
