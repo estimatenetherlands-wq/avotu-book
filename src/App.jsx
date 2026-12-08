@@ -436,17 +436,9 @@ function App() {
     setVisibleParallelParagraphs({});
 
     const chapterPath = `/content/${lang}/${chapter.file.replace('/content/', '')}`;
-    const totalChapters = bookIndex.chapters.length;
-    const reverseIdx = totalChapters - index;
-    const baseViews = 1200 + reverseIdx * 120 + (index % 3) * 45;
-    const baseLikes = 120 + reverseIdx * 15 + (index % 2) * 8;
     const chapterId = `v5_chapter_${index + 1}`;
     const likedChapters = JSON.parse(localStorage.getItem('avotu_v5_likes') || '[]');
-    const isLiked = likedChapters.includes(chapterId);
-
-    setViews(baseViews);
-    setHasLiked(isLiked);
-    setLikes(isLiked ? baseLikes + 1 : baseLikes);
+    setHasLiked(likedChapters.includes(chapterId));
 
     const promises = [
       fetch(chapterPath).then((res) => {
@@ -615,7 +607,6 @@ function App() {
     const likedChapters = JSON.parse(localStorage.getItem('avotu_v5_likes') || '[]');
     likedChapters.push(chapterKey);
 
-    setLikes((prev) => (prev || 0) + 1);
     setHasLiked(true);
     localStorage.setItem('avotu_v5_likes', JSON.stringify(likedChapters));
   };
@@ -993,16 +984,19 @@ function App() {
             })}
 
             <div className="chapter-stats-footer">
-              <div className="stat-item">
-                <span className="stat-icon">◈</span>
-                <span className="stat-value">{views !== null ? views : '...'}</span>
-                <span className="stat-label">{t.views}</span>
-              </div>
               <button className={`like-btn ${hasLiked ? 'active' : ''}`} onClick={handleLike} disabled={hasLiked}>
                 <span className="stat-icon">{hasLiked ? '♥' : '♡'}</span>
-                <span className="stat-value">{likes !== null ? likes : '...'}</span>
-                <span className="stat-label">{t.likes}</span>
+                <span className="stat-label">{hasLiked ? (lang === 'ru' ? 'Спасибо!' : 'Thank you!') : (lang === 'ru' ? 'Понравилась глава?' : 'Liked this chapter?')}</span>
               </button>
+              <a href="https://t.me/+DvrrPepDmjphMDli" target="_blank" rel="noopener noreferrer" className="like-btn">
+                <span className="stat-label">Telegram</span>
+              </a>
+              <a href="https://www.tiktok.com/@maysauthor" target="_blank" rel="noopener noreferrer" className="like-btn">
+                <span className="stat-label">TikTok</span>
+              </a>
+              <a href="https://author.today/work/699028" target="_blank" rel="noopener noreferrer" className="like-btn">
+                <span className="stat-label">Author.Today</span>
+              </a>
             </div>
 
             <div className="nav-buttons">
