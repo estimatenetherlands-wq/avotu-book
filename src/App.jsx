@@ -31,7 +31,8 @@ const COPY = {
     comicSoon: 'Комикс пока готовится. Загляните позже.',
     learnModeOn: 'Режим обучения: Вкл 🎓',
     learnModeOff: 'Режим обучения: Выкл 🎓',
-    learnInstructions: 'Нажмите на слово или выделите фразу для дословного перевода.'
+    learnInstructions: 'Нажмите на слово или выделите фразу для дословного перевода.',
+    ownership: 'Автор: Mays. Книга также публикуется на Royal Road под именем MaysAuthor.'
   },
   en: {
     home: 'Home',
@@ -62,7 +63,8 @@ const COPY = {
     comicSoon: 'The comic is still in the works. Please check back later.',
     learnModeOn: 'Learn Mode: On 🎓',
     learnModeOff: 'Learn Mode: Off 🎓',
-    learnInstructions: 'Click any word or highlight a phrase for literal translation.'
+    learnInstructions: 'Click any word or highlight a phrase for literal translation.',
+    ownership: 'Author: Mays. This book is also published on Royal Road as MaysAuthor.'
   }
 };
 
@@ -1101,6 +1103,7 @@ function App() {
       </main>
 
       <footer className="footer">
+        <p className="footer-ownership">{t.ownership}</p>
         <div className="footer-actions">
           <button onClick={handleSubscribe} className="social-btn push" type="button">
             <span>+ {t.subscribe}</span>
