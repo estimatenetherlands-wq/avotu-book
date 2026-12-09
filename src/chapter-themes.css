@@ -17,7 +17,7 @@
      Исключение — перелив текста заголовка (background-position, маленький блок).
 
    ИНТЕНСИВНОСТЬ ОДНОЙ ПЕРЕМЕННОЙ:
-       :root { --ct-intensity: 1.4; }   0 — выкл, 0.6 — спокойнее, 1.4 — сильнее
+       :root { --ct-intensity: 0.6; }   0 — выкл, 0.6 — спокойнее, 1.4 — сильнее
    Влияет на яркость частиц, рун, вспышек, свечения краёв и на число частиц (JS).
 
    prefers-reduced-motion: анимаций и частиц нет, остаются только цвета темы.
@@ -34,7 +34,7 @@
    ========================================================================= */
 
 :root {
-  --ct-intensity: 1.4;
+  --ct-intensity: 0.6;
 }
 
 
@@ -1489,3 +1489,9 @@
     display: none !important;
   }
 }
+
+
+/* Comfort reading fix: calm magic + overscroll background */
+html, body { background: #070708; overscroll-behavior-y: none; }
+body::before { inset: -20vh 0; }
+.ct-fx-over, .ct-fx { height: 120dvh; top: -10dvh; }
