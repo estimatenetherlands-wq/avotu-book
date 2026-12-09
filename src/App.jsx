@@ -1237,6 +1237,27 @@ function App() {
           <a href="https://www.tiktok.com/@maysauthor" target="_blank" rel="noopener noreferrer" className="social-btn tiktok">
             <span>TikTok</span>
           </a>
+          <a href="https://www.youtube.com/@MaysAuthor" target="_blank" rel="noopener noreferrer" className="social-btn youtube">
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.pinterest.com/maysauthor/" target="_blank" rel="noopener noreferrer" className="social-btn pinterest">
+            <span>Pinterest</span>
+          </a>
+          <a href="https://www.wattpad.com/story/421143978-avotu-chronicles-of-a-fading-world" target="_blank" rel="noopener noreferrer" className="social-btn wattpad">
+            <span>Wattpad</span>
+          </a>
+          <a href="https://author.today/work/699028" target="_blank" rel="noopener noreferrer" className="social-btn author-today">
+            <span>Author.Today</span>
+          </a>
+          <a href="https://www.royalroad.com/fiction/210011/avotu-chronicles-of-a-fading-world" target="_blank" rel="noopener noreferrer" className="social-btn royal-road">
+            <span>Royal Road</span>
+          </a>
+          <a href="https://www.scribblehub.com/series/2733110/avotu-chronicles-of-a-fading-world/" target="_blank" rel="noopener noreferrer" className="social-btn scribble-hub">
+            <span>Scribble Hub</span>
+          </a>
+          <a href="https://www.inkitt.com/stories/1972554" target="_blank" rel="noopener noreferrer" className="social-btn inkitt">
+            <span>Inkitt</span>
+          </a>
           <button onClick={() => openBlog()} className="social-btn" type="button">
             <span>{t.blog}</span>
           </button>
