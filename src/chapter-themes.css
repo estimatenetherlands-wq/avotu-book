@@ -1,0 +1,1158 @@
+/* =========================================================================
+   AVOTU — CHAPTER THEMES
+   Библиотека из 15 анимированных тем глав. Работает поверх index.css.
+
+   Как устроено:
+   - Тема вешается атрибутом data-chapter-theme="имя" на контейнер (.app-container)
+     функцией applyChapterTheme() из chapter-themes.js.
+   - Каждая тема — это только набор CSS-переменных (--ct-*). Вся анимация
+     общая и читает эти переменные. Новая тема = один блок переменных.
+   - Фоновые эффекты (аура, портал, вспышки, бегущие руны, частицы) живут
+     в отдельном слое .ct-fx за контентом. Его создаёт JS.
+   - Текст главы не трогается: подложка .book-content остаётся непрозрачной
+     (0.97), цвет текста тот же, что в index.css. Цвет темы получают
+     заголовок, буквица, разделители, ссылки, кнопки и прогресс.
+   - Анимируются только transform/opacity/background-position (дёшево).
+   - Мобильные: без боковых рун и вспышек, портал тусклее, частиц меньше (JS).
+   - prefers-reduced-motion: все анимации выключены, частиц нет.
+
+   Новые классы (только служебные, создаёт JS, разметку React не трогают):
+   .ct-fx, .ct-aura, .ct-portal, .ct-flash, .ct-runes, .ct-runes--left,
+   .ct-runes--right, .ct-runes-track, .ct-particles, .ct-particle,
+   .ct-progress, .ct-progress-fill
+   ========================================================================= */
+
+
+/* =========================================================================
+   1. БАЗОВЫЕ ЗНАЧЕНИЯ (если тема что-то не задала)
+   ========================================================================= */
+
+[data-chapter-theme] {
+  --ct-accent: #ff4d2e;
+  --ct-accent-2: #ffb347;
+  --ct-accent-deep: #7a160c;
+  --ct-text-accent: #ff8a66;          /* цвет для текста, ≥4.5:1 на тёмном */
+  --ct-glow: rgba(255, 77, 46, 0.45);
+  --ct-glow-2: rgba(255, 179, 71, 0.3);
+  --ct-line: rgba(255, 77, 46, 0.32);
+  --ct-rune-line: rgba(255, 179, 71, 0.55);
+
+  --ct-surface-1: rgba(20, 14, 13, 0.97);  /* подложка текста: всегда ≥0.97 */
+  --ct-surface-2: rgba(11, 9, 9, 0.97);
+
+  --ct-bg-1: rgba(255, 77, 46, 0.2);       /* аура сверху */
+  --ct-bg-2: rgba(255, 140, 40, 0.12);     /* аура снизу */
+  --ct-pattern: none;                      /* доп. слой ауры: решётка, луна, купол… */
+
+  --ct-title-1: #fff3e0;
+  --ct-title-2: #ffb347;
+  --ct-title-3: #ff4d2e;
+  --ct-dropcap: #ff7a4f;
+
+  --ct-runes: "ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ";
+  --ct-rune-color: #ffb347;
+  --ct-rune-opacity: 0.2;
+
+  --ct-p-anim: ct-ember-rise;              /* какая анимация у частиц */
+  --ct-p-bg: radial-gradient(circle, #ffd18a 0 30%, #ff5a1f 60%, transparent 72%);
+  --ct-p-bg-2: radial-gradient(circle, #ff8a3c 0 35%, transparent 70%);
+  --ct-p-w: 5px;
+  --ct-p-h: 5px;
+  --ct-p-radius: 50%;
+  --ct-p-shadow: 0 0 8px rgba(255, 110, 40, 0.9);
+  --ct-p-rotate: 0deg;
+  --ct-p-speed: 1;                         /* множитель длительности частиц */
+
+  --ct-portal-opacity: 0;
+  --ct-portal-size: min(80vmin, 760px);
+  --ct-portal-x: 50%;
+  --ct-portal-y: 45%;
+  --ct-portal-speed: 1;
+
+  --ct-flash-opacity: 0;
+  --ct-flash-color: #e0f2fe;
+
+  --ct-speed: 1;                           /* общий множитель медленности */
+}
+
+
+/* =========================================================================
+   2. ПЯТНАДЦАТЬ ТЕМ
+   ========================================================================= */
+
+/* 1. ASH-FLAME — пепел и пламя, искры поднимаются вверх */
+[data-chapter-theme="ash-flame"] {
+  --ct-accent: #ff4d2e;
+  --ct-accent-2: #ffb347;
+  --ct-accent-deep: #7a160c;
+  --ct-text-accent: #ff8a66;
+  --ct-glow: rgba(255, 77, 46, 0.45);
+  --ct-glow-2: rgba(255, 179, 71, 0.3);
+  --ct-line: rgba(255, 77, 46, 0.32);
+  --ct-rune-line: rgba(255, 179, 71, 0.55);
+  --ct-surface-1: rgba(22, 14, 12, 0.97);
+  --ct-surface-2: rgba(12, 9, 8, 0.97);
+  --ct-bg-1: rgba(255, 77, 46, 0.22);
+  --ct-bg-2: rgba(255, 140, 40, 0.16);
+  --ct-title-1: #fff3e0;
+  --ct-title-2: #ffb347;
+  --ct-title-3: #ff5a36;
+  --ct-dropcap: #ff7a4f;
+  --ct-rune-color: #ffb347;
+  --ct-p-anim: ct-ember-rise;
+}
+
+/* 2. LIGHTNING — молния Анара: искры-разряды и редкие вспышки */
+[data-chapter-theme="lightning"] {
+  --ct-accent: #7dd3fc;
+  --ct-accent-2: #c4b5fd;
+  --ct-accent-deep: #1e3a8a;
+  --ct-text-accent: #a5e4ff;
+  --ct-glow: rgba(125, 211, 252, 0.5);
+  --ct-glow-2: rgba(196, 181, 253, 0.35);
+  --ct-line: rgba(125, 211, 252, 0.35);
+  --ct-rune-line: rgba(186, 230, 253, 0.55);
+  --ct-surface-1: rgba(11, 15, 22, 0.97);
+  --ct-surface-2: rgba(8, 10, 15, 0.97);
+  --ct-bg-1: rgba(125, 211, 252, 0.18);
+  --ct-bg-2: rgba(139, 92, 246, 0.14);
+  --ct-title-1: #ffffff;
+  --ct-title-2: #bae6fd;
+  --ct-title-3: #7dd3fc;
+  --ct-dropcap: #9be3ff;
+  --ct-runes: "ϟ ᛊ ᛏ ᛒ ϟ ᛋ ᚺ ᛃ ϟ ᛊ ᛏ ᛒ ϟ ᛋ ᚺ ᛃ ϟ ᛊ ᛏ ᛒ ϟ ᛋ ᚺ ᛃ ϟ ᛊ ᛏ ᛒ ϟ ᛋ ᚺ ᛃ";
+  --ct-rune-color: #bae6fd;
+  --ct-p-anim: ct-spark;
+  --ct-p-bg: radial-gradient(circle, #ffffff 0 25%, #7dd3fc 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #ede9fe 0 25%, #a78bfa 55%, transparent 70%);
+  --ct-p-w: 4px;
+  --ct-p-h: 4px;
+  --ct-p-shadow: 0 0 10px rgba(125, 211, 252, 0.95);
+  --ct-p-speed: 0.35;
+  --ct-flash-opacity: 0.14;
+  --ct-flash-color: #dbeafe;
+}
+
+/* 3. PORTAL — магента и бирюза, вращающееся кольцо портала */
+[data-chapter-theme="portal"] {
+  --ct-accent: #e879f9;
+  --ct-accent-2: #22d3ee;
+  --ct-accent-deep: #581c87;
+  --ct-text-accent: #f0abfc;
+  --ct-glow: rgba(232, 121, 249, 0.45);
+  --ct-glow-2: rgba(34, 211, 238, 0.35);
+  --ct-line: rgba(232, 121, 249, 0.32);
+  --ct-rune-line: rgba(34, 211, 238, 0.5);
+  --ct-surface-1: rgba(17, 11, 22, 0.97);
+  --ct-surface-2: rgba(10, 8, 14, 0.97);
+  --ct-bg-1: rgba(232, 121, 249, 0.2);
+  --ct-bg-2: rgba(34, 211, 238, 0.14);
+  --ct-title-1: #ffffff;
+  --ct-title-2: #f0abfc;
+  --ct-title-3: #22d3ee;
+  --ct-dropcap: #f0abfc;
+  --ct-runes: "◈ ᛟ ⟁ ᛞ ✧ ᛜ ◈ ᛟ ⟁ ᛞ ✧ ᛜ ◈ ᛟ ⟁ ᛞ ✧ ᛜ ◈ ᛟ ⟁ ᛞ ✧ ᛜ ◈ ᛟ ⟁ ᛞ ✧ ᛜ";
+  --ct-rune-color: #f0abfc;
+  --ct-p-anim: ct-float;
+  --ct-p-bg: radial-gradient(circle, #f5d0fe 0 25%, #e879f9 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #cffafe 0 25%, #22d3ee 55%, transparent 70%);
+  --ct-p-shadow: 0 0 10px rgba(232, 121, 249, 0.8);
+  --ct-portal-opacity: 0.55;
+}
+
+/* 4. ARENA — песок, золото и кровь турнира, кольца арены */
+[data-chapter-theme="arena"] {
+  --ct-accent: #f59e0b;
+  --ct-accent-2: #ef4444;
+  --ct-accent-deep: #78350f;
+  --ct-text-accent: #fbbf6a;
+  --ct-glow: rgba(245, 158, 11, 0.4);
+  --ct-glow-2: rgba(239, 68, 68, 0.3);
+  --ct-line: rgba(245, 158, 11, 0.32);
+  --ct-rune-line: rgba(252, 211, 77, 0.55);
+  --ct-surface-1: rgba(22, 17, 11, 0.97);
+  --ct-surface-2: rgba(13, 10, 7, 0.97);
+  --ct-bg-1: rgba(245, 158, 11, 0.18);
+  --ct-bg-2: rgba(239, 68, 68, 0.12);
+  --ct-pattern: repeating-radial-gradient(circle at 50% 125%, transparent 0 70px, rgba(245, 158, 11, 0.06) 70px 72px);
+  --ct-title-1: #fff7e6;
+  --ct-title-2: #fcd34d;
+  --ct-title-3: #f59e0b;
+  --ct-dropcap: #fbbf24;
+  --ct-runes: "ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦ ᛏ ᛉ ᚱ ✦";
+  --ct-rune-color: #fcd34d;
+  --ct-p-anim: ct-float;
+  --ct-p-bg: rgba(251, 191, 106, 0.75);
+  --ct-p-bg-2: rgba(239, 68, 68, 0.6);
+  --ct-p-w: 3px;
+  --ct-p-h: 3px;
+  --ct-p-shadow: none;
+  --ct-p-speed: 1.3;
+}
+
+/* 5. PRISON — холодная сталь и ржавчина, решётка, медленная пыль */
+[data-chapter-theme="prison"] {
+  --ct-accent: #94a3b8;
+  --ct-accent-2: #c2410c;
+  --ct-accent-deep: #1f2937;
+  --ct-text-accent: #cbd5e1;
+  --ct-glow: rgba(148, 163, 184, 0.3);
+  --ct-glow-2: rgba(194, 65, 12, 0.25);
+  --ct-line: rgba(148, 163, 184, 0.28);
+  --ct-rune-line: rgba(148, 163, 184, 0.5);
+  --ct-surface-1: rgba(14, 15, 18, 0.97);
+  --ct-surface-2: rgba(9, 10, 12, 0.97);
+  --ct-bg-1: rgba(148, 163, 184, 0.1);
+  --ct-bg-2: rgba(194, 65, 12, 0.1);
+  --ct-pattern: repeating-linear-gradient(90deg, transparent 0 90px, rgba(148, 163, 184, 0.06) 90px 96px);
+  --ct-title-1: #f1f5f9;
+  --ct-title-2: #cbd5e1;
+  --ct-title-3: #94a3b8;
+  --ct-dropcap: #cbd5e1;
+  --ct-runes: "ᛁ ᛁ ᚾ ᛁ ᛇ ᛁ ᛁ ᚾ ᛁ ᛇ ᛁ ᛁ ᚾ ᛁ ᛇ ᛁ ᛁ ᚾ ᛁ ᛇ ᛁ ᛁ ᚾ ᛁ ᛇ ᛁ ᛁ ᚾ ᛁ ᛇ ᛁ ᛁ";
+  --ct-rune-color: #94a3b8;
+  --ct-rune-opacity: 0.14;
+  --ct-p-anim: ct-ash-fall;
+  --ct-p-bg: rgba(203, 213, 225, 0.45);
+  --ct-p-bg-2: rgba(194, 65, 12, 0.45);
+  --ct-p-w: 2px;
+  --ct-p-h: 2px;
+  --ct-p-shadow: none;
+  --ct-p-speed: 1.7;
+  --ct-speed: 1.4;
+}
+
+/* 6. YASHIL-FOREST — ночной лес, туман, светлячки и отсвет костра */
+[data-chapter-theme="yashil-forest"] {
+  --ct-accent: #84cc16;
+  --ct-accent-2: #fbbf24;
+  --ct-accent-deep: #14532d;
+  --ct-text-accent: #bef264;
+  --ct-glow: rgba(190, 242, 100, 0.35);
+  --ct-glow-2: rgba(251, 191, 36, 0.3);
+  --ct-line: rgba(132, 204, 22, 0.28);
+  --ct-rune-line: rgba(251, 191, 36, 0.5);
+  --ct-surface-1: rgba(12, 17, 12, 0.97);
+  --ct-surface-2: rgba(8, 11, 8, 0.97);
+  --ct-bg-1: rgba(132, 204, 22, 0.12);
+  --ct-bg-2: rgba(251, 191, 36, 0.16);
+  --ct-pattern: linear-gradient(0deg, rgba(210, 225, 210, 0.07), transparent 45%);
+  --ct-title-1: #f7fee7;
+  --ct-title-2: #d9f99d;
+  --ct-title-3: #a3e635;
+  --ct-dropcap: #c3f06b;
+  --ct-runes: "ᛚ ᛜ ᛒ ᛃ ᚨ ᛚ ᛜ ᛒ ᛃ ᚨ ᛚ ᛜ ᛒ ᛃ ᚨ ᛚ ᛜ ᛒ ᛃ ᚨ ᛚ ᛜ ᛒ ᛃ ᚨ ᛚ ᛜ ᛒ ᛃ ᚨ ᛚ ᛜ";
+  --ct-rune-color: #d9f99d;
+  --ct-rune-opacity: 0.16;
+  --ct-p-anim: ct-float;
+  --ct-p-bg: radial-gradient(circle, #fef9c3 0 22%, #bef264 50%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #fde68a 0 22%, #f59e0b 50%, transparent 70%);
+  --ct-p-w: 4px;
+  --ct-p-h: 4px;
+  --ct-p-shadow: 0 0 10px rgba(190, 242, 100, 0.8);
+  --ct-p-speed: 1.2;
+  --ct-speed: 1.2;
+}
+
+/* 7. AGDASH-CITY — неоновый город: розовый/фиолетовый, техно-сетка */
+[data-chapter-theme="agdash-city"] {
+  --ct-accent: #f472b6;
+  --ct-accent-2: #a78bfa;
+  --ct-accent-deep: #4c1d95;
+  --ct-text-accent: #f9a8d4;
+  --ct-glow: rgba(244, 114, 182, 0.4);
+  --ct-glow-2: rgba(167, 139, 250, 0.35);
+  --ct-line: rgba(244, 114, 182, 0.3);
+  --ct-rune-line: rgba(167, 139, 250, 0.55);
+  --ct-surface-1: rgba(17, 12, 20, 0.97);
+  --ct-surface-2: rgba(10, 8, 13, 0.97);
+  --ct-bg-1: rgba(167, 139, 250, 0.18);
+  --ct-bg-2: rgba(244, 114, 182, 0.14);
+  --ct-pattern:
+    linear-gradient(rgba(167, 139, 250, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(167, 139, 250, 0.05) 1px, transparent 1px) 0 0 / 48px 48px;
+  --ct-title-1: #fdf4ff;
+  --ct-title-2: #f9a8d4;
+  --ct-title-3: #a78bfa;
+  --ct-dropcap: #f9a8d4;
+  --ct-runes: "⟐ ◇ ᛝ ⌬ ◇ ⟐ ᛝ ⌬ ⟐ ◇ ᛝ ⌬ ◇ ⟐ ᛝ ⌬ ⟐ ◇ ᛝ ⌬ ◇ ⟐ ᛝ ⌬ ⟐ ◇ ᛝ ⌬ ◇ ⟐ ᛝ ⌬";
+  --ct-rune-color: #c4b5fd;
+  --ct-p-anim: ct-ember-rise;
+  --ct-p-bg: radial-gradient(circle, #fce7f3 0 25%, #f472b6 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #ede9fe 0 25%, #a78bfa 55%, transparent 70%);
+  --ct-p-w: 3px;
+  --ct-p-h: 3px;
+  --ct-p-shadow: 0 0 8px rgba(244, 114, 182, 0.85);
+  --ct-p-speed: 1.4;
+}
+
+/* 8. BLACK-MASK — почти чёрное серебро с багровым, тёмный дым */
+[data-chapter-theme="black-mask"] {
+  --ct-accent: #d4d4d8;
+  --ct-accent-2: #b91c1c;
+  --ct-accent-deep: #18181b;
+  --ct-text-accent: #e4e4e7;
+  --ct-glow: rgba(228, 228, 231, 0.22);
+  --ct-glow-2: rgba(185, 28, 28, 0.35);
+  --ct-line: rgba(212, 212, 216, 0.2);
+  --ct-rune-line: rgba(185, 28, 28, 0.55);
+  --ct-surface-1: rgba(10, 10, 11, 0.98);
+  --ct-surface-2: rgba(5, 5, 6, 0.98);
+  --ct-bg-1: rgba(185, 28, 28, 0.12);
+  --ct-bg-2: rgba(228, 228, 231, 0.04);
+  --ct-pattern: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(0, 0, 0, 0.55) 100%);
+  --ct-title-1: #ffffff;
+  --ct-title-2: #d4d4d8;
+  --ct-title-3: #a1a1aa;
+  --ct-dropcap: #e4e4e7;
+  --ct-runes: "◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ ◆ ᛞ ◇ ᛟ";
+  --ct-rune-color: #b91c1c;
+  --ct-rune-opacity: 0.18;
+  --ct-p-anim: ct-ash-fall;
+  --ct-p-bg: radial-gradient(circle, rgba(161, 161, 170, 0.35), transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, rgba(185, 28, 28, 0.35), transparent 70%);
+  --ct-p-w: 10px;
+  --ct-p-h: 10px;
+  --ct-p-shadow: none;
+  --ct-p-speed: 1.8;
+  --ct-speed: 1.3;
+}
+
+/* 9. TELEPORT — бирюзовые искры летят вверх, быстрый портал, короткие вспышки */
+[data-chapter-theme="teleport"] {
+  --ct-accent: #22d3ee;
+  --ct-accent-2: #f0fdff;
+  --ct-accent-deep: #164e63;
+  --ct-text-accent: #67e8f9;
+  --ct-glow: rgba(34, 211, 238, 0.5);
+  --ct-glow-2: rgba(240, 253, 255, 0.25);
+  --ct-line: rgba(34, 211, 238, 0.34);
+  --ct-rune-line: rgba(103, 232, 249, 0.55);
+  --ct-surface-1: rgba(9, 16, 19, 0.97);
+  --ct-surface-2: rgba(6, 10, 12, 0.97);
+  --ct-bg-1: rgba(34, 211, 238, 0.2);
+  --ct-bg-2: rgba(240, 253, 255, 0.06);
+  --ct-title-1: #ffffff;
+  --ct-title-2: #a5f3fc;
+  --ct-title-3: #22d3ee;
+  --ct-dropcap: #67e8f9;
+  --ct-runes: "⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ ⟡ ◇ ᛟ ᛜ";
+  --ct-rune-color: #67e8f9;
+  --ct-rune-opacity: 0.24;
+  --ct-p-anim: ct-ember-rise;
+  --ct-p-bg: radial-gradient(circle, #ffffff 0 25%, #22d3ee 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #ecfeff 0 30%, transparent 70%);
+  --ct-p-w: 3px;
+  --ct-p-h: 3px;
+  --ct-p-shadow: 0 0 10px rgba(34, 211, 238, 0.95);
+  --ct-p-speed: 0.45;
+  --ct-portal-opacity: 0.6;
+  --ct-portal-speed: 0.35;
+  --ct-flash-opacity: 0.1;
+  --ct-flash-color: #cffafe;
+}
+
+/* 10. DOME — магический купол: синий и золото, кольцо купола снизу экрана */
+[data-chapter-theme="dome"] {
+  --ct-accent: #60a5fa;
+  --ct-accent-2: #fcd34d;
+  --ct-accent-deep: #1e3a8a;
+  --ct-text-accent: #93c5fd;
+  --ct-glow: rgba(96, 165, 250, 0.45);
+  --ct-glow-2: rgba(252, 211, 77, 0.3);
+  --ct-line: rgba(96, 165, 250, 0.32);
+  --ct-rune-line: rgba(252, 211, 77, 0.55);
+  --ct-surface-1: rgba(11, 14, 22, 0.97);
+  --ct-surface-2: rgba(7, 9, 14, 0.97);
+  --ct-bg-1: rgba(96, 165, 250, 0.16);
+  --ct-bg-2: rgba(252, 211, 77, 0.1);
+  --ct-pattern: radial-gradient(ellipse 75% 60% at 50% 100%, transparent 95%, rgba(96, 165, 250, 0.22) 96.5%, transparent 98.5%);
+  --ct-title-1: #eff6ff;
+  --ct-title-2: #93c5fd;
+  --ct-title-3: #fcd34d;
+  --ct-dropcap: #93c5fd;
+  --ct-runes: "ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ ✦ ᛉ ᛟ";
+  --ct-rune-color: #fcd34d;
+  --ct-p-anim: ct-float;
+  --ct-p-bg: radial-gradient(circle, #dbeafe 0 25%, #60a5fa 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #fef3c7 0 25%, #fcd34d 55%, transparent 70%);
+  --ct-p-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+  --ct-portal-opacity: 0.42;
+  --ct-portal-size: min(120vmin, 1200px);
+  --ct-portal-y: 100%;
+  --ct-portal-speed: 2.2;
+}
+
+/* 11. BLOOD-MOON — багровая луна, красные частицы медленно падают */
+[data-chapter-theme="blood-moon"] {
+  --ct-accent: #dc2626;
+  --ct-accent-2: #fb923c;
+  --ct-accent-deep: #450a0a;
+  --ct-text-accent: #fca5a5;
+  --ct-glow: rgba(220, 38, 38, 0.45);
+  --ct-glow-2: rgba(251, 146, 60, 0.25);
+  --ct-line: rgba(220, 38, 38, 0.34);
+  --ct-rune-line: rgba(252, 165, 165, 0.5);
+  --ct-surface-1: rgba(20, 10, 10, 0.97);
+  --ct-surface-2: rgba(11, 6, 6, 0.97);
+  --ct-bg-1: rgba(220, 38, 38, 0.18);
+  --ct-bg-2: rgba(127, 29, 29, 0.22);
+  --ct-pattern: radial-gradient(circle at 82% 14%, rgba(254, 202, 202, 0.55) 0 3.5vmin, rgba(220, 38, 38, 0.35) 4.2vmin, transparent 13vmin);
+  --ct-title-1: #fff1f2;
+  --ct-title-2: #fca5a5;
+  --ct-title-3: #ef4444;
+  --ct-dropcap: #f87171;
+  --ct-runes: "ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ ᚦ ᛇ ᚺ ᛞ";
+  --ct-rune-color: #f87171;
+  --ct-p-anim: ct-ash-fall;
+  --ct-p-bg: radial-gradient(circle, #fecaca 0 20%, #dc2626 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #fb923c 0 30%, transparent 70%);
+  --ct-p-w: 4px;
+  --ct-p-h: 4px;
+  --ct-p-shadow: 0 0 8px rgba(220, 38, 38, 0.8);
+  --ct-p-speed: 1.5;
+  --ct-speed: 1.2;
+}
+
+/* 12. ICE-RIFT — лёд и снег, ледяная трещина по диагонали */
+[data-chapter-theme="ice-rift"] {
+  --ct-accent: #a5f3fc;
+  --ct-accent-2: #e0f2fe;
+  --ct-accent-deep: #0c4a6e;
+  --ct-text-accent: #bae6fd;
+  --ct-glow: rgba(165, 243, 252, 0.45);
+  --ct-glow-2: rgba(224, 242, 254, 0.25);
+  --ct-line: rgba(165, 243, 252, 0.3);
+  --ct-rune-line: rgba(224, 242, 254, 0.55);
+  --ct-surface-1: rgba(10, 15, 20, 0.97);
+  --ct-surface-2: rgba(7, 10, 14, 0.97);
+  --ct-bg-1: rgba(165, 243, 252, 0.16);
+  --ct-bg-2: rgba(56, 189, 248, 0.1);
+  --ct-pattern: linear-gradient(115deg, transparent 48.6%, rgba(186, 230, 253, 0.14) 49.6%, rgba(255, 255, 255, 0.22) 49.8%, transparent 50.6%);
+  --ct-title-1: #ffffff;
+  --ct-title-2: #e0f2fe;
+  --ct-title-3: #7dd3fc;
+  --ct-dropcap: #bae6fd;
+  --ct-runes: "✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ ᛃ ✧ ᛁ";
+  --ct-rune-color: #e0f2fe;
+  --ct-p-anim: ct-snow-fall;
+  --ct-p-bg: radial-gradient(circle, #ffffff 0 35%, rgba(224, 242, 254, 0.6) 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #e0f2fe 0 30%, transparent 70%);
+  --ct-p-w: 5px;
+  --ct-p-h: 5px;
+  --ct-p-shadow: 0 0 6px rgba(224, 242, 254, 0.7);
+  --ct-p-speed: 1.3;
+  --ct-portal-opacity: 0.22;
+  --ct-speed: 1.3;
+}
+
+/* 13. GOLDEN-RUNES — золото рун, яркие руны и золотые искры */
+[data-chapter-theme="golden-runes"] {
+  --ct-accent: #fbbf24;
+  --ct-accent-2: #fde68a;
+  --ct-accent-deep: #78350f;
+  --ct-text-accent: #fcd34d;
+  --ct-glow: rgba(251, 191, 36, 0.45);
+  --ct-glow-2: rgba(253, 230, 138, 0.3);
+  --ct-line: rgba(251, 191, 36, 0.32);
+  --ct-rune-line: rgba(253, 230, 138, 0.7);
+  --ct-surface-1: rgba(20, 16, 9, 0.97);
+  --ct-surface-2: rgba(12, 10, 6, 0.97);
+  --ct-bg-1: rgba(251, 191, 36, 0.18);
+  --ct-bg-2: rgba(253, 230, 138, 0.08);
+  --ct-title-1: #fffbeb;
+  --ct-title-2: #fde68a;
+  --ct-title-3: #f59e0b;
+  --ct-dropcap: #fcd34d;
+  --ct-rune-color: #fde68a;
+  --ct-rune-opacity: 0.32;
+  --ct-p-anim: ct-float;
+  --ct-p-bg: radial-gradient(circle, #fffbeb 0 25%, #fbbf24 55%, transparent 70%);
+  --ct-p-bg-2: radial-gradient(circle, #fde68a 0 30%, transparent 70%);
+  --ct-p-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  --ct-portal-opacity: 0.25;
+  --ct-portal-speed: 1.6;
+}
+
+/* 14. ABYSS — бездна: глубокий индиго и бирюза, пузыри, тёмный портал внизу */
+[data-chapter-theme="abyss"] {
+  --ct-accent: #2dd4bf;
+  --ct-accent-2: #6366f1;
+  --ct-accent-deep: #042f2e;
+  --ct-text-accent: #5eead4;
+  --ct-glow: rgba(45, 212, 191, 0.35);
+  --ct-glow-2: rgba(99, 102, 241, 0.35);
+  --ct-line: rgba(45, 212, 191, 0.26);
+  --ct-rune-line: rgba(99, 102, 241, 0.6);
+  --ct-surface-1: rgba(7, 12, 14, 0.98);
+  --ct-surface-2: rgba(4, 7, 9, 0.98);
+  --ct-bg-1: rgba(99, 102, 241, 0.12);
+  --ct-bg-2: rgba(45, 212, 191, 0.12);
+  --ct-pattern: radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(0, 0, 0, 0.6) 100%);
+  --ct-title-1: #f0fdfa;
+  --ct-title-2: #5eead4;
+  --ct-title-3: #818cf8;
+  --ct-dropcap: #5eead4;
+  --ct-runes: "◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ ◬ ᛞ ◈ ᛟ";
+  --ct-rune-color: #818cf8;
+  --ct-rune-opacity: 0.16;
+  --ct-p-anim: ct-bubble-rise;
+  --ct-p-bg: radial-gradient(circle, transparent 48%, rgba(94, 234, 212, 0.6) 56%, transparent 66%);
+  --ct-p-bg-2: radial-gradient(circle, transparent 48%, rgba(129, 140, 248, 0.6) 56%, transparent 66%);
+  --ct-p-w: 12px;
+  --ct-p-h: 12px;
+  --ct-p-shadow: none;
+  --ct-p-speed: 1.6;
+  --ct-portal-opacity: 0.35;
+  --ct-portal-y: 105%;
+  --ct-portal-size: min(100vmin, 1000px);
+  --ct-portal-speed: 2;
+  --ct-speed: 1.3;
+}
+
+/* 15. STORM — гроза: косой дождь, холодный индиго, частые молнии */
+[data-chapter-theme="storm"] {
+  --ct-accent: #a5b4fc;
+  --ct-accent-2: #e2e8f0;
+  --ct-accent-deep: #1e1b4b;
+  --ct-text-accent: #c7d2fe;
+  --ct-glow: rgba(165, 180, 252, 0.4);
+  --ct-glow-2: rgba(226, 232, 240, 0.2);
+  --ct-line: rgba(165, 180, 252, 0.3);
+  --ct-rune-line: rgba(199, 210, 254, 0.5);
+  --ct-surface-1: rgba(12, 13, 20, 0.97);
+  --ct-surface-2: rgba(8, 8, 13, 0.97);
+  --ct-bg-1: rgba(99, 102, 241, 0.16);
+  --ct-bg-2: rgba(148, 163, 184, 0.1);
+  --ct-title-1: #ffffff;
+  --ct-title-2: #e0e7ff;
+  --ct-title-3: #818cf8;
+  --ct-dropcap: #c7d2fe;
+  --ct-runes: "ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ ϟ ᛋ ᚺ ᛊ";
+  --ct-rune-color: #c7d2fe;
+  --ct-p-anim: ct-rain-fall;
+  --ct-p-bg: linear-gradient(to bottom, transparent, rgba(199, 210, 254, 0.6));
+  --ct-p-bg-2: linear-gradient(to bottom, transparent, rgba(226, 232, 240, 0.45));
+  --ct-p-w: 1px;
+  --ct-p-h: 24px;
+  --ct-p-radius: 1px;
+  --ct-p-shadow: none;
+  --ct-p-rotate: 12deg;
+  --ct-p-speed: 0.08;
+  --ct-flash-opacity: 0.18;
+  --ct-flash-color: #e0e7ff;
+}
+
+
+/* =========================================================================
+   3. ФОНОВЫЙ СЛОЙ ЭФФЕКТОВ (.ct-fx — создаётся JS, лежит за контентом)
+   ========================================================================= */
+
+.ct-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;                 /* над body::before, под .app-container */
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.ct-fx:not([data-chapter-theme]) {
+  display: none;
+}
+
+/* Аура: два цветных свечения и узор темы, медленно «дышит» */
+.ct-aura,
+.ct-aura::after {
+  position: absolute;
+  inset: -5%;
+}
+
+.ct-aura {
+  background:
+    var(--ct-pattern),
+    radial-gradient(ellipse 70% 45% at 50% -5%, var(--ct-bg-1), transparent 70%),
+    radial-gradient(ellipse 65% 40% at 50% 105%, var(--ct-bg-2), transparent 70%);
+  animation: ct-glow-breathe calc(9s * var(--ct-speed)) ease-in-out infinite;
+  will-change: opacity;
+}
+
+.ct-aura::after {
+  content: "";
+  background:
+    radial-gradient(circle at 20% 30%, var(--ct-glow-2), transparent 35%),
+    radial-gradient(circle at 80% 70%, var(--ct-glow), transparent 35%);
+  opacity: 0.35;
+  animation: ct-drift calc(40s * var(--ct-speed)) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Портал: контейнер вращается; ::before — светящееся кольцо (conic + маска),
+   ::after — пульсирующее ядро. Маска стоит на ::before, чтобы не обрезать ядро. */
+.ct-portal {
+  position: absolute;
+  left: var(--ct-portal-x);
+  top: var(--ct-portal-y);
+  width: var(--ct-portal-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: var(--ct-portal-opacity);
+  animation: ct-portal-spin calc(40s * var(--ct-portal-speed)) linear infinite;
+  will-change: rotate;
+}
+
+.ct-portal::before,
+.ct-portal::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ct-portal::before {
+  inset: 0;
+  background: conic-gradient(from 0deg,
+    transparent 0deg, var(--ct-accent) 40deg, transparent 100deg,
+    var(--ct-accent-2) 160deg, transparent 220deg,
+    var(--ct-accent) 280deg, transparent 340deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 85%, #000 93%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 80%, #000 85%, #000 93%, transparent 100%);
+}
+
+.ct-portal::after {
+  inset: 18%;
+  border: 1px dashed var(--ct-rune-line);
+  background: radial-gradient(closest-side, var(--ct-glow) 0%, transparent 75%);
+  animation: ct-pulse calc(5s * var(--ct-speed)) ease-in-out infinite;
+}
+
+/* Вспышка молнии на весь экран (только темы с --ct-flash-opacity > 0) */
+.ct-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, var(--ct-flash-color), transparent 70%);
+  opacity: 0;
+  animation: ct-lightning-flicker calc(9s * var(--ct-speed)) linear infinite;
+  will-change: opacity;
+}
+
+/* Бегущие руны: две вертикальные ленты по бокам колонки текста */
+.ct-runes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.6em;
+  overflow: hidden;
+  font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', 'Apple Symbols', serif;
+  font-size: 1.05rem;
+  line-height: 2.1;
+  text-align: center;
+  color: var(--ct-rune-color);
+  opacity: var(--ct-rune-opacity);
+  text-shadow: 0 0 8px var(--ct-glow);
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+  mask: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+}
+
+.ct-runes--left {
+  left: max(12px, calc(50% - 470px));
+}
+
+.ct-runes--right {
+  right: max(12px, calc(50% - 470px));
+}
+
+.ct-runes-track {
+  animation: ct-rune-scroll calc(70s * var(--ct-speed)) linear infinite;
+  will-change: transform;
+}
+
+.ct-runes--right .ct-runes-track {
+  animation-direction: reverse;
+  animation-duration: calc(85s * var(--ct-speed));
+}
+
+/* текст ленты дублируется дважды, чтобы прокрутка шла бесшовно;
+   ширина 1.2em заставляет каждую руну встать на свою строку */
+.ct-runes-track::before,
+.ct-runes-track::after {
+  content: var(--ct-runes);
+  display: block;
+  width: 1.2em;
+  margin: 0 auto;
+  word-break: break-all;
+  white-space: normal;
+}
+
+/* Частицы: позиция и скорость каждой частицы — из inline-переменных JS
+   (--x, --y, --d, --delay, --s, --sway, --o) */
+.ct-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.ct-particle {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x, 50) * 1%);
+  width: var(--ct-p-w);
+  height: var(--ct-p-h);
+  border-radius: var(--ct-p-radius);
+  background: var(--ct-p-bg);
+  box-shadow: var(--ct-p-shadow);
+  opacity: 0;
+  scale: var(--s, 1);
+  rotate: var(--ct-p-rotate);
+  animation-name: var(--ct-p-anim);
+  animation-duration: calc(var(--d, 14) * var(--ct-p-speed) * 1s);
+  animation-delay: calc(var(--delay, 0) * var(--ct-p-speed) * -1s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.ct-particle:nth-child(3n) {
+  background: var(--ct-p-bg-2);
+}
+
+/* Прогресс чтения: полоса сверху экрана, ширину задаёт JS через --ct-progress */
+.ct-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1000;
+  pointer-events: none;
+  background: rgba(232, 228, 220, 0.05);
+}
+
+.ct-progress:not([data-chapter-theme]) {
+  display: none;
+}
+
+.ct-progress-fill {
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--ct-progress, 0));
+  background: linear-gradient(90deg, var(--ct-accent), var(--ct-accent-2), var(--ct-accent));
+  background-size: 200% 100%;
+  box-shadow: 0 0 10px var(--ct-glow);
+  animation: ct-shimmer calc(3s * var(--ct-speed)) linear infinite;
+  will-change: transform;
+}
+
+
+/* =========================================================================
+   4. ТЕМА НА СУЩЕСТВУЮЩИХ КЛАССАХ index.css
+   (селекторы начинаются с [data-chapter-theme], поэтому главная без темы
+   выглядит как раньше)
+   ========================================================================= */
+
+[data-chapter-theme] ::selection {
+  background: var(--ct-glow);
+  color: #fff;
+}
+
+/* --- трещина под шапкой переливается цветами темы --- */
+[data-chapter-theme] .header::after {
+  background: linear-gradient(90deg, transparent, var(--ct-accent), var(--ct-accent-2), var(--ct-accent), transparent);
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px var(--ct-glow);
+  animation: ct-shimmer calc(6s * var(--ct-speed)) linear infinite;
+}
+
+[data-chapter-theme] .header h1 {
+  filter: drop-shadow(0 0 18px var(--ct-glow));
+}
+
+/* --- подложка текста: только оттенок, непрозрачность ≥0.97 --- */
+[data-chapter-theme] .book-content {
+  background: linear-gradient(180deg, var(--ct-surface-1) 0%, var(--ct-surface-2) 100%);
+  border-color: var(--ct-line);
+}
+
+/* рунные засечки в углах пульсируют */
+[data-chapter-theme] .book-content::before {
+  --rune-line: var(--ct-rune-line);
+  animation: ct-pulse calc(4s * var(--ct-speed)) ease-in-out infinite;
+}
+
+/* трещина по верхней кромке переливается */
+[data-chapter-theme] .book-content::after {
+  background: linear-gradient(90deg, transparent, var(--ct-accent), var(--ct-accent-2), var(--ct-accent), transparent);
+  background-size: 200% 100%;
+  box-shadow: 0 0 16px var(--ct-glow);
+  animation: ct-shimmer calc(5s * var(--ct-speed)) linear infinite;
+}
+
+/* --- заголовок главы: переливающийся градиент + свечение --- */
+[data-chapter-theme] .chapter-title {
+  color: var(--ct-title-1);
+  text-shadow: 0 0 28px var(--ct-glow);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  [data-chapter-theme] .chapter-title {
+    background: linear-gradient(100deg,
+      var(--ct-title-1) 0%, var(--ct-title-2) 25%, var(--ct-title-3) 50%,
+      var(--ct-title-2) 75%, var(--ct-title-1) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 16px var(--ct-glow));
+    animation: ct-shimmer calc(8s * var(--ct-speed)) linear infinite;
+  }
+}
+
+/* печать под заголовком пульсирует */
+[data-chapter-theme] .chapter-title::after {
+  -webkit-text-fill-color: initial;
+  background:
+    radial-gradient(circle at 50% 50%, var(--ct-accent-2) 0 2px, transparent 3px),
+    linear-gradient(90deg, transparent, var(--ct-accent) 25%, var(--ct-accent) 75%, transparent);
+  box-shadow: 0 0 12px var(--ct-glow);
+  animation: ct-seal-pulse calc(3.5s * var(--ct-speed)) ease-in-out infinite;
+}
+
+/* --- буквица --- */
+[data-chapter-theme] .dropcap::first-letter {
+  color: var(--ct-dropcap);
+  text-shadow:
+    0 0 16px var(--ct-glow),
+    0 0 42px var(--ct-glow-2),
+    2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* --- разделитель сцен: символ пульсирует, линии переливаются --- */
+[data-chapter-theme] .scene-break {
+  color: var(--ct-text-accent);
+  text-shadow: 0 0 12px var(--ct-glow);
+  animation: ct-pulse calc(4s * var(--ct-speed)) ease-in-out infinite;
+}
+
+[data-chapter-theme] .scene-break::before,
+[data-chapter-theme] .scene-break::after {
+  background: linear-gradient(90deg, transparent, var(--ct-accent), var(--ct-accent-2), transparent);
+  background-size: 200% 100%;
+  animation: ct-shimmer calc(4s * var(--ct-speed)) linear infinite;
+}
+
+[data-chapter-theme] .scene-break::after {
+  animation-direction: reverse;
+}
+
+/* --- ссылки на персонажей и интерактивные слова --- */
+[data-chapter-theme] .character-link {
+  color: var(--ct-text-accent);
+  border-bottom-color: var(--ct-line);
+}
+
+[data-chapter-theme] .character-link:hover,
+[data-chapter-theme] .character-link:focus-visible {
+  color: #fff;
+  border-color: var(--ct-accent-2);
+  text-shadow: 0 0 10px var(--ct-glow);
+}
+
+[data-chapter-theme] .interactive-word:hover,
+[data-chapter-theme] .interactive-word:focus-visible {
+  background: color-mix(in srgb, var(--ct-accent) 16%, transparent);
+  box-shadow: 0 0 0 1px var(--ct-line);
+}
+
+[data-chapter-theme] .parallel-translation-container {
+  border-left-color: var(--ct-rune-line);
+}
+
+[data-chapter-theme] .parallel-label {
+  color: var(--ct-text-accent);
+}
+
+[data-chapter-theme] .chapter-stats-footer {
+  border-top-color: var(--ct-line);
+}
+
+/* --- кнопки навигации: блик пробегает при наведении --- */
+[data-chapter-theme] .nav-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+[data-chapter-theme] .nav-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--ct-accent-2) 28%, transparent) 50%, transparent 65%);
+  translate: -120% 0;
+}
+
+[data-chapter-theme] .nav-btn:hover,
+[data-chapter-theme] .nav-btn:focus-visible {
+  color: #fff;
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 18px var(--ct-glow);
+}
+
+[data-chapter-theme] .nav-btn:hover::after,
+[data-chapter-theme] .nav-btn:focus-visible::after {
+  animation: ct-sweep 0.8s var(--ease, ease) forwards;
+}
+
+[data-chapter-theme] .nav-btn.accent {
+  border-color: var(--ct-line);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--ct-accent-deep) 70%, transparent),
+    color-mix(in srgb, var(--ct-accent) 22%, transparent));
+}
+
+[data-chapter-theme] .nav-btn.accent:hover {
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 24px var(--ct-glow), inset 0 0 12px var(--ct-glow-2);
+}
+
+/* --- лайк, озвучка, режим Learn --- */
+[data-chapter-theme] .like-btn:hover:not(:disabled),
+[data-chapter-theme] .like-btn.active {
+  color: var(--ct-text-accent);
+  border-color: var(--ct-line);
+  background: color-mix(in srgb, var(--ct-accent) 10%, transparent);
+  box-shadow: 0 0 16px var(--ct-glow);
+}
+
+[data-chapter-theme] .tts-btn:hover,
+[data-chapter-theme] .learn-toggle-btn:hover,
+[data-chapter-theme] .learn-toggle-btn.active {
+  color: var(--ct-text-accent);
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 16px var(--ct-glow);
+}
+
+[data-chapter-theme] .tts-btn.reading {
+  color: var(--ct-text-accent);
+  border-color: var(--ct-accent);
+  background: color-mix(in srgb, var(--ct-accent) 14%, transparent);
+  animation: ct-ring-pulse 2s infinite;
+}
+
+[data-chapter-theme] .learn-instructions-banner {
+  color: var(--ct-text-accent);
+  border-color: var(--ct-line);
+}
+
+[data-chapter-theme] :focus-visible {
+  outline-color: var(--ct-accent-2);
+}
+
+
+/* =========================================================================
+   5. АНИМАЦИИ
+   Частицы используют вертикальные пути в vh; --y, --sway, --o задаёт JS.
+   ========================================================================= */
+
+@keyframes ct-ember-rise {
+  0%   { transform: translate3d(0, 105vh, 0); opacity: 0; }
+  10%  { opacity: var(--o, 0.9); }
+  50%  { transform: translate3d(calc(var(--sway, 20) * 1px), 50vh, 0); }
+  85%  { opacity: calc(var(--o, 0.9) * 0.6); }
+  100% { transform: translate3d(calc(var(--sway, 20) * -0.5px), -8vh, 0); opacity: 0; }
+}
+
+@keyframes ct-bubble-rise {
+  0%   { transform: translate3d(0, 105vh, 0); opacity: 0; }
+  12%  { opacity: var(--o, 0.8); }
+  30%  { transform: translate3d(calc(var(--sway, 20) * 0.6px), 72vh, 0); }
+  55%  { transform: translate3d(calc(var(--sway, 20) * -0.4px), 46vh, 0); }
+  80%  { transform: translate3d(calc(var(--sway, 20) * 0.5px), 20vh, 0); opacity: var(--o, 0.8); }
+  100% { transform: translate3d(0, -6vh, 0); opacity: 0; }
+}
+
+@keyframes ct-ash-fall {
+  0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: var(--o, 0.8); }
+  90%  { opacity: calc(var(--o, 0.8) * 0.7); }
+  100% { transform: translate3d(calc(var(--sway, 20) * 1px), 108vh, 0) rotate(300deg); opacity: 0; }
+}
+
+@keyframes ct-snow-fall {
+  0%   { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  8%   { opacity: var(--o, 0.85); }
+  25%  { transform: translate3d(calc(var(--sway, 20) * 0.6px), 24vh, 0); }
+  50%  { transform: translate3d(calc(var(--sway, 20) * -0.4px), 50vh, 0); }
+  75%  { transform: translate3d(calc(var(--sway, 20) * 0.5px), 76vh, 0); }
+  92%  { opacity: var(--o, 0.85); }
+  100% { transform: translate3d(0, 106vh, 0); opacity: 0; }
+}
+
+@keyframes ct-rain-fall {
+  0%   { transform: translate3d(0, -10vh, 0); opacity: 0; }
+  10%  { opacity: var(--o, 0.7); }
+  100% { transform: translate3d(-60px, 110vh, 0); opacity: var(--o, 0.7); }
+}
+
+@keyframes ct-float {
+  0%, 100% {
+    transform: translate3d(0, calc(var(--y, 50) * 1vh), 0);
+    opacity: calc(var(--o, 0.8) * 0.35);
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 20) * 1px), calc(var(--y, 50) * 1vh - 6vh), 0);
+    opacity: var(--o, 0.8);
+  }
+}
+
+@keyframes ct-spark {
+  0%, 100% { transform: translate3d(0, calc(var(--y, 50) * 1vh), 0); opacity: 0; }
+  4%  { opacity: var(--o, 1); }
+  6%  { opacity: 0.1; }
+  8%  { opacity: var(--o, 1); transform: translate3d(calc(var(--sway, 20) * 0.3px), calc(var(--y, 50) * 1vh - 1vh), 0); }
+  14% { opacity: 0; }
+}
+
+@keyframes ct-rune-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes ct-portal-spin {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
+
+@keyframes ct-pulse {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+@keyframes ct-glow-breathe {
+  0%, 100% { opacity: 0.65; }
+  50%      { opacity: 1; }
+}
+
+@keyframes ct-drift {
+  from { transform: translate3d(-3%, -2%, 0); }
+  to   { transform: translate3d(3%, 2%, 0); }
+}
+
+@keyframes ct-shimmer {
+  from { background-position: 0% 50%; }
+  to   { background-position: 200% 50%; }
+}
+
+@keyframes ct-lightning-flicker {
+  0%, 88%, 100% { opacity: 0; }
+  89%   { opacity: var(--ct-flash-opacity); }
+  89.6% { opacity: 0; }
+  90.4% { opacity: calc(var(--ct-flash-opacity) * 0.7); }
+  91.2% { opacity: 0; }
+}
+
+@keyframes ct-sweep {
+  from { translate: -120% 0; }
+  to   { translate: 120% 0; }
+}
+
+@keyframes ct-seal-pulse {
+  0%, 100% { scale: 1 1; opacity: 0.75; }
+  50%      { scale: 1.25 1; opacity: 1; }
+}
+
+@keyframes ct-ring-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--ct-glow); }
+  70%  { box-shadow: 0 0 0 14px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+
+/* =========================================================================
+   6. МОБИЛЬНЫЕ, ДОСТУПНОСТЬ, ПЕЧАТЬ
+   ========================================================================= */
+
+/* Узкие экраны: руны не помещаются у колонки — убираем */
+@media (max-width: 1100px) {
+  .ct-runes {
+    display: none;
+  }
+}
+
+/* Телефоны: легче — без вспышек и дрейфа, портал тусклее, частицы медленнее */
+@media (max-width: 768px) {
+  .ct-flash,
+  .ct-aura::after {
+    display: none;
+  }
+
+  .ct-aura {
+    animation-duration: calc(14s * var(--ct-speed));
+  }
+
+  .ct-portal {
+    opacity: calc(var(--ct-portal-opacity) * 0.6);
+  }
+
+  .ct-portal::after {
+    border: none;
+  }
+
+  .ct-particle {
+    animation-duration: calc(var(--d, 14) * var(--ct-p-speed) * 1.4s);
+  }
+
+  [data-chapter-theme] .chapter-title {
+    filter: none;
+  }
+}
+
+/* Уменьшенное движение: всё стоит, частиц и вспышек нет */
+@media (prefers-reduced-motion: reduce) {
+  .ct-fx *,
+  .ct-fx *::before,
+  .ct-fx *::after,
+  .ct-progress-fill,
+  [data-chapter-theme] .header::after,
+  [data-chapter-theme] .book-content::before,
+  [data-chapter-theme] .book-content::after,
+  [data-chapter-theme] .chapter-title,
+  [data-chapter-theme] .chapter-title::after,
+  [data-chapter-theme] .scene-break,
+  [data-chapter-theme] .scene-break::before,
+  [data-chapter-theme] .scene-break::after,
+  [data-chapter-theme] .nav-btn::after,
+  [data-chapter-theme] .tts-btn.reading {
+    animation: none !important;
+  }
+
+  .ct-particles,
+  .ct-flash {
+    display: none;
+  }
+
+  .ct-aura {
+    opacity: 0.85;
+  }
+}
+
+/* Повышенный контраст: убираем узоры и вспышки, оставляем цвета */
+@media (prefers-contrast: more) {
+  .ct-flash,
+  .ct-runes,
+  .ct-aura::after {
+    display: none;
+  }
+
+  [data-chapter-theme] .book-content {
+    background: rgba(8, 8, 10, 1);
+  }
+}
+
+@media print {
+  .ct-fx,
+  .ct-progress {
+    display: none !important;
+  }
+}

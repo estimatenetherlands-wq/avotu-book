@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import OneSignal from 'react-onesignal';
+import './chapter-themes.css';
+import { applyChapterTheme } from './chapter-themes';
 
 const COPY = {
   ru: {
@@ -169,6 +171,12 @@ function App() {
   const routeReadyRef = useRef(false);
   const oneSignalEnabled = window.location.hostname === 'avotu-book.vercel.app';
   const t = COPY[lang];
+
+  // Анимированная тема главы (chapter-themes.css/js): у каждой главы свой
+  // дизайн, на главной/лоре/персонажах/комиксе тема снимается.
+  useEffect(() => {
+    applyChapterTheme(view === 'CHAPTER' && currentIdx !== null ? currentIdx + 1 : null);
+  }, [view, currentIdx, loading]);
 
   const characterById = useMemo(() => {
     return new Map(characters.map((character) => [character.id, character]));
