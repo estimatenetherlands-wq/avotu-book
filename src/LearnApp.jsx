@@ -553,21 +553,23 @@ export default function LearnApp() {
         <div className="topbar-brand">
           <span className="topbar-brand-icon">📖</span>
           <span className="topbar-brand-name">Avotu <span>Learn</span></span>
+        </div>
+
+        <nav className="topbar-nav">
           <a className="topbar-book-link" href="/" title="Вернуться на главный сайт книги">
             ← К книге
           </a>
-        </div>
-
-        {view === 'reader' && (
-          <button className="topbar-back" onClick={() => setView('home')}>
-            ← Все главы
-          </button>
-        )}
-        {view === 'cards' && (
-          <button className="topbar-back" onClick={() => setView(cardsReturn)}>
-            ← Назад
-          </button>
-        )}
+          {view === 'reader' && (
+            <button className="topbar-back" onClick={() => setView('home')}>
+              ← Все главы
+            </button>
+          )}
+          {view === 'cards' && (
+            <button className="topbar-back" onClick={() => setView(cardsReturn)}>
+              ← Назад
+            </button>
+          )}
+        </nav>
 
         <div className="topbar-stats">
           <div className="topbar-stat">
