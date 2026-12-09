@@ -4,40 +4,86 @@ const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v2';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
+// Leitner intervals in days for boxes 0..5
+const BOX_INTERVALS_DAYS = [0, 1, 2, 4, 7, 15];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 function loadCache() {
   try { return JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY) || '{}'); } catch { return {}; }
 }
 function saveCache(c) {
-  try { localStorage.setItem(TRANSLATE_CACHE_KEY, JSON.stringify(c)); } catch {}
+  try { localStorage.setItem(TRANSLATE_CACHE_KEY, JSON.stringify(c)); } catch { /* storage unavailable */ }
+}
+function normalizeVocabEntry(v) {
+  return {
+    word: v.word,
+    translation: v.translation,
+    sentence: v.sentence || '',
+    addedAt: v.addedAt || Date.now(),
+    box: typeof v.box === 'number' ? v.box : 0,
+    due: typeof v.due === 'number' ? v.due : 0,
+  };
 }
 function loadVocab() {
-  try { return JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]'); } catch { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]');
+    return Array.isArray(raw) ? raw.map(normalizeVocabEntry) : [];
+  } catch { return []; }
 }
 function saveVocab(v) {
-  try { localStorage.setItem(VOCAB_KEY, JSON.stringify(v)); } catch {}
+  try { localStorage.setItem(VOCAB_KEY, JSON.stringify(v)); } catch { /* storage unavailable */ }
+}
+function normalizeProgress(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (v === true) out[k] = { read: true, pct: 100 };
+    else if (typeof v === 'number') out[k] = { read: v >= 80, pct: v };
+    else if (v && typeof v === 'object') out[k] = { read: !!v.read, pct: v.pct || 0 };
+  }
+  return out;
 }
 function loadProgress() {
-  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch { return {}; }
+  try { return normalizeProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}')); } catch { return {}; }
 }
 function saveProgress(p) {
-  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch {}
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
+}
+
+async function translateRaw(text) {
+  // Primary: unofficial Google Translate endpoint (fast, word-accurate).
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      const result = data?.[0]?.map(i => i[0]).join('').trim();
+      if (result) return result;
+    }
+  } catch { /* fall through to fallback */ }
+  // Fallback: MyMemory (CORS-enabled public API).
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      const result = data?.responseData?.translatedText?.trim();
+      if (result && !/^QUERY LENGTH LIMIT/i.test(result) && !/INVALID/i.test(result)) return result;
+    }
+  } catch { /* fall through */ }
+  return null;
 }
 
 async function translate(text, cacheRef, setCache) {
   const key = text.toLowerCase().trim();
   if (cacheRef.current[key]) return cacheRef.current[key];
-  try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(text)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const result = data[0].map(i => i[0]).join('');
+  const result = await translateRaw(text);
+  if (result) {
     cacheRef.current[key] = result;
     saveCache(cacheRef.current);
     setCache({ ...cacheRef.current });
-    return result;
-  } catch {
-    return '–';
   }
+  return result; // null when both providers failed
 }
 
 function speak(text) {
@@ -50,7 +96,6 @@ function speak(text) {
 }
 
 function tokenize(text) {
-  // Split into word tokens and non-word tokens (spaces, punctuation)
   return text.split(/(\b[A-Za-zА-Яа-яёЁ'''-]+\b)/);
 }
 
@@ -59,9 +104,26 @@ function getSentence(paragraph, word) {
   return sentences.find(s => s.toLowerCase().includes(word.toLowerCase())) || paragraph.slice(0, 200);
 }
 
+// Position a fixed popup next to an anchor rect, clamped to the viewport.
+function computePopupPos(rect) {
+  const POPUP_W = Math.min(330, window.innerWidth - 16);
+  const EST_H = 250;
+  const cx = rect.left + rect.width / 2;
+  const left = Math.max(8, Math.min(cx - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const above = spaceBelow < EST_H && rect.top > EST_H;
+  return {
+    left,
+    width: POPUP_W,
+    top: above ? rect.top - 8 : rect.bottom + 8,
+    above,
+  };
+}
+
 export default function LearnApp() {
   const [bookIndex, setBookIndex] = useState(null);
-  const [view, setView] = useState('home'); // home | reader
+  const [view, setView] = useState('home'); // home | reader | cards
+  const [cardsReturn, setCardsReturn] = useState('home');
   const [currentChapterIdx, setCurrentChapterIdx] = useState(null);
   const [enContent, setEnContent] = useState(null);
   const [ruContent, setRuContent] = useState(null);
@@ -70,20 +132,29 @@ export default function LearnApp() {
   // Translation
   const [, setCache] = useState({});
   const cacheRef = useRef(loadCache());
-  const [activeWord, setActiveWord] = useState(null); // {word, translation, loading, paraIdx, sentence, sentenceTranslation, sentenceLoading, showSentence, isPhrase}
+  const [activeWord, setActiveWord] = useState(null);
+  const [popupPos, setPopupPos] = useState(null); // {left, top, width, above} | null
   const [sideTab, setSideTab] = useState('translate'); // translate | vocab
 
-  // Vocab (saved words)
+  // Vocab (saved words with Leitner box)
   const [vocab, setVocab] = useState(loadVocab);
 
-  // Progress (read chapters)
-  const [progress] = useState(loadProgress);
+  // Progress (per-chapter {read, pct})
+  const [progress, setProgress] = useState(loadProgress);
+
+  // Flashcards
+  const [flashIdx, setFlashIdx] = useState(0);
+  const [flashFlipped, setFlashFlipped] = useState(false);
+  const [nowTs, setNowTs] = useState(() => Date.now());
 
   // Parallel paragraph visibility
   const [showParallel, setShowParallel] = useState({});
 
   const readerPaneRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const deepLinkDoneRef = useRef(false);
+
+  const closePopup = useCallback(() => setPopupPos(null), []);
 
   // Load book index
   useEffect(() => {
@@ -93,7 +164,41 @@ export default function LearnApp() {
       .catch(console.error);
   }, []);
 
-  // Track scroll progress
+  const openChapter = useCallback(async (chapter, idx) => {
+    setChapterLoading(true);
+    setView('reader');
+    setCurrentChapterIdx(idx);
+    setActiveWord(null);
+    setPopupPos(null);
+    setShowParallel({});
+    setScrollProgress(0);
+    try { window.history.replaceState(null, '', `#chapter-${idx + 1}`); } catch { /* hash update is best-effort */ }
+
+    const [en, ru] = await Promise.all([
+      fetch(`/content/en/${chapter.file}`).then(r => r.json()).catch(() => null),
+      fetch(`/content/ru/${chapter.file}`).then(r => r.json()).catch(() => null),
+    ]);
+    setEnContent(en);
+    setRuContent(ru);
+    setChapterLoading(false);
+    setTimeout(() => { if (readerPaneRef.current) readerPaneRef.current.scrollTop = 0; }, 50);
+  }, []);
+
+  // Deep link: /learn.html#chapter-N opens that chapter (used from the main site).
+  useEffect(() => {
+    if (!bookIndex || deepLinkDoneRef.current) return;
+    deepLinkDoneRef.current = true;
+    const m = window.location.hash.match(/chapter-(\d+)/);
+    if (m) {
+      const idx = parseInt(m[1], 10) - 1;
+      if (bookIndex.chapters[idx]) {
+        const t = setTimeout(() => openChapter(bookIndex.chapters[idx], idx), 0);
+        return () => clearTimeout(t);
+      }
+    }
+  }, [bookIndex, openChapter]);
+
+  // Track scroll progress; persist per-chapter percentage; close popup on scroll.
   useEffect(() => {
     const pane = readerPaneRef.current;
     if (!pane) return;
@@ -103,29 +208,44 @@ export default function LearnApp() {
         ? Math.round((scrollTop / (scrollHeight - clientHeight)) * 100)
         : 0;
       setScrollProgress(pct);
-    };
-    pane.addEventListener('scroll', onScroll);
-    return () => pane.removeEventListener('scroll', onScroll);
-  }, [view, chapterLoading]);
-
-  // Mark chapter as read when scroll reaches 80%
-  useEffect(() => {
-    if (scrollProgress >= 80 && currentChapterIdx !== null) {
-      const p = loadProgress();
-      if (!p[currentChapterIdx]) {
-        p[currentChapterIdx] = true;
-        saveProgress(p);
+      setPopupPos(prev => (prev ? null : prev));
+      if (currentChapterIdx !== null) {
+        setProgress(prev => {
+          const cur = prev[currentChapterIdx] || { read: false, pct: 0 };
+          const nextPct = Math.max(cur.pct || 0, pct);
+          const nextRead = cur.read || pct >= 80;
+          if (nextPct === cur.pct && nextRead === cur.read) return prev;
+          const updated = { ...prev, [currentChapterIdx]: { read: nextRead, pct: nextPct } };
+          saveProgress(updated);
+          return updated;
+        });
       }
-    }
-  }, [scrollProgress, currentChapterIdx]);
+    };
+    pane.addEventListener('scroll', onScroll, { passive: true });
+    return () => pane.removeEventListener('scroll', onScroll);
+  }, [view, chapterLoading, currentChapterIdx]);
 
-  // Handle text selection for phrase translation
+  // Close popup on Escape
+  useEffect(() => {
+    if (!popupPos) return;
+    const onKey = (e) => { if (e.key === 'Escape') setPopupPos(null); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [popupPos]);
+
+  // Handle text selection for phrase translation (multi-word selections only;
+  // single words are handled by click so the two handlers never fight).
   useEffect(() => {
     if (view !== 'reader') return;
     const onMouseUp = () => {
       const sel = window.getSelection();
       const text = sel?.toString().trim();
-      if (text && text.length > 1 && text.length < 200) {
+      if (text && text.length > 1 && text.length < 200 && /\s/.test(text)) {
+        let rect = null;
+        try {
+          const range = sel.getRangeAt(0);
+          rect = range.getBoundingClientRect();
+        } catch { rect = null; }
         const node = sel.anchorNode;
         const paraEl = node?.parentElement?.closest('[data-para-idx]');
         const paraIdx = paraEl ? parseInt(paraEl.dataset.paraIdx) : null;
@@ -134,6 +254,7 @@ export default function LearnApp() {
           isPhrase: true,
           translation: null,
           loading: true,
+          error: false,
           paraIdx,
           sentence: text,
           sentenceTranslation: null,
@@ -141,8 +262,9 @@ export default function LearnApp() {
           showSentence: false,
         });
         setSideTab('translate');
+        if (rect && rect.width > 0) setPopupPos(computePopupPos(rect));
         translate(text, cacheRef, setCache).then(t => {
-          setActiveWord(prev => prev?.word === text ? { ...prev, translation: t, loading: false } : prev);
+          setActiveWord(prev => prev?.word === text ? { ...prev, translation: t, loading: false, error: !t } : prev);
         });
       }
     };
@@ -150,32 +272,15 @@ export default function LearnApp() {
     return () => document.removeEventListener('mouseup', onMouseUp);
   }, [view]);
 
-  const openChapter = useCallback(async (chapter, idx) => {
-    setChapterLoading(true);
-    setView('reader');
-    setCurrentChapterIdx(idx);
-    setActiveWord(null);
-    setShowParallel({});
-    setScrollProgress(0);
-
-    const [en, ru] = await Promise.all([
-      fetch(`/content/en/${chapter.file}`).then(r => r.json()).catch(() => null),
-      fetch(`/content/ru/${chapter.file}`).then(r => r.json()).catch(() => null),
-    ]);
-    setEnContent(en);
-    setRuContent(ru);
-    setChapterLoading(false);
-    // Scroll to top
-    setTimeout(() => { if (readerPaneRef.current) readerPaneRef.current.scrollTop = 0; }, 50);
-  }, []);
-
-  const handleWordClick = useCallback((word, paraIdx, paragraph) => {
+  const handleWordClick = useCallback((word, paraIdx, paragraph, event) => {
     const sentence = getSentence(paragraph, word);
+    const rect = event?.currentTarget?.getBoundingClientRect?.();
     setActiveWord({
       word,
       isPhrase: false,
       translation: null,
       loading: true,
+      error: false,
       paraIdx,
       sentence,
       sentenceTranslation: null,
@@ -183,10 +288,20 @@ export default function LearnApp() {
       showSentence: false,
     });
     setSideTab('translate');
+    if (rect) setPopupPos(computePopupPos(rect));
     translate(word, cacheRef, setCache).then(t => {
-      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t, loading: false } : prev);
+      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t, loading: false, error: !t } : prev);
     });
   }, []);
+
+  const handleRetryTranslate = useCallback(() => {
+    if (!activeWord) return;
+    const { word, paraIdx } = activeWord;
+    setActiveWord(prev => prev ? { ...prev, loading: true, error: false } : prev);
+    translate(word, cacheRef, setCache).then(t => {
+      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t, loading: false, error: !t } : prev);
+    });
+  }, [activeWord]);
 
   const handleTranslateSentence = useCallback(async () => {
     if (!activeWord) return;
@@ -195,18 +310,37 @@ export default function LearnApp() {
     setActiveWord(prev => prev ? { ...prev, sentenceTranslation: t, sentenceLoading: false } : null);
   }, [activeWord]);
 
-  const handleSaveWord = useCallback(() => {
-    if (!activeWord) return;
-    const word = activeWord.word;
-    const translation = activeWord.translation;
-    if (!translation || translation === '–') return;
+  const upsertVocab = useCallback((entry) => {
     setVocab(prev => {
-      if (prev.find(v => v.word.toLowerCase() === word.toLowerCase())) return prev;
-      const updated = [{ word, translation, addedAt: Date.now() }, ...prev];
+      const i = prev.findIndex(v => v.word.toLowerCase() === entry.word.toLowerCase());
+      let updated;
+      if (i >= 0) {
+        updated = [...prev];
+        updated[i] = { ...updated[i], ...entry };
+      } else {
+        updated = [entry, ...prev];
+      }
       saveVocab(updated);
       return updated;
     });
-  }, [activeWord]);
+  }, []);
+
+  const handleSaveWord = useCallback(() => {
+    if (!activeWord) return;
+    const { word, translation, sentence } = activeWord;
+    if (!translation) return;
+    upsertVocab(normalizeVocabEntry({ word, translation, sentence: sentence || '', addedAt: Date.now(), box: 0, due: 0 }));
+  }, [activeWord, upsertVocab]);
+
+  const handleMarkKnown = useCallback(() => {
+    if (!activeWord) return;
+    const { word, translation, sentence } = activeWord;
+    if (!translation) return;
+    upsertVocab(normalizeVocabEntry({
+      word, translation, sentence: sentence || '', addedAt: Date.now(),
+      box: 5, due: Date.now() + BOX_INTERVALS_DAYS[5] * DAY_MS,
+    }));
+  }, [activeWord, upsertVocab]);
 
   const handleDeleteVocab = (word) => {
     setVocab(prev => {
@@ -216,7 +350,10 @@ export default function LearnApp() {
     });
   };
 
-  const isWordSaved = activeWord ? vocab.some(v => v.word.toLowerCase() === activeWord.word.toLowerCase()) : false;
+  const activeVocabEntry = activeWord
+    ? vocab.find(v => v.word.toLowerCase() === activeWord.word.toLowerCase())
+    : null;
+  const isWordSaved = !!activeVocabEntry;
 
   const toggleParallel = (idx) => {
     setShowParallel(prev => ({ ...prev, [idx]: !prev[idx] }));
@@ -224,8 +361,39 @@ export default function LearnApp() {
 
   // Stats
   const totalChapters = bookIndex?.chapters?.length || 0;
-  const readCount = Object.values(progress).filter(Boolean).length;
+  const readCount = Object.values(progress).filter(p => p.read).length;
   const vocabCount = vocab.length;
+  const knownCount = vocab.filter(v => v.box >= 4).length;
+  const dueCount = vocab.filter(v => (v.due || 0) <= nowTs).length;
+
+  // Flashcard deck: due words first, then lowest box.
+  const deck = [...vocab].sort((a, b) => (a.due || 0) - (b.due || 0) || a.box - b.box);
+  const flashCard = deck[Math.min(flashIdx, Math.max(0, deck.length - 1))];
+
+  const openCards = () => {
+    if (vocab.length === 0) return;
+    setNowTs(Date.now());
+    setCardsReturn(view);
+    setFlashIdx(0);
+    setFlashFlipped(false);
+    setPopupPos(null);
+    setView('cards');
+  };
+
+  const gradeCard = (known) => {
+    if (!flashCard) return;
+    const newBox = known ? Math.min(5, flashCard.box + 1) : 0;
+    const due = known
+      ? Date.now() + BOX_INTERVALS_DAYS[newBox] * DAY_MS
+      : Date.now() + 10 * 60 * 1000; // repeat again in 10 minutes
+    setVocab(prev => {
+      const updated = prev.map(v => v.word === flashCard.word ? { ...v, box: newBox, due } : v);
+      saveVocab(updated);
+      return updated;
+    });
+    setFlashFlipped(false);
+    setFlashIdx(i => (deck.length > 0 ? (i + 1) % deck.length : 0));
+  };
 
   // Render interactive paragraph
   const renderParagraph = (paragraph, idx, isFirst) => {
@@ -245,15 +413,16 @@ export default function LearnApp() {
           data-para-idx={idx}
         >
           {tokens.map((token, ti) => {
-            const isWord = /^[A-Za-z'''-]+$/.test(token) && token.length > 1;
-            const isSaved = isWord && vocab.some(v => v.word.toLowerCase() === token.toLowerCase());
+            const isWord = /^[A-Za-z][A-Za-z'''-]*$/.test(token);
+            const entry = isWord ? vocab.find(v => v.word.toLowerCase() === token.toLowerCase()) : null;
             const isHighlighted = activeWord?.word?.toLowerCase() === token.toLowerCase() && activeWord?.paraIdx === idx;
             if (isWord) {
+              const lvlClass = entry ? (entry.box >= 4 ? ' known' : entry.box >= 2 ? ' learning' : ' saved') : '';
               return (
                 <span
                   key={ti}
-                  className={`iword${isSaved ? ' saved' : ''}${isHighlighted ? ' highlighted' : ''}`}
-                  onClick={() => handleWordClick(token, idx, paragraph)}
+                  className={`iword${lvlClass}${isHighlighted ? ' highlighted' : ''}`}
+                  onClick={(e) => handleWordClick(token, idx, paragraph, e)}
                 >
                   {token}
                 </span>
@@ -263,9 +432,9 @@ export default function LearnApp() {
           })}
         </p>
 
-        {/* Toggle parallel translation button */}
         {ruContent?.paragraphs?.[idx] && paragraph !== '***' && (
           <button
+            className="parallel-toggle"
             style={{
               fontSize: '0.7rem',
               color: showParallel[idx] ? 'var(--accent)' : 'var(--text-dim)',
@@ -294,6 +463,89 @@ export default function LearnApp() {
     );
   };
 
+  // Shared translation card content (side panel + popup)
+  const renderTranslationCard = (inPopup) => {
+    if (!activeWord) {
+      return (
+        <div className="trans-placeholder">
+          <div className="trans-placeholder-icon">👆</div>
+          <div className="trans-placeholder-text">
+            Нажми на любое слово<br />или выдели фразу,<br />чтобы увидеть перевод
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className={inPopup ? 'translation-card popup-card' : 'translation-card'}>
+        <div className="trans-word">
+          {activeWord.word}
+          <button className="trans-speak-btn" onClick={() => speak(activeWord.word)} title="Произнести">
+            🔊
+          </button>
+          {inPopup && (
+            <button className="trans-close-btn" onClick={closePopup} title="Закрыть" aria-label="Закрыть">
+              ✕
+            </button>
+          )}
+        </div>
+
+        <span className="trans-type-badge">
+          {activeWord.isPhrase ? 'фраза' : 'слово'}
+          {activeVocabEntry ? ` · уровень ${activeVocabEntry.box}/5` : ''}
+        </span>
+
+        <div className="translation-result">
+          {activeWord.loading ? (
+            <span className="trans-loading">Переводим...</span>
+          ) : activeWord.error ? (
+            <span className="trans-error">
+              Не удалось перевести.{' '}
+              <button className="trans-retry-btn" onClick={handleRetryTranslate}>Повторить</button>
+            </span>
+          ) : (
+            <div className="trans-translation">{activeWord.translation}</div>
+          )}
+        </div>
+
+        <div className="trans-actions">
+          {!activeWord.isPhrase && (
+            <button
+              className="trans-action-btn"
+              onClick={handleTranslateSentence}
+            >
+              📝 Предложение
+            </button>
+          )}
+          <button
+            className={`trans-action-btn${isWordSaved ? ' saved' : ''}`}
+            onClick={handleSaveWord}
+            disabled={isWordSaved || !activeWord.translation}
+          >
+            {isWordSaved ? '⭐ В словаре' : '☆ В словарь'}
+          </button>
+          {!activeWord.isPhrase && (
+            <button
+              className="trans-action-btn"
+              onClick={handleMarkKnown}
+              disabled={!activeWord.translation || activeVocabEntry?.box >= 5}
+            >
+              ✓ Знаю
+            </button>
+          )}
+        </div>
+
+        {activeWord.showSentence && (
+          <div className="trans-sentence-box">
+            <p className="trans-sentence-en">{activeWord.sentence}</p>
+            <p className="trans-sentence-ru">
+              {activeWord.sentenceLoading ? 'Переводим...' : (activeWord.sentenceTranslation || 'Не удалось перевести предложение')}
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="learn-app">
       {/* TOP BAR */}
@@ -301,11 +553,19 @@ export default function LearnApp() {
         <div className="topbar-brand">
           <span className="topbar-brand-icon">📖</span>
           <span className="topbar-brand-name">Avotu <span>Learn</span></span>
+          <a className="topbar-book-link" href="/" title="Вернуться на главный сайт книги">
+            ← К книге
+          </a>
         </div>
 
         {view === 'reader' && (
           <button className="topbar-back" onClick={() => setView('home')}>
             ← Все главы
+          </button>
+        )}
+        {view === 'cards' && (
+          <button className="topbar-back" onClick={() => setView(cardsReturn)}>
+            ← Назад
           </button>
         )}
 
@@ -315,11 +575,16 @@ export default function LearnApp() {
             <span className="topbar-stat-val">{readCount}</span>
             <span>/ {totalChapters} глав</span>
           </div>
-          <div className="topbar-stat">
+          <button
+            className="topbar-stat topbar-stat-btn"
+            onClick={openCards}
+            disabled={vocabCount === 0}
+            title="Карточки повторения слов"
+          >
             <span className="topbar-stat-icon">⭐</span>
             <span className="topbar-stat-val">{vocabCount}</span>
-            <span>слов</span>
-          </div>
+            <span>слов{dueCount > 0 ? ` · 🃏 ${dueCount}` : ''}</span>
+          </button>
         </div>
       </header>
 
@@ -332,7 +597,7 @@ export default function LearnApp() {
             <>
               <div className="learn-home-hero">
                 <h1>Учи английский,<br />читая <em>Avotu</em></h1>
-                <p>Нажми на любое слово в тексте, чтобы увидеть дословный перевод. Выдели фразу — получи перевод фразы.</p>
+                <p>Нажми на любое слово в тексте — перевод появится прямо у слова. Выдели фразу — получи перевод фразы.</p>
                 <div className="learn-how-to">
                   <div className="learn-how-item">
                     <div className="learn-how-item-icon">👆</div>
@@ -351,31 +616,103 @@ export default function LearnApp() {
                     <span>Сохрани в словарь</span>
                   </div>
                   <div className="learn-how-item">
+                    <div className="learn-how-item-icon">🃏</div>
+                    <span>Повторяй карточками</span>
+                  </div>
+                  <div className="learn-how-item">
                     <div className="learn-how-item-icon">🇷🇺</div>
                     <span>Покажи русский абзац</span>
                   </div>
+                </div>
+                <div className="learn-home-actions">
+                  <a className="learn-home-btn" href="/">← Читать обычную версию книги</a>
+                  {vocabCount > 0 && (
+                    <button className="learn-home-btn accent" onClick={openCards}>
+                      🃏 Карточки повторения ({dueCount} к повторению)
+                    </button>
+                  )}
                 </div>
               </div>
 
               <div className="learn-section-title">Выбери главу</div>
               <div className="chapter-grid">
-                {bookIndex.chapters.map((ch, i) => (
-                  <button
-                    key={ch.id}
-                    className="chapter-card"
-                    onClick={() => openChapter(ch, i)}
-                  >
-                    <div className="chapter-card-num">{i + 1}</div>
-                    <div>
-                      <div className="chapter-card-title">{ch.title}</div>
-                      <div className="chapter-card-meta">
-                        {progress[i] ? '✅ Прочитана' : 'Не читалась'}
+                {bookIndex.chapters.map((ch, i) => {
+                  const p = progress[i];
+                  return (
+                    <button
+                      key={ch.id}
+                      className="chapter-card"
+                      onClick={() => openChapter(ch, i)}
+                    >
+                      <div className="chapter-card-num">{i + 1}</div>
+                      <div className="chapter-card-body">
+                        <div className="chapter-card-title">{ch.title}</div>
+                        <div className="chapter-card-meta">
+                          {p?.read ? '✅ Прочитана' : p?.pct > 0 ? `Прочитано ${p.pct}%` : 'Не читалась'}
+                        </div>
+                        {p?.pct > 0 && (
+                          <div className="chapter-card-progress">
+                            <div className="chapter-card-progress-fill" style={{ width: `${p.pct}%` }} />
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </>
+          )}
+        </main>
+      )}
+
+      {/* FLASHCARDS */}
+      {view === 'cards' && (
+        <main className="learn-cards">
+          <h2 className="cards-title">Карточки повторения</h2>
+          <p className="cards-sub">
+            Слов: {vocabCount} · выучено: {knownCount} · к повторению сейчас: {dueCount}
+          </p>
+          {flashCard ? (
+            <>
+              <button
+                className={`flashcard${flashFlipped ? ' flipped' : ''}`}
+                onClick={() => setFlashFlipped(f => !f)}
+                aria-label="Перевернуть карточку"
+              >
+                {!flashFlipped ? (
+                  <span className="flashcard-face">
+                    <span className="flashcard-word">{flashCard.word}</span>
+                    {flashCard.sentence && <span className="flashcard-sentence">{flashCard.sentence}</span>}
+                    <span className="flashcard-hint">Нажми, чтобы увидеть перевод</span>
+                  </span>
+                ) : (
+                  <span className="flashcard-face">
+                    <span className="flashcard-translation">{flashCard.translation}</span>
+                    <span className="flashcard-word small">{flashCard.word}</span>
+                    <span className="flashcard-hint">Уровень {flashCard.box}/5</span>
+                  </span>
+                )}
+              </button>
+              <div className="flashcard-actions">
+                <button className="flashcard-speak" onClick={() => speak(flashCard.word)}>🔊 Произнести</button>
+                {flashFlipped ? (
+                  <>
+                    <button className="flashcard-btn again" onClick={() => gradeCard(false)}>Не знаю</button>
+                    <button className="flashcard-btn know" onClick={() => gradeCard(true)}>Знаю ✓</button>
+                  </>
+                ) : (
+                  <button className="flashcard-btn" onClick={() => setFlashFlipped(true)}>Показать перевод</button>
+                )}
+              </div>
+              <p className="cards-counter">{Math.min(flashIdx + 1, deck.length)} / {deck.length}</p>
+            </>
+          ) : (
+            <div className="vocab-empty">
+              <div style={{ fontSize: '2rem' }}>⭐</div>
+              <span style={{ fontSize: '0.88rem' }}>
+                Сначала сохрани слова в словарь при чтении глав
+              </span>
+            </div>
           )}
         </main>
       )}
@@ -383,12 +720,10 @@ export default function LearnApp() {
       {/* READER */}
       {view === 'reader' && (
         <div className="learn-reader">
-          {/* Progress bar */}
           <div className="reader-progress-bar">
             <div className="reader-progress-fill" style={{ width: `${scrollProgress}%` }} />
           </div>
 
-          {/* Left: text pane */}
           <div className="reader-pane" ref={readerPaneRef}>
             {chapterLoading ? (
               <div className="learn-loading"><div className="loading-spinner" /><span>Загрузка главы...</span></div>
@@ -413,6 +748,16 @@ export default function LearnApp() {
                     >
                       🇷🇺 Параллельный текст
                     </button>
+                    {currentChapterIdx !== null && (
+                      <a className="reader-btn" href={`/chapter/${currentChapterIdx + 1}?lang=en`}>
+                        📖 Обычная версия главы
+                      </a>
+                    )}
+                    {vocabCount > 0 && (
+                      <button className="reader-btn" onClick={openCards}>
+                        🃏 Карточки ({dueCount})
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -420,7 +765,6 @@ export default function LearnApp() {
 
                 {enContent.paragraphs.map((para, i) => renderParagraph(para, i, i === 0))}
 
-                {/* Navigation buttons */}
                 <div className="reader-nav-buttons">
                   {currentChapterIdx > 0 && (
                     <button
@@ -433,6 +777,11 @@ export default function LearnApp() {
                   <button className="reader-nav-btn" onClick={() => setView('home')}>
                     📋 К списку глав
                   </button>
+                  {currentChapterIdx !== null && (
+                    <a className="reader-nav-btn" href={`/chapter/${currentChapterIdx + 1}?lang=en`}>
+                      📖 Читать обычную версию
+                    </a>
+                  )}
                   {currentChapterIdx < bookIndex.chapters.length - 1 && (
                     <button
                       className="reader-nav-btn accent"
@@ -448,7 +797,7 @@ export default function LearnApp() {
             )}
           </div>
 
-          {/* Right: Translation + Vocabulary Panel */}
+          {/* Right: Translation + Vocabulary Panel (desktop; on mobile the popup is primary) */}
           <div className="side-panel">
             <div className="side-tabs">
               <button className={`side-tab${sideTab === 'translate' ? ' active' : ''}`} onClick={() => setSideTab('translate')}>
@@ -460,69 +809,8 @@ export default function LearnApp() {
             </div>
 
             <div className="side-content">
-              {/* TRANSLATE TAB */}
-              {sideTab === 'translate' && (
-                <>
-                  {activeWord ? (
-                    <div className="translation-card">
-                      <div className="trans-word">
-                        {activeWord.word}
-                        <button className="trans-speak-btn" onClick={() => speak(activeWord.word)} title="Произнести">
-                          🔊
-                        </button>
-                      </div>
+              {sideTab === 'translate' && renderTranslationCard(false)}
 
-                      <span className="trans-type-badge">
-                        {activeWord.isPhrase ? 'фраза' : 'слово'}
-                      </span>
-
-                      <div className="translation-result">
-                        {activeWord.loading ? (
-                          <span className="trans-loading">Переводим...</span>
-                        ) : (
-                          <div className="trans-translation">{activeWord.translation}</div>
-                        )}
-                      </div>
-
-                      <div className="trans-actions">
-                        {!activeWord.isPhrase && (
-                          <button
-                            className="trans-action-btn"
-                            onClick={handleTranslateSentence}
-                          >
-                            📝 Предложение
-                          </button>
-                        )}
-                        <button
-                          className={`trans-action-btn${isWordSaved ? ' saved' : ''}`}
-                          onClick={handleSaveWord}
-                          disabled={isWordSaved || !activeWord.translation || activeWord.translation === '–'}
-                        >
-                          {isWordSaved ? '⭐ Сохранено' : '☆ В словарь'}
-                        </button>
-                      </div>
-
-                      {activeWord.showSentence && (
-                        <div className="trans-sentence-box">
-                          <p className="trans-sentence-en">{activeWord.sentence}</p>
-                          <p className="trans-sentence-ru">
-                            {activeWord.sentenceLoading ? 'Переводим...' : activeWord.sentenceTranslation}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="trans-placeholder">
-                      <div className="trans-placeholder-icon">👆</div>
-                      <div className="trans-placeholder-text">
-                        Нажми на любое слово<br />или выдели фразу,<br />чтобы увидеть перевод
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* VOCAB TAB */}
               {sideTab === 'vocab' && (
                 <>
                   {vocab.length === 0 ? (
@@ -534,13 +822,21 @@ export default function LearnApp() {
                     </div>
                   ) : (
                     <>
-                      <div className="vocab-count">{vocab.length} слов сохранено</div>
+                      <div className="vocab-count">{vocab.length} слов · выучено {knownCount}</div>
+                      {vocabCount > 0 && (
+                        <button className="vocab-cards-btn" onClick={openCards}>
+                          🃏 Повторять карточками ({dueCount} к повторению)
+                        </button>
+                      )}
                       <div className="vocab-list">
                         {vocab.map(v => (
                           <div key={v.word} className="vocab-item">
                             <div className="vocab-item-left">
                               <span className="vocab-item-word">{v.word}</span>
                               <span className="vocab-item-translation">{v.translation}</span>
+                              <span className="vocab-item-level" title={`Уровень ${v.box} из 5`}>
+                                {'●'.repeat(v.box)}{'○'.repeat(5 - v.box)} уровень {v.box}/5
+                              </span>
                             </div>
                             <div className="vocab-item-actions">
                               <button
@@ -567,6 +863,26 @@ export default function LearnApp() {
               )}
             </div>
           </div>
+
+          {/* Floating word popup: shown next to the tapped word on all screens */}
+          {popupPos && activeWord && (
+            <>
+              <div className="word-popup-backdrop" onClick={closePopup} />
+              <div
+                className={`word-popup${popupPos.above ? ' above' : ''}`}
+                style={{
+                  left: `${popupPos.left}px`,
+                  width: `${popupPos.width}px`,
+                  top: popupPos.above ? undefined : `${popupPos.top}px`,
+                  bottom: popupPos.above ? `${window.innerHeight - popupPos.top}px` : undefined,
+                }}
+                role="dialog"
+                aria-label="Перевод слова"
+              >
+                {renderTranslationCard(true)}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

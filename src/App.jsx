@@ -1017,6 +1017,10 @@ function App() {
                 </figure>
               ))}
             </div>
+
+            <div className="nav-buttons">
+              <button onClick={() => openHome()} className="nav-btn">← {t.toc}</button>
+            </div>
           </section>
         )}
 
@@ -1048,6 +1052,17 @@ function App() {
                     <span className="learn-icon">🎓</span>
                     <span className="learn-tooltip">{isLearnMode ? t.learnModeOn : t.learnModeOff}</span>
                   </button>
+                )}
+
+                {lang === 'en' && currentIdx !== null && (
+                  <a
+                    className="learn-toggle-btn"
+                    href={`/learn.html#chapter-${currentIdx + 1}`}
+                    title="Avotu Learn: учить эту главу с переводом по словам"
+                  >
+                    <span className="learn-icon">📚</span>
+                    <span className="learn-tooltip">Avotu Learn — эта глава</span>
+                  </a>
                 )}
               </div>
             </div>
@@ -1136,6 +1151,11 @@ function App() {
             </div>
 
             {currentContent.canonNote && <p className="lore-canon-note">{renderCharacterLinkedText(currentContent.canonNote)}</p>}
+
+            <div className="nav-buttons">
+              <button onClick={() => openHome()} className="nav-btn">← {t.toc}</button>
+              <button onClick={openCharacters} className="nav-btn accent">{t.characters}</button>
+            </div>
           </article>
         )}
 
