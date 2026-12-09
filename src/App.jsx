@@ -880,6 +880,7 @@ function App() {
           <button className={`nav-link ${view === 'CHARACTERS' ? 'active' : ''}`} onClick={openCharacters}>
             {t.characters}
           </button>
+          <a className="nav-link" href="/learn.html">Avotu Learn</a>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} onClick={openComic}>
               {t.comic}

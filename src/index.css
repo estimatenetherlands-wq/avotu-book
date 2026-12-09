@@ -1455,3 +1455,11 @@ button {
   text-indent: 0 !important;
   text-align: left !important;
 }
+
+
+/* Redesign stage 1: accessibility and motion safety */
+:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+.main-nav .nav-link { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
