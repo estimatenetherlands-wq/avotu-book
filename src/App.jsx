@@ -3,6 +3,7 @@ import OneSignal from 'react-onesignal';
 import './chapter-themes.css';
 import './site-fx.css';
 import { applyChapterTheme } from './chapter-themes';
+import { BLOG_POSTS } from './blog';
 
 const COPY = {
   ru: {
@@ -10,6 +11,10 @@ const COPY = {
     lore: 'Лор',
     characters: 'Персонажи',
     comic: 'Комикс',
+    blog: 'Блог',
+    blogIntro: 'Статьи об авторе, мире Avotu и героях книги.',
+    readPost: 'Читать статью',
+    backToBlog: '← Все статьи',
     toc: 'Оглавление',
     toToc: 'К оглавлению',
     prev: 'Предыдущая глава',
@@ -42,6 +47,10 @@ const COPY = {
     lore: 'Lore',
     characters: 'Characters',
     comic: 'Comic',
+    blog: 'Blog',
+    blogIntro: 'Articles about the author, the world of AVOTU and the heroes of the book.',
+    readPost: 'Read article',
+    backToBlog: '← All articles',
     toc: 'Table of Contents',
     toToc: 'To Contents',
     prev: 'Previous Chapter',
@@ -93,6 +102,8 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'CHARACTERS' && route.characterId) path = `/characters/${encodeURIComponent(route.characterId)}`;
   else if (route.view === 'CHARACTERS') path = '/characters';
   else if (route.view === 'COMIC') path = '/comic';
+  else if (route.view === 'BLOG' && route.slug) path = `/blog/${encodeURIComponent(route.slug)}`;
+  else if (route.view === 'BLOG') path = '/blog';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
@@ -102,6 +113,9 @@ function parseRoutePath(pathname) {
   if (pathname === '/lore') return { view: 'LORE' };
   if (pathname === '/characters') return { view: 'CHARACTERS' };
   if (pathname === '/comic') return { view: 'COMIC' };
+  if (pathname === '/blog') return { view: 'BLOG' };
+  const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
+  if (blogMatch) return { view: 'BLOG', slug: decodeURIComponent(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
   if (characterMatch) return { view: 'CHARACTERS', characterId: decodeURIComponent(characterMatch[1]) };
   return null;
@@ -114,6 +128,8 @@ function parseRouteHash(hash) {
   if (cleanHash === 'lore') return { view: 'LORE' };
   if (cleanHash === 'characters') return { view: 'CHARACTERS' };
   if (cleanHash === 'comic') return { view: 'COMIC' };
+  if (cleanHash === 'blog') return { view: 'BLOG' };
+  if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeURIComponent(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
   }
@@ -145,6 +161,7 @@ function App() {
   const [characters, setCharacters] = useState([]);
   const [comicIssue, setComicIssue] = useState(null);
   const [selectedCharacterId, setSelectedCharacterId] = useState(null);
+  const [blogSlug, setBlogSlug] = useState(null);
   const [currentContent, setCurrentContent] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(null);
   const [currentLoreFile, setCurrentLoreFile] = useState(null);
@@ -341,6 +358,10 @@ function App() {
     } else if (view === 'COMIC') {
       title = `${t.comic} | Avotu Saga`;
       desc = 'Panel-by-panel comic adaptation of Avotu Saga.';
+    } else if (view === 'BLOG') {
+      const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
+      title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
+      desc = post ? post[lang].description : t.blogIntro;
     }
 
     document.title = title;
@@ -353,7 +374,7 @@ function App() {
 
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', desc);
-  }, [view, currentContent, lang, t]);
+  }, [view, currentContent, lang, t, blogSlug]);
 
   useEffect(() => {
     if (!bookIndex) return;
@@ -399,6 +420,15 @@ function App() {
       stopAudio();
       setSelectedCharacterId(route.characterId || null);
       setView('CHARACTERS');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
+    if (route.view === 'BLOG') {
+      stopAudio();
+      setBlogSlug(route.slug || null);
+      setView('BLOG');
       setLoading(false);
       scrollToRoutePosition(route.scrollY);
       return;
@@ -551,6 +581,18 @@ function App() {
     setCurrentLoreFile(null);
     setCurrentContent(null);
     setView('COMIC');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openBlog(slug = null, options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute(slug ? { view: 'BLOG', slug } : { view: 'BLOG' });
+    }
+    stopAudio();
+    setBlogSlug(slug);
+    setView('BLOG');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -890,6 +932,9 @@ function App() {
             {t.characters}
           </button>
           <a className="nav-link" href="/learn.html">Avotu Learn</a>
+          <button className={`nav-link ${view === 'BLOG' ? 'active' : ''}`} onClick={() => openBlog()}>
+            {t.blog}
+          </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} onClick={openComic}>
               {t.comic}
@@ -1058,6 +1103,37 @@ function App() {
           </article>
         )}
 
+{view === 'BLOG' && !blogSlug && (
+          <section className="book-content">
+            <h2 className="chapter-title">{t.blog}</h2>
+            <p className="home-description">{t.blogIntro}</p>
+            <div className="chapter-list">
+              {BLOG_POSTS.map((post) => (
+                <button key={post.slug} onClick={() => openBlog(post.slug)}>
+                  {post[lang].title}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {view === 'BLOG' && blogSlug && (() => {
+          const post = BLOG_POSTS.find((item) => item.slug === blogSlug) || BLOG_POSTS[0];
+          return (
+            <article className="book-content">
+              <h2 className="chapter-title">{post[lang].title}</h2>
+              <p className="home-description">{post.date} · Mays</p>
+              {post[lang].paragraphs.map((paragraph, index) => (
+                <p key={index} className={index === 0 ? 'dropcap' : ''}>{paragraph}</p>
+              ))}
+              <div className="nav-buttons">
+                <button onClick={() => openBlog()} className="nav-btn">{t.backToBlog}</button>
+                <button onClick={() => openHome()} className="nav-btn accent">{t.toc}</button>
+              </div>
+            </article>
+          );
+        })()}
+
         {view === 'CHARACTERS' && (
           <section className="characters-content">
             {readingReturnRoute && (
@@ -1123,6 +1199,9 @@ function App() {
           <a href="https://www.tiktok.com/@maysauthor" target="_blank" rel="noopener noreferrer" className="social-btn tiktok">
             <span>TikTok</span>
           </a>
+          <button onClick={() => openBlog()} className="social-btn" type="button">
+            <span>{t.blog}</span>
+          </button>
         </div>
       </footer>
 

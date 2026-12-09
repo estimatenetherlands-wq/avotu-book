@@ -19,6 +19,14 @@
     {
       "source": "/comic",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/index.html"
     }
   ]
 }
