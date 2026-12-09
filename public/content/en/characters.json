@@ -27,6 +27,20 @@
       "avatar": "/characters/avotu/avatar-v2.webp"
     },
     {
+      "id": "atysh",
+      "name": "Atysh Mamysh",
+      "role": "Teleportation mage, the lost student of Sivarus",
+      "image": "/characters/atysh/reference-sheet-v1.svg",
+      "shortDescription": "One of Sivarus's twelve students, whose body was never found after the first rupture. He returned years later gravely wounded, a sword in his chest, with one question: \"Where is Avotu?\"",
+      "description": "Atysh Mamysh vanished at the first rupture of the heavens and was believed dead, though no body was ever found. In chapter 28 he teleports into the arena hall bleeding, then gathers his last strength to seal everyone away from the portal opening above the arena. Who wounded him, and where he spent those years, remains unknown.",
+      "aliases": [
+        "Atysh",
+        "Mamysh",
+        "Atysh Mamysh"
+      ],
+      "avatar": "/characters/atysh/avatar-v2.svg"
+    },
+    {
       "id": "sasha",
       "name": "Sasha / Alexander",
       "role": "Isekai survivor, strategist and diplomat",
