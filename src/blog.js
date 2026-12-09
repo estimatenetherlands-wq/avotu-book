@@ -77,5 +77,31 @@ export const BLOG_POSTS = [
         'Start with Chapter 1 and meet them yourself.'
       ]
     }
+  },
+  {
+    slug: 'dzhanavar-wolf-phrases',
+    date: '2026-12-09',
+    ru: {
+      title: 'Джанавар и волчьи фразы: «Ауф» в мире Avotu',
+      description: 'Джанавар — волк-оборотень из Avotu, который говорит местными волчьими фразами: «Волк слабее льва и тигра, но в цирке не выступает». Ленивый философ с гигантским топором.',
+      paragraphs: [
+        'В тёмном фэнтези нужен тот, кто в самый тяжёлый момент скажет одну фразу — и все выдохнут. В Avotu это Джанавар: высокий, жилистый волк-оборотень с янтарными глазами, белыми клыками и гигантским двойным топором. Он ушёл из своей стаи и стал волком-одиночкой, ленивым философом и шутником, который прячет сентиментальность за афоризмами.',
+        'Фишка Джанавара — он говорит местными волчьими фразами, теми самыми, что живут в мемах: «Волк слабее льва и тигра, но в цирке не выступает». «Не важно, кто напротив. Важно, кто рядом». «Если волк молчит, лучше его не перебивать». И, конечно, фирменное: «Ауф».',
+        'Это не просто шутки ради шуток. Волчьи фразы у Джанавара — способ говорить правду, не читая нотаций. Когда Яшиль сомневается, Джанавар не спорит, а бросает фразу про волка — и она работает точнее длинной речи. Когда страшно, его «Ауфф. Респект» звучит как приказ не сдаваться.',
+        'Джанавар пришёл в Агдаш через арены после Этчи и остался рядом с пятерыми друзьями с Земли. Он может молчать у тела погибшего друга, потому что волки не прощаются — они ждут у костра. За этим молчанием больше чувств, чем в любом монологе.',
+        'Если любите персонажей с характером и юмором посреди пепла и порталов — познакомьтесь с Джанаваром в главах Avotu. Ауф.'
+      ]
+    },
+    en: {
+      title: 'Dzhanavar and the Wolf Sayings: "Auff" in the World of AVOTU',
+      description: 'Dzhanavar is the werewolf of AVOTU who speaks in local wolf sayings: "A wolf is weaker than a lion and a tiger, but a wolf does not perform in a circus." A lazy philosopher with a giant axe.',
+      paragraphs: [
+        'Dark fantasy needs someone who, at the hardest moment, says one line — and everyone breathes again. In AVOTU that is Dzhanavar: a tall, lean werewolf with amber eyes, white fangs and a giant double axe. He left his pack and became a lone wolf, a lazy philosopher and joker who hides his sentimentality behind aphorisms.',
+        'Dzhanavar\'s signature is that he speaks in local wolf sayings, the very ones that live in memes: "A wolf is weaker than a lion and a tiger, but a wolf does not perform in a circus." "It does not matter who is in front of you. What matters is who stands beside you." "If a wolf is silent, better not interrupt him." And of course his trademark: "Auff."',
+        'These are not jokes for their own sake. Dzhanavar\'s wolf sayings are his way of telling the truth without lecturing. When Yashil doubts, Dzhanavar does not argue — he drops a wolf line, and it works better than a long speech. When things get scary, his "Auff. Respect" sounds like an order not to give up.',
+        'Dzhanavar reached Agdash through the arenas after Etcha and stayed beside the five friends from Earth. He can stand silent by a fallen friend\'s body, because wolves do not say goodbye — they wait by the fire. There is more feeling in that silence than in any monologue.',
+        'If you love characters with grit and humor amid ash and portals, meet Dzhanavar in the chapters of AVOTU. Auff.'
+      ]
+    }
   }
 ];
