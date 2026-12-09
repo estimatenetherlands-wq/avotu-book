@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import OneSignal from 'react-onesignal';
 import './chapter-themes.css';
+import './site-fx.css';
 import { applyChapterTheme } from './chapter-themes';
 
 const COPY = {

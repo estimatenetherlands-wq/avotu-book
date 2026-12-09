@@ -1,0 +1,895 @@
+/* =========================================================================
+   AVOTU — SITE FX
+   Анимации для главной, персонажей и лора. Подключается после index.css
+   и chapter-themes.css. Работает только на существующих классах index.css.
+
+   Принципы:
+   - Страницы определяются через :has(): главная — .app-container:has(.chapter-list),
+     персонажи — :has(.characters-content), лор — :has(.lore-content).
+     На страницах глав (там работает chapter-themes) этот файл почти ничего не трогает.
+   - Переиспользуются keyframes из chapter-themes.css: ct-shimmer, ct-pulse,
+     ct-glow-breathe, ct-portal-spin, ct-seal-pulse, ct-sweep. Новые — с префиксом fx-.
+   - Текст не мерцает и не просвечивает: анимируются рамки, свечения, фоны,
+     печати и псевдоэлементы. Появление блоков — один раз при загрузке.
+   - Без backdrop-filter. Мобильные легче, prefers-reduced-motion — всё стоит.
+
+   Новых классов нет. Добавлены только псевдоэлементы (::before/::after)
+   у существующих классов и одно зарегистрированное свойство @property --fx-angle.
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   0. Анимируемый угол для вращающихся рамок (conic-gradient)
+   ------------------------------------------------------------------------- */
+@property --fx-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Порядковый номер для ступенчатого появления (до 12, дальше одинаково) */
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(1)  { --fx-i: 0; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(2)  { --fx-i: 1; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(3)  { --fx-i: 2; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(4)  { --fx-i: 3; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(5)  { --fx-i: 4; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(6)  { --fx-i: 5; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(7)  { --fx-i: 6; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(8)  { --fx-i: 7; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(9)  { --fx-i: 8; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(10) { --fx-i: 9; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(11) { --fx-i: 10; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(n+12) { --fx-i: 11; }
+
+
+/* =========================================================================
+   1. ОБЩЕЕ ДЛЯ СТРАНИЦ БЕЗ ТЕМЫ ГЛАВЫ
+   ========================================================================= */
+
+/* трещина под шапкой переливается (на главах её анимирует chapter-themes) */
+.app-container:not([data-chapter-theme]) .header::after {
+  background: linear-gradient(90deg,
+    transparent 0%, rgba(229, 50, 45, 0.55) 20%, rgba(125, 211, 252, 0.7) 35%,
+    rgba(229, 50, 45, 0.55) 50%, rgba(201, 168, 106, 0.6) 65%,
+    rgba(229, 50, 45, 0.55) 80%, transparent 100%);
+  background-size: 200% 100%;
+  animation: ct-shimmer 7s linear infinite;
+}
+
+/* заголовок сайта: перелив света по буквам (кроме компактной шапки главы) */
+.app-container:not(:has(.chapter-header)) .header h1 {
+  background: linear-gradient(100deg,
+    #9a958b 0%, #e8e4dc 18%, #ffffff 26%, #ffd2a8 32%, #ffffff 38%,
+    #e8e4dc 50%, #bae6fd 64%, #e8e4dc 72%, #9a958b 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fx-fade-down 0.7s var(--ease) backwards, ct-shimmer 9s linear 0.7s infinite;
+}
+
+.app-container:not(:has(.chapter-header)) .subtitle {
+  animation: fx-fade-down 0.7s var(--ease) 0.12s backwards;
+}
+
+/* печать под заголовками разделов (лор, персонажи, комикс) пульсирует */
+.app-container:not([data-chapter-theme]) .chapter-title::after {
+  animation: ct-seal-pulse 3.5s ease-in-out infinite;
+}
+
+.app-container:not([data-chapter-theme]) .chapter-title {
+  animation: fx-fade-down 0.6s var(--ease) backwards;
+}
+
+/* футер: рунный ромб пульсирует, футер проявляется */
+.footer::before {
+  animation: ct-pulse 3.2s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(201, 168, 106, 0.7);
+}
+
+.footer {
+  animation: fx-rise-in 0.6s var(--ease) 0.35s backwards;
+}
+
+/* социальные кнопки: мягкое кольцо-импульс расходится от кнопки */
+.social-btn {
+  position: relative;
+  isolation: isolate;
+}
+
+.social-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid var(--fx-ring, rgba(229, 50, 45, 0.55));
+  pointer-events: none;
+  opacity: 0;
+  animation: fx-ring-out 3.2s var(--ease) infinite;
+}
+
+.social-btn.telegram  { --fx-ring: rgba(36, 161, 222, 0.6); }
+.social-btn.instagram { --fx-ring: rgba(225, 48, 108, 0.6); }
+.social-btn.push      { --fx-ring: rgba(229, 50, 45, 0.7); }
+.social-btn.telegram::after  { animation-delay: 0.6s; }
+.social-btn.instagram::after { animation-delay: 1.2s; }
+
+.social-btn.push {
+  animation: fx-heavy-pulse 3.2s ease-in-out infinite;
+}
+
+/* SEO-блок: трещина по верху переливается */
+.seo-section {
+  position: relative;
+}
+
+.seo-section::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--rune), var(--lightning), var(--rune), transparent);
+  background-size: 200% 100%;
+  animation: ct-shimmer 8s linear infinite;
+}
+
+/* кнопка «вернуться к чтению»: дыхание свечения по рамке */
+.return-reading-btn {
+  animation: fx-border-breathe 4s ease-in-out infinite;
+}
+
+
+/* =========================================================================
+   2. ГЛАВНАЯ
+   ========================================================================= */
+
+/* --- Живой hero: искры поднимаются, пепел оседает (фоновые плитки,
+       бесшовный сдвиг background-position) --- */
+.app-container:has(.chapter-list) .header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(3px 3px at 30px 60px, rgba(255, 200, 120, 0.95), rgba(255, 90, 40, 0.45) 45%, transparent),
+    radial-gradient(2px 2px at 150px 210px, rgba(255, 170, 90, 0.9), transparent),
+    radial-gradient(2px 2px at 200px 40px, rgba(255, 110, 50, 0.85), transparent),
+    radial-gradient(2.5px 2.5px at 90px 140px, rgba(125, 211, 252, 0.85), transparent),
+    radial-gradient(2px 2px at 60px 90px, rgba(232, 228, 220, 0.35), transparent),
+    radial-gradient(3px 3px at 260px 300px, rgba(180, 175, 165, 0.25), transparent);
+  background-size:
+    240px 300px,
+    240px 300px,
+    240px 300px,
+    180px 200px,
+    320px 400px,
+    320px 400px;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+  mask: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+  animation: fx-embers 18s linear infinite;
+}
+
+/* --- портал за заголовком: кольцо дышит и изредка вспыхивает молнией,
+       пунктирное кольцо крутится быстрее --- */
+.app-container:has(.chapter-list) .hero-content::before {
+  background:
+    conic-gradient(from var(--fx-angle), transparent 0deg, rgba(229, 50, 45, 0.22) 60deg, transparent 120deg,
+      rgba(125, 211, 252, 0.18) 200deg, transparent 260deg, rgba(201, 168, 106, 0.16) 320deg, transparent 360deg),
+    radial-gradient(circle, rgba(7, 7, 8, 0.6) 0%, rgba(7, 7, 8, 0.25) 55%, transparent 70%);
+  animation:
+    fx-portal-breathe 7s ease-in-out infinite,
+    fx-angle-spin 24s linear infinite;
+}
+
+.app-container:has(.chapter-list) .hero-content::after {
+  animation-duration: 40s;
+}
+
+/* --- бегущая лента рун под подзаголовком --- */
+.app-container:has(.chapter-list) .subtitle::after {
+  content: "";
+  display: block;
+  width: min(520px, 82vw);
+  height: 24px;
+  margin: 1.1rem auto 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='24'%3E%3Ctext x='6' y='18' textLength='468' lengthAdjust='spacing' font-family='Noto Sans Runic, Segoe UI Historic, Segoe UI Symbol, serif' font-size='15' fill='%23c9a86a'%3E%E1%9A%A0 %E1%9A%A2 %E1%9A%A6 %E1%9A%A8 %E1%9A%B1 %E1%9A%B2 %E1%9A%B7 %E1%9A%B9 %E1%9A%BA %E1%9A%BE %E1%9B%81 %E1%9B%83 %E1%9B%87 %E1%9B%88 %E1%9B%89 %E1%9B%8A %E1%9B%8F %E1%9B%92 %E1%9B%96 %E1%9B%97 %E1%9B%9A %E1%9B%9C %E1%9B%9E %E1%9B%9F%3C/text%3E%3C/svg%3E") repeat-x 0 50% / 480px 24px;
+  opacity: 0.75;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  animation: fx-rune-band 28s linear infinite;
+}
+
+/* --- описание на главной проявляется --- */
+.app-container:has(.chapter-list) .home-description {
+  animation: fx-rise-in 0.7s var(--ease) 0.2s backwards;
+}
+
+/* --- карточки глав: ступенчатое появление, подъём, свечение, блик --- */
+.chapter-list button {
+  background-image:
+    linear-gradient(110deg, transparent 40%, rgba(125, 211, 252, 0.13) 50%, transparent 60%),
+    linear-gradient(90deg, rgba(22, 22, 28, 0.9), rgba(13, 13, 16, 0.85));
+  background-size: 250% 100%, 100% 100%;
+  background-position: -150% 0, 0 0;
+  background-repeat: no-repeat;
+  animation: fx-rise-in 0.5s var(--ease) backwards;
+  animation-delay: calc(0.25s + var(--fx-i, 0) * 45ms);
+}
+
+.chapter-list button:hover,
+.chapter-list button:focus-visible {
+  transform: translate(2px, -2px);
+  box-shadow:
+    -6px 0 18px -10px rgba(125, 211, 252, 0.7),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(229, 50, 45, 0.14);
+  /* fx-rise-in остаётся в списке с теми же параметрами — иначе карточка
+     заново «проявится» после ухода курсора */
+  animation:
+    fx-rise-in 0.5s var(--ease) calc(0.25s + var(--fx-i, 0) * 45ms) backwards,
+    fx-sheen 1.1s var(--ease) forwards;
+}
+
+/* рунный ромб: в покое мерцает волной, при наведении вращается */
+.chapter-list button::before {
+  animation: ct-pulse 3s ease-in-out infinite;
+  animation-delay: calc(var(--fx-i, 0) * -0.25s);
+}
+
+.chapter-list button:hover::before,
+.chapter-list button:focus-visible::before {
+  animation: ct-portal-spin 2.4s linear infinite;
+}
+
+
+/* =========================================================================
+   3. ПЕРСОНАЖИ
+   Цвет персонажа берётся по имени в alt/src картинки или aria-label карточки
+   (латиница и кириллица). Если имя не найдено — цвета чередуются по кругу.
+   ========================================================================= */
+
+/* базовая палитра (пламя) */
+.character-card,
+.character-feature {
+  --fx-c1: #e5322d;
+  --fx-c2: #c9a86a;
+  --fx-glow: rgba(229, 50, 45, 0.35);
+  --fx-text: #f2665c;
+  --fx-seal: "ᛟ";
+  --fx-spin: 6s;
+}
+
+/* чередование для карточек без узнаваемого имени (низкая специфичность) */
+:where(.character-card):nth-child(5n+2) { --fx-c1: #7dd3fc; --fx-c2: #c4b5fd; --fx-glow: rgba(125, 211, 252, 0.35); --fx-text: #a5e4ff; --fx-seal: "ϟ"; }
+:where(.character-card):nth-child(5n+3) { --fx-c1: #c9a86a; --fx-c2: #fde68a; --fx-glow: rgba(201, 168, 106, 0.35); --fx-text: #e2c58c; --fx-seal: "ᛉ"; }
+:where(.character-card):nth-child(5n+4) { --fx-c1: #e879f9; --fx-c2: #22d3ee; --fx-glow: rgba(232, 121, 249, 0.32); --fx-text: #f0abfc; --fx-seal: "◈"; }
+:where(.character-card):nth-child(5n+5) { --fx-c1: #2dd4bf; --fx-c2: #6366f1; --fx-glow: rgba(45, 212, 191, 0.3); --fx-text: #5eead4; --fx-seal: "ᛞ"; }
+
+/* Авоту — пламя */
+:is(.character-card, .character-feature):is(
+  :has(img[alt*="avotu" i]), :has(img[src*="avotu" i]), [aria-label*="avotu" i],
+  :has(img[alt*="Авоту"]), :has(img[alt*="авоту"]), [aria-label*="Авоту"]) {
+  --fx-c1: #ff4d2e;
+  --fx-c2: #ffb347;
+  --fx-glow: rgba(255, 77, 46, 0.42);
+  --fx-text: #ff8a66;
+  --fx-seal: "ᚲ";
+  --fx-spin: 3s;
+}
+
+/* Анар — молния */
+:is(.character-card, .character-feature):is(
+  :has(img[alt*="anar" i]), :has(img[src*="anar" i]), [aria-label*="anar" i],
+  :has(img[alt*="Анар"]), :has(img[alt*="анар"]), [aria-label*="Анар"]) {
+  --fx-c1: #7dd3fc;
+  --fx-c2: #c4b5fd;
+  --fx-glow: rgba(125, 211, 252, 0.45);
+  --fx-text: #a5e4ff;
+  --fx-seal: "ϟ";
+  --fx-spin: 2.2s;
+}
+
+/* Утмыш — чёрная маска и песок */
+:is(.character-card, .character-feature):is(
+  :has(img[alt*="utmysh" i]), :has(img[src*="utmysh" i]), [aria-label*="utmysh" i],
+  :has(img[alt*="Утмыш"]), :has(img[alt*="утмыш"]), [aria-label*="Утмыш"]) {
+  --fx-c1: #e4d3a8;
+  --fx-c2: #52525b;
+  --fx-glow: rgba(228, 211, 168, 0.3);
+  --fx-text: #ead9b0;
+  --fx-seal: "◆";
+  --fx-spin: 9s;
+}
+
+/* Джанавар — серый волк и золото рун */
+:is(.character-card, .character-feature):is(
+  :has(img[alt*="dzhanavar" i]), :has(img[src*="dzhanavar" i]), [aria-label*="dzhanavar" i],
+  :has(img[alt*="janavar" i]), :has(img[src*="janavar" i]),
+  :has(img[alt*="Джанавар"]), :has(img[alt*="джанавар"]), [aria-label*="Джанавар"]) {
+  --fx-c1: #9ca3af;
+  --fx-c2: #c9a86a;
+  --fx-glow: rgba(201, 168, 106, 0.35);
+  --fx-text: #d6c08f;
+  --fx-seal: "ᚹ";
+  --fx-spin: 7s;
+}
+
+/* Атыш — брутальный тёмный акцент: глубокий багрянец на почти чёрном */
+:is(.character-card, .character-feature):is(
+  :has(img[alt*="atysh" i]), :has(img[src*="atysh" i]), [aria-label*="atysh" i],
+  :has(img[alt*="Атыш"]), :has(img[alt*="атыш"]), [aria-label*="Атыш"]) {
+  --fx-c1: #991b1b;
+  --fx-c2: #3f3f46;
+  --fx-glow: rgba(153, 27, 27, 0.5);
+  --fx-text: #f87171;
+  --fx-seal: "ᛏ";
+  --fx-spin: 10s;
+}
+
+/* --- страница проявляется --- */
+.characters-heading {
+  animation: fx-fade-down 0.6s var(--ease) backwards;
+}
+
+.character-index-title {
+  background: linear-gradient(100deg, var(--rune) 0%, #fde68a 25%, var(--rune) 50%, #fde68a 75%, var(--rune) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ct-shimmer 6s linear infinite;
+}
+
+/* --- главный персонаж: вращающаяся рамка его цвета, парящий портрет --- */
+.character-feature {
+  border-color: color-mix(in srgb, var(--fx-c1) 45%, transparent);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 40px var(--fx-glow);
+  animation: fx-rise-in 0.6s var(--ease) 0.1s backwards;
+}
+
+.character-feature::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--fx-angle),
+    transparent 0deg, var(--fx-c1) 50deg, transparent 120deg,
+    var(--fx-c2) 200deg, transparent 260deg, var(--fx-c1) 320deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: fx-angle-spin calc(var(--fx-spin) * 2) linear infinite;
+}
+
+.character-feature::before {
+  --rune-line: color-mix(in srgb, var(--fx-c2) 70%, transparent);
+  animation: ct-pulse 4s ease-in-out infinite;
+}
+
+.character-feature img {
+  animation: fx-float-soft 8s ease-in-out infinite;
+  box-shadow: 0 0 30px var(--fx-glow);
+}
+
+.character-feature h3 {
+  background: linear-gradient(100deg, #ffffff 0%, var(--fx-text) 30%, #ffffff 50%, var(--fx-text) 70%, #ffffff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 14px var(--fx-glow));
+  animation: ct-shimmer 7s linear infinite;
+}
+
+.character-role {
+  color: var(--fx-text) !important;
+  text-shadow: 0 0 12px var(--fx-glow);
+}
+
+/* --- карточки персонажей --- */
+.character-card {
+  border-color: color-mix(in srgb, var(--fx-c1) 22%, transparent);
+  animation: fx-rise-in 0.5s var(--ease) backwards;
+  animation-delay: calc(0.15s + var(--fx-i, 0) * 50ms);
+}
+
+/* рамка-кольцо персонажа: в покое тихо дышит, при наведении вращается */
+.character-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--fx-angle),
+    transparent 0deg, var(--fx-c1) 60deg, transparent 130deg,
+    var(--fx-c2) 210deg, transparent 280deg, var(--fx-c1) 330deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.35;
+  animation: ct-glow-breathe 5s ease-in-out infinite;
+  animation-delay: calc(var(--fx-i, 0) * -0.4s);
+}
+
+.character-card:hover,
+.character-card:focus-visible,
+.character-card.active {
+  border-color: color-mix(in srgb, var(--fx-c1) 70%, transparent);
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.46), 0 0 26px var(--fx-glow);
+}
+
+.character-card:hover::after,
+.character-card:focus-visible::after,
+.character-card.active::after {
+  opacity: 1;
+  animation: fx-angle-spin var(--fx-spin) linear infinite;
+}
+
+/* у карточки Анара рамка при наведении ещё и вспыхивает молнией */
+.character-card:is(:has(img[alt*="anar" i]), :has(img[src*="anar" i]), :has(img[alt*="Анар"]), :has(img[alt*="анар"])):hover::after {
+  animation: fx-angle-spin var(--fx-spin) linear infinite, fx-flicker 2.6s steps(1, end) infinite;
+}
+
+/* у Атыша — тяжёлый пульс свечения */
+.character-card:is(:has(img[alt*="atysh" i]), :has(img[src*="atysh" i]), :has(img[alt*="Атыш"]), :has(img[alt*="атыш"])):hover {
+  animation:
+    fx-rise-in 0.5s var(--ease) calc(0.15s + var(--fx-i, 0) * 50ms) backwards,
+    fx-heavy-pulse 2.4s ease-in-out infinite;
+}
+
+/* засечки углов (index.css) — цвет персонажа */
+.character-card::before {
+  --rune-line: color-mix(in srgb, var(--fx-c2) 75%, transparent);
+}
+
+.character-card img {
+  transition: scale 0.5s var(--ease), filter 0.5s var(--ease);
+}
+
+.character-card:hover img,
+.character-card:focus-visible img {
+  scale: 1.06;
+  filter: saturate(1.12) contrast(1.04);
+}
+
+/* печать персонажа на стыке портрета и подписи */
+.character-card-body {
+  position: relative;
+}
+
+.character-card-body::after {
+  content: var(--fx-seal);
+  position: absolute;
+  top: -17px;
+  right: 0.8rem;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', serif;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--fx-text);
+  background: radial-gradient(circle, #16161c 55%, #0b0b0e 100%);
+  border: 1px solid color-mix(in srgb, var(--fx-c1) 60%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(7, 7, 8, 0.9), 0 0 14px var(--fx-glow);
+  pointer-events: none;
+  transition: box-shadow 0.3s var(--ease);
+}
+
+.character-card:hover .character-card-body::after,
+.character-card:focus-visible .character-card-body::after,
+.character-card.active .character-card-body::after {
+  box-shadow: 0 0 0 3px rgba(7, 7, 8, 0.9), 0 0 22px var(--fx-glow), 0 0 6px var(--fx-c1);
+  animation: ct-portal-spin calc(var(--fx-spin) * 2) linear infinite;
+}
+
+.character-card-name {
+  transition: color 0.3s var(--ease), text-shadow 0.3s var(--ease);
+}
+
+.character-card:hover .character-card-name,
+.character-card.active .character-card-name {
+  color: #fff;
+  text-shadow: 0 0 14px var(--fx-glow);
+}
+
+.character-card-role {
+  color: var(--fx-text);
+}
+
+/* --- комикс: страницы проявляются по очереди --- */
+.comic-heading {
+  animation: fx-fade-down 0.6s var(--ease) backwards;
+}
+
+.comic-page {
+  animation: fx-rise-in 0.6s var(--ease) backwards;
+  animation-delay: calc(0.1s + var(--fx-i, 0) * 80ms);
+}
+
+
+/* =========================================================================
+   4. ЛОР
+   ========================================================================= */
+
+.lore-kicker {
+  background: linear-gradient(100deg, var(--rune) 0%, #fde68a 25%, var(--rune) 50%, #fde68a 75%, var(--rune) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fx-fade-down 0.5s var(--ease) backwards, ct-shimmer 6s linear 0.5s infinite;
+}
+
+/* вступление — анимированная «цитата»: проявляется, снизу лента рун-молний */
+.lore-intro {
+  animation: fx-rise-in 0.7s var(--ease) 0.15s backwards;
+}
+
+.lore-intro::after {
+  content: "";
+  display: block;
+  width: min(460px, 80%);
+  height: 24px;
+  margin: 1.1rem auto 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='24'%3E%3Ctext x='6' y='18' textLength='468' lengthAdjust='spacing' font-family='Noto Sans Runic, Segoe UI Historic, Segoe UI Symbol, serif' font-size='15' fill='%237dd3fc'%3E%CF%9F %E1%9B%8A %E1%9B%8F %E1%9B%92 %CF%9F %E1%9B%8B %E1%9A%BA %E1%9B%83 %CF%9F %E1%9B%8A %E1%9B%8F %E1%9B%92 %CF%9F %E1%9B%8B %E1%9A%BA %E1%9B%83 %CF%9F %E1%9B%8A %E1%9B%8F %E1%9B%92%3C/text%3E%3C/svg%3E") repeat-x 0 50% / 480px 24px;
+  opacity: 0.7;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  animation: fx-rune-band 32s linear infinite reverse;
+}
+
+/* таблица фактов: трещина по верху течёт, ячейки подсвечиваются */
+.lore-facts {
+  position: relative;
+  animation: fx-rise-in 0.6s var(--ease) 0.25s backwards;
+}
+
+.lore-facts::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--flame), var(--lightning), var(--flame), transparent);
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px rgba(229, 50, 45, 0.35);
+  animation: ct-shimmer 5s linear infinite;
+}
+
+.lore-fact {
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.lore-fact:hover {
+  background: rgba(201, 168, 106, 0.05);
+  box-shadow: inset 0 0 22px rgba(201, 168, 106, 0.1);
+}
+
+.lore-fact-label {
+  animation: ct-pulse 4s ease-in-out infinite;
+  animation-delay: calc(var(--fx-i, 0) * -0.6s);
+}
+
+/* сетка разделов: по центру между колонками течёт вертикальная трещина-портал */
+.lore-grid {
+  position: relative;
+}
+
+.lore-grid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    transparent 0%, rgba(229, 50, 45, 0.5) 15%, rgba(125, 211, 252, 0.6) 30%,
+    rgba(229, 50, 45, 0.5) 45%, transparent 50%,
+    rgba(229, 50, 45, 0.5) 65%, rgba(125, 211, 252, 0.6) 80%, rgba(229, 50, 45, 0.5) 95%, transparent 100%);
+  background-size: 100% 200%;
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.25);
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  animation: fx-crack-flow 9s linear infinite;
+}
+
+/* разделы: ступенчатое появление, ромб-печать вращается, заголовки светятся */
+.lore-section {
+  animation: fx-rise-in 0.55s var(--ease) backwards;
+  animation-delay: calc(0.3s + var(--fx-i, 0) * 60ms);
+}
+
+.lore-section::before {
+  box-shadow: 0 0 8px rgba(201, 168, 106, 0.6);
+  animation: ct-portal-spin 14s linear infinite, ct-pulse 3s ease-in-out infinite;
+}
+
+/* линия раздела: по верхней кромке пробегает свет */
+.lore-section::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 40%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(201, 168, 106, 0.9), rgba(125, 211, 252, 0.8), transparent);
+  translate: -100% 0;
+  animation: fx-line-run 6s var(--ease) infinite;
+  animation-delay: calc(var(--fx-i, 0) * 0.7s);
+}
+
+.lore-section h3 {
+  text-shadow: 0 0 14px rgba(229, 50, 45, 0.25);
+  animation: fx-text-glow 5s ease-in-out infinite;
+  animation-delay: calc(var(--fx-i, 0) * -0.8s);
+}
+
+.lore-section-tag {
+  background-image: linear-gradient(110deg, transparent 30%, rgba(125, 211, 252, 0.22) 50%, transparent 70%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: fx-tag-sheen 4.5s linear infinite;
+  animation-delay: calc(var(--fx-i, 0) * -0.5s);
+}
+
+/* канон-заметка — вторая «цитата»: лента рун пламени сверху, проявление */
+.lore-canon-note {
+  position: relative;
+  animation: fx-rise-in 0.6s var(--ease) 0.5s backwards;
+}
+
+.lore-canon-note::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: min(360px, 70%);
+  height: 24px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='24'%3E%3Ctext x='6' y='18' textLength='468' lengthAdjust='spacing' font-family='Noto Sans Runic, Segoe UI Historic, Segoe UI Symbol, serif' font-size='15' fill='%23f2665c'%3E%E1%9A%B2 %E1%9A%A6 %E1%9B%87 %E1%9A%BA %E1%9B%9E %E1%9A%B2 %E1%9A%A6 %E1%9B%87 %E1%9A%BA %E1%9B%9E %E1%9A%B2 %E1%9A%A6 %E1%9B%87 %E1%9A%BA %E1%9B%9E %E1%9A%B2 %E1%9A%A6 %E1%9B%87 %E1%9A%BA %E1%9B%9E%3C/text%3E%3C/svg%3E") repeat-x 0 50% / 480px 24px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  animation: fx-rune-band 26s linear infinite;
+}
+
+
+/* =========================================================================
+   5. НОВЫЕ KEYFRAMES (fx-)
+   ========================================================================= */
+
+@keyframes fx-rise-in {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+@keyframes fx-fade-down {
+  from { opacity: 0; translate: 0 -10px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* искры: 3 слоя вверх на одну плитку (300px), 1 слой вверх на две (200px×2),
+   пепел: 2 слоя вниз-вправо на одну плитку (320×400) — всё бесшовно */
+@keyframes fx-embers {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to   { background-position: 0 -300px, 0 -300px, 0 -300px, 0 -400px, 320px 400px, 320px 400px; }
+}
+
+@keyframes fx-rune-band {
+  from { background-position: 0 50%; }
+  to   { background-position: -480px 50%; }
+}
+
+@keyframes fx-angle-spin {
+  from { --fx-angle: 0deg; }
+  to   { --fx-angle: 360deg; }
+}
+
+@keyframes fx-portal-breathe {
+  0%, 100% { opacity: 0.75; scale: 0.97; }
+  45%      { opacity: 1; scale: 1.03; }
+  70%      { opacity: 1; scale: 1.01; }
+  71%      { opacity: 0.55; }
+  72%      { opacity: 1; }
+}
+
+@keyframes fx-ring-out {
+  0%   { opacity: 0.7; scale: 1; }
+  70%  { opacity: 0; scale: 1.12 1.35; }
+  100% { opacity: 0; scale: 1.12 1.35; }
+}
+
+@keyframes fx-heavy-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0), 0 0 14px var(--fx-glow, rgba(229, 50, 45, 0.2)); }
+  50%      { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 30px var(--fx-glow, rgba(229, 50, 45, 0.4)); }
+}
+
+@keyframes fx-flicker {
+  0%, 100% { opacity: 1; }
+  40%      { opacity: 0.35; }
+  44%      { opacity: 1; }
+  46%      { opacity: 0.5; }
+  48%      { opacity: 1; }
+}
+
+@keyframes fx-sheen {
+  from { background-position: -150% 0, 0 0; }
+  to   { background-position: 250% 0, 0 0; }
+}
+
+@keyframes fx-tag-sheen {
+  0%       { background-position: -150% 0; }
+  60%, 100% { background-position: 250% 0; }
+}
+
+@keyframes fx-text-glow {
+  0%, 100% { text-shadow: 0 0 10px rgba(229, 50, 45, 0.18); }
+  50%      { text-shadow: 0 0 18px rgba(229, 50, 45, 0.4), 0 0 32px rgba(125, 211, 252, 0.18); }
+}
+
+@keyframes fx-crack-flow {
+  from { background-position: 0 0%; }
+  to   { background-position: 0 200%; }
+}
+
+@keyframes fx-line-run {
+  0%       { translate: -100% 0; opacity: 0; }
+  10%      { opacity: 1; }
+  60%      { translate: 250% 0; opacity: 1; }
+  61%, 100% { translate: 250% 0; opacity: 0; }
+}
+
+@keyframes fx-float-soft {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8px; }
+}
+
+@keyframes fx-border-breathe {
+  0%, 100% { border-color: rgba(229, 50, 45, 0.35); }
+  50%      { border-color: rgba(125, 211, 252, 0.55); }
+}
+
+
+/* =========================================================================
+   6. МОБИЛЬНЫЕ, СЕНСОРНЫЕ ЭКРАНЫ, ДОСТУПНОСТЬ
+   ========================================================================= */
+
+@media (max-width: 768px) {
+  /* искры и пепел в hero стоят (без перерисовки каждый кадр), только видны */
+  .app-container:has(.chapter-list) .header::before {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  /* постоянные вращения рамок и вертикальная трещина — выключены */
+  .character-feature::after,
+  .character-card::after {
+    animation: none;
+  }
+
+  .character-feature img,
+  .lore-section h3,
+  .lore-section::after,
+  .lore-section-tag,
+  .lore-fact-label,
+  .social-btn.push {
+    animation: none;
+  }
+
+  .character-feature img {
+    translate: none;
+  }
+
+  .character-feature h3 {
+    filter: none;
+  }
+
+  .lore-grid::after {
+    display: none;
+  }
+
+  /* появление короче */
+  .chapter-list button,
+  .character-card,
+  .lore-section {
+    animation-duration: 0.35s;
+    animation-delay: calc(var(--fx-i, 0) * 25ms);
+  }
+}
+
+@media (hover: none) {
+  .chapter-list button:hover,
+  .character-card:hover {
+    transform: none;
+  }
+
+  .character-card:hover img {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-container .header::before,
+  .app-container .header::after,
+  .header h1,
+  .subtitle,
+  .subtitle::after,
+  .hero-content::before,
+  .hero-content::after,
+  .home-description,
+  .chapter-title,
+  .chapter-title::after,
+  .chapter-list button,
+  .chapter-list button::before,
+  .footer,
+  .footer::before,
+  .social-btn,
+  .social-btn::after,
+  .seo-section::before,
+  .return-reading-btn,
+  .characters-heading,
+  .character-index-title,
+  .character-feature,
+  .character-feature::before,
+  .character-feature::after,
+  .character-feature img,
+  .character-feature h3,
+  .character-card,
+  .character-card::after,
+  .character-card-body::after,
+  .comic-heading,
+  .comic-page,
+  .lore-kicker,
+  .lore-intro,
+  .lore-intro::after,
+  .lore-facts,
+  .lore-facts::after,
+  .lore-fact-label,
+  .lore-grid::after,
+  .lore-section,
+  .lore-section::before,
+  .lore-section::after,
+  .lore-section h3,
+  .lore-section-tag,
+  .lore-canon-note,
+  .lore-canon-note::before {
+    animation: none !important;
+  }
+
+  .lore-section::after,
+  .social-btn::after {
+    display: none;
+  }
+
+  .chapter-list button:hover,
+  .character-card:hover img {
+    transform: none;
+    scale: 1;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .app-container:has(.chapter-list) .header::before,
+  .subtitle::after,
+  .lore-intro::after,
+  .lore-canon-note::before,
+  .lore-grid::after {
+    display: none;
+  }
+}
