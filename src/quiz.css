@@ -1,0 +1,107 @@
+/* Квиз «Кто ты из пяти друзей» */
+.quiz {
+  text-align: center;
+}
+
+.quiz-kicker {
+  color: var(--rune);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.quiz-progress {
+  height: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 1.25rem auto 0.75rem;
+  max-width: 560px;
+}
+
+.quiz-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--flame), var(--rune), var(--lightning));
+  transition: width 0.35s ease;
+}
+
+.quiz-step {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
+
+.quiz-question {
+  font-size: 1.35rem;
+  line-height: 1.45;
+  margin: 0 auto 1.25rem;
+  max-width: 620px;
+}
+
+.quiz-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.quiz-answer {
+  min-height: 52px;
+  padding: 0.85rem 1.1rem;
+  text-align: left;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text);
+  background: rgba(232, 228, 220, 0.03);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.quiz-answer:hover,
+.quiz-answer:focus-visible {
+  border-color: var(--lightning-line);
+  background: rgba(125, 211, 252, 0.07);
+  transform: translateY(-1px);
+}
+
+.quiz-result-name {
+  margin-bottom: 0.25rem;
+}
+
+.quiz-result-role {
+  color: var(--rune);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  margin: 0 0 1.25rem;
+}
+
+.quiz-result-text {
+  max-width: 620px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.quiz-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-progress-bar,
+  .quiz-answer {
+    transition: none;
+  }
+
+  .quiz-answer:hover,
+  .quiz-answer:focus-visible {
+    transform: none;
+  }
+}

@@ -27,6 +27,10 @@
     {
       "source": "/blog/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/quiz",
+      "destination": "/index.html"
     }
   ]
 }

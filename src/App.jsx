@@ -4,6 +4,8 @@ import './chapter-themes.css';
 import './site-fx.css';
 import { applyChapterTheme } from './chapter-themes';
 import { BLOG_POSTS } from './blog';
+import Quiz from './Quiz';
+import './quiz.css';
 
 const COPY = {
   ru: {
@@ -12,6 +14,7 @@ const COPY = {
     characters: 'Персонажи',
     comic: 'Комикс',
     blog: 'Блог',
+    quiz: 'Квиз',
     blogIntro: 'Статьи об авторе, мире Avotu и героях книги.',
     readPost: 'Читать статью',
     backToBlog: '← Все статьи',
@@ -48,6 +51,7 @@ const COPY = {
     characters: 'Characters',
     comic: 'Comic',
     blog: 'Blog',
+    quiz: 'Quiz',
     blogIntro: 'Articles about the author, the world of AVOTU and the heroes of the book.',
     readPost: 'Read article',
     backToBlog: '← All articles',
@@ -104,6 +108,7 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'COMIC') path = '/comic';
   else if (route.view === 'BLOG' && route.slug) path = `/blog/${encodeURIComponent(route.slug)}`;
   else if (route.view === 'BLOG') path = '/blog';
+  else if (route.view === 'QUIZ') path = '/quiz';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
@@ -114,6 +119,7 @@ function parseRoutePath(pathname) {
   if (pathname === '/characters') return { view: 'CHARACTERS' };
   if (pathname === '/comic') return { view: 'COMIC' };
   if (pathname === '/blog') return { view: 'BLOG' };
+  if (pathname === '/quiz') return { view: 'QUIZ' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (blogMatch) return { view: 'BLOG', slug: decodeURIComponent(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
@@ -129,6 +135,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'characters') return { view: 'CHARACTERS' };
   if (cleanHash === 'comic') return { view: 'COMIC' };
   if (cleanHash === 'blog') return { view: 'BLOG' };
+  if (cleanHash === 'quiz') return { view: 'QUIZ' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeURIComponent(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
@@ -358,6 +365,13 @@ function App() {
     } else if (view === 'COMIC') {
       title = `${t.comic} | Avotu Saga`;
       desc = 'Panel-by-panel comic adaptation of Avotu Saga.';
+    } else if (view === 'QUIZ') {
+      title = lang === 'en'
+        ? 'Which of the five friends are you? | AVOTU Quiz'
+        : 'Кто ты из пяти друзей? | Квиз Avotu';
+      desc = lang === 'en'
+        ? 'Answer 8 questions and find out which of the five friends from Earth you are: Anar, Sasha, Yura, Zhenya or Ravan.'
+        : 'Ответь на 8 вопросов и узнай, кто ты из пяти друзей с Земли: Анар, Саша, Юра, Женя или Раван.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
       title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
@@ -429,6 +443,14 @@ function App() {
       stopAudio();
       setBlogSlug(route.slug || null);
       setView('BLOG');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
+    if (route.view === 'QUIZ') {
+      stopAudio();
+      setView('QUIZ');
       setLoading(false);
       scrollToRoutePosition(route.scrollY);
       return;
@@ -593,6 +615,17 @@ function App() {
     stopAudio();
     setBlogSlug(slug);
     setView('BLOG');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openQuiz(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'QUIZ' });
+    }
+    stopAudio();
+    setView('QUIZ');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -935,6 +968,9 @@ function App() {
           <button className={`nav-link ${view === 'BLOG' ? 'active' : ''}`} onClick={() => openBlog()}>
             {t.blog}
           </button>
+          <button className={`nav-link ${view === 'QUIZ' ? 'active' : ''}`} onClick={() => openQuiz()}>
+            {t.quiz}
+          </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} onClick={openComic}>
               {t.comic}
@@ -1134,6 +1170,8 @@ function App() {
           );
         })()}
 
+        {view === 'QUIZ' && <Quiz lang={lang} onReadBook={() => openHome()} />}
+
         {view === 'CHARACTERS' && (
           <section className="characters-content">
             {readingReturnRoute && (
@@ -1201,6 +1239,9 @@ function App() {
           </a>
           <button onClick={() => openBlog()} className="social-btn" type="button">
             <span>{t.blog}</span>
+          </button>
+          <button onClick={() => openQuiz()} className="social-btn" type="button">
+            <span>{t.quiz}</span>
           </button>
         </div>
       </footer>
