@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v3';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v4';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -59,12 +59,19 @@ async function fetchWithTimeout(url, ms = 4000) {
   finally { clearTimeout(timer); }
 }
 
+function isSingleWord(text) {
+  return /^[A-Za-z][A-Za-z''-]*$/.test(text.trim());
+}
+
 async function translateRaw(text) {
+  // Dictionary entries (dt=bd) are returned for a plain lowercase word;
+  // capitalised words from the start of a sentence can come back without them.
+  const query = isSingleWord(text) ? text.trim().toLowerCase() : text;
   // Primary: unofficial Google Translate endpoint (fast, word-accurate).
   // dt=bd also returns dictionary alternatives, so a word like "summit"
   // shows "вершина" next to the first sense instead of only one meaning.
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(text)}`;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&hl=ru&dt=t&dt=bd&q=${encodeURIComponent(query)}`;
     const res = await fetchWithTimeout(url);
     if (res.ok) {
       const data = await res.json();
@@ -76,7 +83,7 @@ async function translateRaw(text) {
             const terms = Array.isArray(entry?.[1]) ? entry[1] : [];
             for (const term of terms) {
               if (typeof term === 'string' && term.toLowerCase() !== result.toLowerCase()
-                  && !alternatives.includes(term)) alternatives.push(term);
+                  && !alternatives.some(a => a.toLowerCase() === term.toLowerCase())) alternatives.push(term);
             }
           }
         }
@@ -101,14 +108,21 @@ async function translateRaw(text) {
 
 async function translate(text, cacheRef, setCache) {
   const key = text.toLowerCase().trim();
-  if (cacheRef.current[key]) return cacheRef.current[key];
+  const cached = cacheRef.current[key];
+  // A single word cached without dictionary alternatives (e.g. the primary
+  // provider timed out once and the fallback answered) must not stay that
+  // way forever: refetch it instead of serving the empty entry.
+  if (cached && (!isSingleWord(text) || cached.alternatives?.length > 0)) return cached;
   const result = await translateRaw(text);
   if (result) {
-    cacheRef.current[key] = result;
-    saveCache(cacheRef.current);
-    setCache({ ...cacheRef.current });
+    if (!isSingleWord(text) || result.alternatives?.length > 0) {
+      cacheRef.current[key] = result;
+      saveCache(cacheRef.current);
+      setCache({ ...cacheRef.current });
+    }
+    return result;
   }
-  return result; // null when both providers failed
+  return cached || null; // stale entry beats an error when both providers failed
 }
 
 function speak(text) {
