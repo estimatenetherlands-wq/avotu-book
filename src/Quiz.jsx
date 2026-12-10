@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { QUIZ_COPY, QUIZ_HEROES, QUIZ_QUESTIONS } from './quiz';
+import './quiz.css';
 
 function Quiz({ lang, onReadBook }) {
   const copy = QUIZ_COPY[lang];

@@ -1,12 +1,28 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import OneSignal from 'react-onesignal';
 import './chapter-themes.css';
 import './site-fx.css';
 import { applyChapterTheme } from './chapter-themes';
 import { BLOG_POSTS } from './blog';
-import Quiz from './Quiz';
-import './quiz.css';
+// Quiz (questions + its CSS) is a separate chunk: most readers never open
+// /quiz, so it should not weigh down the first load on a weak phone.
+const Quiz = lazy(() => import('./Quiz'));
+
+// OneSignal is loaded on demand too, and only on the production domain.
+let oneSignalPromise = null;
+function loadOneSignal() {
+  // One shared promise for import + init, so an early Subscribe click
+  // (before the idle start below) still prompts only after init.
+  if (!oneSignalPromise) {
+    oneSignalPromise = import('react-onesignal')
+      .then((m) => m.default)
+      .then(async (OneSignal) => {
+        await OneSignal.init({ appId: oneSignalId, allowLocalhostAsSecureOrigin: true });
+        return OneSignal;
+      });
+  }
+  return oneSignalPromise;
+}
 
 // Same popup geometry as learn.html (LearnApp.jsx): a fixed popup clamped
 // inside the *visual* viewport with a margin on every side, rendered in a
@@ -365,12 +381,18 @@ function App() {
       return;
     }
 
-    OneSignal.init({
-      appId: oneSignalId,
-      allowLocalhostAsSecureOrigin: true
-    }).catch((err) => {
-      console.error('OneSignal: initialization failed', err);
-    });
+    // Push setup must not compete with the chapter text for a weak phone:
+    // start it when the browser is idle (or after a short delay).
+    const start = () => loadOneSignal()
+      .catch((err) => {
+        console.error('OneSignal: initialization failed', err);
+      });
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(start, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(start, 1500);
+    return () => window.clearTimeout(id);
   }, [oneSignalEnabled]);
 
   useEffect(() => {
@@ -567,7 +589,7 @@ function App() {
       return;
     }
 
-    OneSignal.Slidedown.promptPush().catch((err) => console.error(err));
+    loadOneSignal().then((OneSignal) => OneSignal.Slidedown.promptPush()).catch((err) => console.error(err));
   };
 
   function scrollToRoutePosition(scrollY) {
@@ -826,7 +848,9 @@ function App() {
         setTtsLoading(false);
       };
 
-      audio.oncanplaythrough = () => {
+      // canplay, not canplaythrough: start streaming instead of waiting
+      // until the browser thinks the whole chapter can play through.
+      audio.oncanplay = () => {
         setTtsLoading(false);
         setIsReading(true);
         audio.play().catch((err) => console.error('Playback error:', err));
@@ -1213,6 +1237,7 @@ function App() {
                     src={page.image}
                     alt={page.title || `${t.comic} ${index + 1}`}
                     loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
                   />
                 </figure>
               ))}
@@ -1400,7 +1425,11 @@ function App() {
           );
         })()}
 
-        {view === 'QUIZ' && <Quiz lang={lang} onReadBook={() => openHome()} />}
+        {view === 'QUIZ' && (
+          <Suspense fallback={null}>
+            <Quiz lang={lang} onReadBook={() => openHome()} />
+          </Suspense>
+        )}
 
         {view === 'CHARACTERS' && (
           <section className="characters-content">
@@ -1419,7 +1448,7 @@ function App() {
 
             {selectedCharacter && (
               <article className="character-feature" id={`character-${selectedCharacter.id}`}>
-                <img src={selectedCharacter.image} alt={selectedCharacter.name} />
+                <img src={selectedCharacter.image} alt={selectedCharacter.name} decoding="async" />
                 <div className="character-feature-details">
                   <p className="character-role">{selectedCharacter.role}</p>
                   <h3>{selectedCharacter.name}</h3>
@@ -1437,7 +1466,7 @@ function App() {
                   onClick={() => openCharacter(character.id)}
                   type="button"
                 >
-                  <img src={character.avatar || character.image} alt={character.name} loading="lazy" />
+                  <img src={character.avatar || character.image} alt={character.name} loading="lazy" decoding="async" />
                   <span className="character-card-body">
                     <span className="character-card-name">{character.name}</span>
                     <span className="character-card-role">{character.role}</span>
