@@ -2152,3 +2152,13 @@ html {
 .chapter-reading.reading-sepia .quiz-promo{background:rgba(122,84,32,.10);border-color:rgba(122,84,32,.45);color:#332613}
 .chapter-reading.reading-sepia .quiz-promo p{color:#332613}
 .chapter-reading.reading-sepia .scene-break{opacity:.55}
+
+/* Honest book facts (2026-12-10): real counts + platform links, no fake ratings */
+.book-facts{margin:24px 0;padding:18px 20px;border:1px solid rgba(232,228,220,.16);border-radius:14px;box-sizing:border-box}
+.book-facts-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;margin:0;padding:0}
+.book-facts-stats li{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:center}
+.book-facts-stats strong{font-size:1.35rem;line-height:1.1;overflow-wrap:anywhere}
+.book-facts-stats span{font-size:.85rem;line-height:1.35;opacity:.82}
+.book-facts-platforms{margin:14px 0 0;text-align:center;line-height:1.6;opacity:.9}
+.book-facts-platforms a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+@media (max-width:430px){.book-facts{padding:16px}.book-facts-stats{grid-template-columns:repeat(2,1fr)}}

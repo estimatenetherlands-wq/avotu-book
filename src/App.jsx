@@ -283,6 +283,40 @@ function LearnPromo({ t, href = '/learn.html', onHow }) {
   );
 }
 
+// Honest book facts only: no invented reviews, ratings or reader counts.
+// Word counts are rounded from the edited chapter texts (RU 38,999 /
+// EN 50,676 words, counted 2026-12-10); chapter count is live from the index.
+function BookFacts({ lang, chapterCount }) {
+  const ru = lang === 'ru';
+  const stats = [
+    [chapterCount, ru ? 'глав' : 'chapters'],
+    [ru ? '≈39 000' : '≈51,000', ru ? 'слов' : 'words'],
+    [2, ru ? 'языка: RU и EN' : 'languages: RU & EN'],
+    [LAST_AUDIO_CHAPTER, ru ? 'глав с аудио' : 'chapters with audio'],
+  ];
+  const platforms = [
+    ['Royal Road', 'https://www.royalroad.com/fiction/210011/avotu-chronicles-of-a-fading-world'],
+    ['Wattpad', 'https://www.wattpad.com/story/421143978-avotu-chronicles-of-a-fading-world'],
+    ['Author.Today', 'https://author.today/work/699028'],
+    ['Inkitt', 'https://www.inkitt.com/stories/1972554'],
+  ];
+  return (
+    <section className="book-facts" aria-label={ru ? 'Книга в цифрах' : 'The book in numbers'}>
+      <ul className="book-facts-stats">
+        {stats.map(([value, label]) => (
+          <li key={label}><strong>{value}</strong><span>{label}</span></li>
+        ))}
+      </ul>
+      <p className="book-facts-platforms">
+        {ru ? 'Книга также выходит на площадках: ' : 'Also published on: '}
+        {platforms.map(([name, href], i) => (
+          <span key={name}>{i > 0 && ' · '}<a href={href} target="_blank" rel="noopener noreferrer">{name}</a></span>
+        ))}
+      </p>
+    </section>
+  );
+}
+
 function App() {
   const [lang, setLang] = useState(getInitialLang);
   const [view, setView] = useState('HOME');
@@ -1299,6 +1333,7 @@ function App() {
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
+            <BookFacts lang={lang} chapterCount={bookIndex.chapters.length} />
             {readingProgress && bookIndex.chapters[readingProgress.index] && (() => {
               const finished = readingProgress.ratio >= 0.9 && readingProgress.index + 1 < bookIndex.chapters.length;
               const idx = finished ? readingProgress.index + 1 : readingProgress.index;
