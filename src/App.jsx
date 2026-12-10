@@ -1036,10 +1036,10 @@ function App() {
   // Single words share the learn.html dictionary: same-origin /api/dict
   // (Wiktionary, CDN-cached) gives a sane primary sense plus real
   // alternatives; phrases and unknown words keep the translator above.
-  const performWordTranslation = async (text) => {
+  const performWordTranslation = async (text, context = '') => {
     if (/^[A-Za-z][A-Za-z''-]*$/.test(text.trim())) {
       try {
-        const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(text.trim().toLowerCase())}`, 9000);
+        const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(text.trim().toLowerCase())}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 9000);
         if (res.ok) {
           const d = await res.json().catch(() => null);
           if (d?.text) return { text: d.text, alternatives: d.alternatives || [] };
@@ -1070,7 +1070,7 @@ function App() {
       showSentenceTranslation: false
     });
 
-    const wordTranslation = await performWordTranslation(word);
+    const wordTranslation = await performWordTranslation(word, sentence);
     
     setActiveWordInfo(prev => {
       if (!prev || prev.word !== word || prev.paragraphIndex !== paragraphIndex) return prev;
@@ -1159,7 +1159,7 @@ function App() {
             isPhrase: true
           });
 
-          performWordTranslation(selectedText).then(translated => {
+          performWordTranslation(selectedText, paragraphElement.textContent || '').then(translated => {
             setActiveWordInfo(prev => {
               if (!prev || prev.word !== selectedText) return prev;
               return {

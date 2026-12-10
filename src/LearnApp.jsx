@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v5';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v6';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -116,22 +116,22 @@ async function translateWordWiktionary(word) {
   } catch { return null; }
 }
 
-async function translateWordApi(word) {
+async function translateWordApi(word, context = '') {
   try {
-    const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(word)}`, 9000);
+    const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 9000);
     if (!res.ok) return null;
     const d = await res.json().catch(() => null);
     return d?.text ? { text: d.text, alternatives: d.alternatives || [] } : null;
   } catch { return null; }
 }
 
-async function translateRaw(text) {
+async function translateRaw(text, context = '') {
   const single = isSingleWord(text);
   const query = single ? text.trim().toLowerCase() : text;
   if (single) {
     // Same-origin proxy first (direct browser Wiktionary proved unreliable:
     // rate limits / slow parse vs timeout, live 2026-12-10), direct second.
-    const dict = (await translateWordApi(query)) || (await translateWordWiktionary(query));
+    const dict = (await translateWordApi(query, context)) || (await translateWordWiktionary(query));
     if (dict) return dict;
   }
   // Phrases, and words Wiktionary has no Russian entry for: Google, then MyMemory.
@@ -177,14 +177,16 @@ async function translateRaw(text) {
   } catch { /* fall through */ }
   return null;
 }
-async function translate(text, cacheRef, setCache) {
-  const key = text.toLowerCase().trim();
+async function translate(text, cacheRef, setCache, context = '') {
+  // Sense can differ by sentence (summit of a cliff vs a summit meeting),
+  // so single words are cached per context, not once for the whole book.
+  const key = isSingleWord(text) && context ? `${text.toLowerCase().trim()}|${context.toLowerCase().trim().slice(0, 160)}` : text.toLowerCase().trim();
   const cached = cacheRef.current[key];
   // A single word cached without dictionary alternatives (e.g. the primary
   // provider timed out once and the fallback answered) must not stay that
   // way forever: refetch it instead of serving the empty entry.
   if (cached && (!isSingleWord(text) || cached.alternatives?.length > 0)) return cached;
-  const result = await translateRaw(text);
+  const result = await translateRaw(text, context);
   if (result) {
     if (!isSingleWord(text) || result.alternatives?.length > 0) {
       cacheRef.current[key] = result;
@@ -421,16 +423,16 @@ export default function LearnApp() {
     setSideTab('translate');
     popupScrollTopRef.current = readerPaneRef.current?.scrollTop || 0;
     if (rect) setPopupPos(computePopupPos(rect));
-    translate(word, cacheRef, setCache).then(t => {
+    translate(word, cacheRef, setCache, sentence).then(t => {
       setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t?.text || null, alternatives: t?.alternatives || [], loading: false, error: !t } : prev);
     });
   }, []);
 
   const handleRetryTranslate = useCallback(() => {
     if (!activeWord) return;
-    const { word, paraIdx } = activeWord;
+    const { word, paraIdx, sentence } = activeWord;
     setActiveWord(prev => prev ? { ...prev, loading: true, error: false } : prev);
-    translate(word, cacheRef, setCache).then(t => {
+    translate(word, cacheRef, setCache, sentence).then(t => {
       setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t?.text || null, alternatives: t?.alternatives || [], loading: false, error: !t } : prev);
     });
   }, [activeWord]);
