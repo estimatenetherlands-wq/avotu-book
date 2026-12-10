@@ -37,12 +37,12 @@ export default function HowToRead({ lang, onHome, onStart }) {
   const c = COPY[lang] || COPY.ru;
   return (
     <section className="book-content how-to-read">
-      <h2 className="chapter-title">{c.title}</h2>
+      <h1 className="chapter-title">{c.title}</h1>
       <p className="home-description">{c.intro}</p>
       <div className="how-grid">
         {c.cards.map(([title, text]) => (
           <article className="how-card" key={title}>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <p>{text}</p>
           </article>
         ))}

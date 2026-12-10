@@ -39,12 +39,12 @@ export default function Places({ lang, onHome, onLore }) {
   const c = COPY[lang] || COPY.ru;
   return (
     <section className="book-content places">
-      <h2 className="chapter-title">{c.title}</h2>
+      <h1 className="chapter-title">{c.title}</h1>
       <p className="home-description">{c.intro}</p>
       <div className="places-list">
         {c.places.map(([title, text]) => (
           <article className="places-card" key={title}>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <p>{text}</p>
           </article>
         ))}

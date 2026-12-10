@@ -955,7 +955,7 @@
   animation: ct-shimmer calc(6s * var(--ct-speed)) linear infinite;
 }
 
-[data-chapter-theme] .header h1 {
+[data-chapter-theme] .header .site-title {
   filter: drop-shadow(0 0 18px var(--ct-glow));
 }
 

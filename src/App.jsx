@@ -1398,6 +1398,10 @@ function App() {
     );
   }
 
+  // New reference sections carry their own page H1; there the book name
+  // in the header is plain brand text, not a second H1.
+  const SiteTitle = ['GLOSSARY', 'HOW', 'TIMELINE', 'CONNECTIONS', 'PLACES'].includes(view) ? 'p' : 'h1';
+
   return (
     <div className="app-container">
       <a className="skip-link" href="#main-content">{lang === 'ru' ? 'К содержимому' : 'Skip to content'}</a>
@@ -1415,7 +1419,7 @@ function App() {
         </div>
 
         <div className="hero-content">
-          <h1 onClick={() => openHome()} role="button" tabIndex={0} aria-label={t.home} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHome(); } }}>{bookIndex.title}</h1>
+          <SiteTitle className="site-title" onClick={() => openHome()} role="button" tabIndex={0} aria-label={t.home} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHome(); } }}>{bookIndex.title}</SiteTitle>
           <p className="subtitle">
             {t.author}: {bookIndex.author}
           </p>

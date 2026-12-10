@@ -57,7 +57,7 @@
 }
 
 /* заголовок сайта: перелив света по буквам (кроме компактной шапки главы) */
-.app-container:not(:has(.chapter-header)) .header h1 {
+.app-container:not(:has(.chapter-header)) .header .site-title {
   background: linear-gradient(100deg,
     #9a958b 0%, #e8e4dc 18%, #ffffff 26%, #ffd2a8 32%, #ffffff 38%,
     #e8e4dc 50%, #bae6fd 64%, #e8e4dc 72%, #9a958b 100%);
@@ -827,7 +827,7 @@
 @media (prefers-reduced-motion: reduce) {
   .app-container .header::before,
   .app-container .header::after,
-  .header h1,
+  .header .site-title,
   .subtitle,
   .subtitle::after,
   .hero-content::before,

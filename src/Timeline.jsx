@@ -32,13 +32,13 @@ export default function Timeline({ lang, onHome, onLore }) {
   const c = COPY[lang] || COPY.ru;
   return (
     <section className="book-content timeline">
-      <h2 className="chapter-title">{c.title}</h2>
+      <h1 className="chapter-title">{c.title}</h1>
       <p className="home-description">{c.intro}</p>
       <ol className="timeline-list">
         {c.items.map(([when, title, text]) => (
           <li className="timeline-item" key={title}>
             <p className="timeline-when">{when}</p>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <p>{text}</p>
           </li>
         ))}

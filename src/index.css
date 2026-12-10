@@ -209,7 +209,10 @@ img {
   gap: 0.5rem;
 }
 
-.app-container:has(.chapter-header) .header h1 {
+.app-container:has(.chapter-header) .header .site-title {
+  font-family: var(--font-hero);
+  color: #fff;
+  text-wrap: balance;
   font-size: clamp(1.05rem, 2.6vw, 1.45rem);
   margin-bottom: 0.15rem;
   letter-spacing: 0.18em;
@@ -310,7 +313,7 @@ img {
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-.header h1 {
+.header .site-title {
   font-size: clamp(1.8rem, 6vw, 3.5rem);
   font-weight: 700;
   text-transform: uppercase;
@@ -326,8 +329,8 @@ img {
   overflow-wrap: break-word;
 }
 
-.header h1 a,
-.header h1 a:hover {
+.header .site-title a,
+.header .site-title a:hover {
   color: inherit;
   text-shadow: none;
 }
@@ -1476,7 +1479,7 @@ html {
     padding: 0;
   }
 
-  .header h1 {
+  .header .site-title {
     letter-spacing: 0.1em;
   }
 
@@ -2162,3 +2165,8 @@ html {
 .book-facts-platforms{margin:14px 0 0;text-align:center;line-height:1.6;opacity:.9}
 .book-facts-platforms a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 @media (max-width:430px){.book-facts{padding:16px}.book-facts-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* Reference sections are lazy chunks: show them at once when they arrive,
+   no extra container/title fade on top of the chunk load. */
+.app-container .book-content.glossary,.app-container .book-content.how-to-read,.app-container .book-content.timeline,.app-container .book-content.connections,.app-container .book-content.places{opacity:1;animation:none}
+.app-container .book-content.glossary .chapter-title,.app-container .book-content.how-to-read .chapter-title,.app-container .book-content.timeline .chapter-title,.app-container .book-content.connections .chapter-title,.app-container .book-content.places .chapter-title{animation:none}

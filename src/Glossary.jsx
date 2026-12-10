@@ -61,7 +61,7 @@ export default function Glossary({ lang, onHome, onLore }) {
 
   return (
     <section className="book-content glossary">
-      <h2 className="chapter-title">{ru ? 'Глоссарий' : 'Glossary'}</h2>
+      <h1 className="chapter-title">{ru ? 'Глоссарий' : 'Glossary'}</h1>
       <p className="home-description">
         {ru
           ? 'Коротко о словах увядающего мира — без спойлеров дальше уже опубликованного лора.'
