@@ -56,6 +56,9 @@ const COPY = {
     comic: 'Комикс',
     blog: 'Блог',
     quiz: 'Квиз',
+    quizPromoTitle: 'Кто ты из пяти друзей?',
+    quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
+    quizPromoButton: 'Пройти квиз',
     blogIntro: 'Статьи об авторе, мире Avotu и героях книги.',
     readPost: 'Читать статью',
     backToBlog: '← Все статьи',
@@ -93,6 +96,9 @@ const COPY = {
     comic: 'Comic',
     blog: 'Blog',
     quiz: 'Quiz',
+    quizPromoTitle: 'Which of the five friends are you?',
+    quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
+    quizPromoButton: 'Take the quiz',
     blogIntro: 'Articles about the author, the world of AVOTU and the heroes of the book.',
     readPost: 'Read article',
     backToBlog: '← All articles',
@@ -200,6 +206,20 @@ function getInitialLang() {
     if (saved === 'en' || saved === 'ru') return saved;
   } catch { /* localStorage unavailable */ }
   return 'ru';
+}
+
+function QuizPromo({ t, onOpen }) {
+  return (
+    <section className="quiz-promo">
+      <div className="quiz-promo-copy">
+        <h3>{t.quizPromoTitle}</h3>
+        <p>{t.quizPromoText}</p>
+      </div>
+      <button type="button" className="nav-btn accent quiz-promo-btn" onClick={onOpen}>
+        {t.quizPromoButton} →
+      </button>
+    </section>
+  );
 }
 
 function App() {
@@ -1072,6 +1092,7 @@ function App() {
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
+            <QuizPromo t={t} onOpen={() => openQuiz()} />
             <div className="chapter-list">
               {bookIndex.chapters.map((chapter, idx) => (
                 <button key={chapter.id} onClick={() => loadChapter(chapter, idx)}>
@@ -1212,6 +1233,7 @@ function App() {
                 </button>
               )}
             </div>
+            <QuizPromo t={t} onOpen={() => openQuiz()} />
           </article>
         )}
 
@@ -1262,6 +1284,7 @@ function App() {
                 </button>
               ))}
             </div>
+            <QuizPromo t={t} onOpen={() => openQuiz()} />
           </section>
         )}
 
@@ -1278,6 +1301,7 @@ function App() {
                 <button onClick={() => openBlog()} className="nav-btn">{t.backToBlog}</button>
                 <button onClick={() => openHome()} className="nav-btn accent">{t.toc}</button>
               </div>
+              <QuizPromo t={t} onOpen={() => openQuiz()} />
             </article>
           );
         })()}
