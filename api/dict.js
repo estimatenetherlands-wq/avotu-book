@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       alternatives: result.alternatives,
       source: 'wiktionary',
       sense: result.sense,
-      version: 'v7',
+      version: 'v8',
     });
   } catch (e) {
     return res.status(502).json({ error: String(e?.message || e) });

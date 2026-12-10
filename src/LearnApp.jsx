@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { wiktionarySenses, dictionaryResult } from './dictSenses.js';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v7';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v8';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -106,16 +106,20 @@ async function translateWordWiktionary(word, context = '') {
     }
     if (!terms.length) return null;
     const result = dictionaryResult(senses, terms, context, word);
-    return result ? { text: result.text, alternatives: result.alternatives } : null;
+    return result ? { text: result.text, alternatives: result.alternatives, dictionary: true } : null;
   } catch { return null; }
 }
 
 async function translateWordApi(word, context = '') {
   try {
-    const res = await fetchWithTimeout(`/api/dict?v=7&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
+    const res = await fetchWithTimeout(`/api/dict?v=8&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
     if (!res.ok) return null;
     const d = await res.json().catch(() => null);
-    return d?.text ? { text: d.text, alternatives: d.alternatives || [] } : null;
+    // Version gate: during a deploy a new client can briefly meet the
+    // previous function (2026-12-10 summit recheck ran while the deploy
+    // was landing). Reject it and use the context-aware Wiktionary
+    // fallback instead of caching a stale primary sense.
+    return d?.text && d.version === 'v8' ? { text: d.text, alternatives: d.alternatives || [], dictionary: true } : null;
   } catch { return null; }
 }
 
@@ -182,7 +186,9 @@ async function translate(text, cacheRef, setCache, context = '') {
   if (cached && (!isSingleWord(text) || cached.alternatives?.length > 0)) return cached;
   const result = await translateRaw(text, context);
   if (result) {
-    if (!isSingleWord(text) || result.alternatives?.length > 0) {
+    // Single words are cached only from the dictionary paths: a generic
+    // translator answer during an outage must not stick for the book.
+    if (!isSingleWord(text) || result.dictionary) {
       cacheRef.current[key] = result;
       saveCache(cacheRef.current);
       setCache({ ...cacheRef.current });
