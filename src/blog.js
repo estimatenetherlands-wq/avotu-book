@@ -1,6 +1,32 @@
 // Blog posts for Avotu. Add a post: one object, both languages.
 export const BLOG_POSTS = [
   {
+    slug: 'learn-english-with-avotu',
+    date: '2026-12-10',
+    ru: {
+      title: 'Учить английский по тёмному фэнтези: как работает Avotu Learn',
+      description: 'Avotu Learn: читайте 28 глав тёмного фэнтези по-английски, нажимайте на незнакомое слово и сразу видите перевод и другие значения. Бесплатно, с озвучкой глав.',
+      paragraphs: [
+        'Мой английский пока слабый, а книга у меня уже есть и на английском: все 28 глав «Avotu: Хроники Увядающего Мира». Перевести её мне помог искусственный интеллект — сюжет и герои мои, а редактура, перевод и публикации делаются с помощью ИИ, открыто. И я подумал: если я сам учу язык, почему бы не учиться по собственной книге?',
+        'Так появился Avotu Learn. Вы открываете главу по-английски и просто читаете. Встретили незнакомое слово — нажали на него, и прямо на месте появляется перевод, а под ним другие значения слова из словаря. Не нужно копировать слово, уходить в другое приложение и терять место, где Авоту только что поднял Клинок Природы.',
+        'Учебники скучные, потому что там ничего не происходит. Здесь происходит всё: первый разрыв восемь лет назад, порталы, которых нельзя закрыть магией, пятеро друзей с Земли в городе Агдаш и волк Джанавар со своим «Ауф». Слова запоминаются лучше, когда за ними стоит сцена, а не таблица.',
+        'Каждую главу можно ещё и послушать: на сайте есть озвучка всех 28 глав на английском и всех 28 на русском, голоса сгенерированы искусственным интеллектом. Сначала прочитали с переводами по клику, потом включили аудио и услышали тот же текст — так слово закрепляется и глазами, и ушами.',
+        'Начните с первой главы «Пепел и Пламя» в Avotu Learn. Не стремитесь понять каждое слово: нажимайте только на те, без которых сцена не складывается. Одна глава в день — и через месяц вы прочитаете целую книгу по-английски.'
+      ]
+    },
+    en: {
+      title: 'Learning English with Dark Fantasy: How Avotu Learn Works',
+      description: 'Avotu Learn: read 28 chapters of dark fantasy in English, tap any unknown word and instantly see its translation and other meanings. Free, with chapter audio.',
+      paragraphs: [
+        'My English is still weak, yet my book already exists in English: all 28 chapters of "AVOTU: Chronicles of a Fading World". AI helped me translate it — the plot and the characters are mine, while editing, translation and publishing are done with AI help, openly. And I thought: if I am learning the language myself, why not learn it from my own book?',
+        'That is how Avotu Learn was born. You open a chapter in English and simply read. When you meet an unknown word, you tap it, and the translation appears right there, with the word\'s other dictionary meanings below it. No copying the word, no switching to another app and losing the place where Avotu has just raised the Blade of Nature.',
+        'Textbooks are boring because nothing happens in them. Here, everything happens: the first rupture eight years ago, portals that magic cannot close, five friends from Earth in the city of Agdash, and the wolf Dzhanavar with his "Auff". Words stick better when a scene stands behind them, not a table.',
+        'Every chapter can also be heard: the site has audio for all 28 chapters in English and all 28 in Russian, with AI-generated voices. First you read with tap translations, then you play the audio and hear the same text — the word is fixed by both eyes and ears.',
+        'Start with Chapter 1, "Ash and Flame", in Avotu Learn. Do not try to understand every word: tap only the ones the scene will not come together without. One chapter a day, and in a month you will have read a whole book in English.'
+      ]
+    }
+  },
+  {
     slug: 'refugee-camp-dark-fantasy',
     date: '2026-12-09',
     ru: {
