@@ -1039,7 +1039,7 @@ function App() {
   const performWordTranslation = async (text, context = '') => {
     if (/^[A-Za-z][A-Za-z''-]*$/.test(text.trim())) {
       try {
-        const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(text.trim().toLowerCase())}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 9000);
+        const res = await fetchWithTimeout(`/api/dict?v=7&word=${encodeURIComponent(text.trim().toLowerCase())}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
         if (res.ok) {
           const d = await res.json().catch(() => null);
           if (d?.text) return { text: d.text, alternatives: d.alternatives || [] };

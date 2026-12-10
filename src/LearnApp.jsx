@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { wiktionarySenses, dictionaryResult } from './dictSenses.js';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v6';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v7';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -89,36 +90,29 @@ async function wiktionaryPage(page) {
   return data?.parse?.wikitext || '';
 }
 
-async function translateWordWiktionary(word) {
+async function translateWordWiktionary(word, context = '') {
   try {
     const main = await wiktionaryPage(word);
     if (!main) return null;
     let terms = wiktionaryTerms(main);
+    let senses = wiktionarySenses(main);
     // Big entries (light, fire) keep noun translations on a subpage;
     // those senses come first, otherwise light starts with "зажигать".
     if (/see translation subpage/.test(main)) {
-      const sub = wiktionaryTerms(await wiktionaryPage(`${word}/translations`));
+      const subPage = await wiktionaryPage(`${word}/translations`);
+      const sub = wiktionaryTerms(subPage);
       if (sub.length) terms = [...sub, ...terms];
+      senses = [...wiktionarySenses(subPage), ...senses];
     }
     if (!terms.length) return null;
-    const counts = new Map();
-    terms.forEach((t, i) => {
-      const e = counts.get(t) || { t, n: 0, i };
-      e.n += 1; counts.set(t, e);
-    });
-    const ranked = [...counts.values()];
-    // Most frequent sense wins (свет, огонь, мир); ties keep dictionary order.
-    const primary = [...ranked].sort((a, b) => b.n - a.n || a.i - b.i)[0].t;
-    return {
-      text: primary,
-      alternatives: ranked.filter(e => e.t !== primary).slice(0, 6).map(e => e.t),
-    };
+    const result = dictionaryResult(senses, terms, context, word);
+    return result ? { text: result.text, alternatives: result.alternatives } : null;
   } catch { return null; }
 }
 
 async function translateWordApi(word, context = '') {
   try {
-    const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 9000);
+    const res = await fetchWithTimeout(`/api/dict?v=7&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
     if (!res.ok) return null;
     const d = await res.json().catch(() => null);
     return d?.text ? { text: d.text, alternatives: d.alternatives || [] } : null;
@@ -131,7 +125,7 @@ async function translateRaw(text, context = '') {
   if (single) {
     // Same-origin proxy first (direct browser Wiktionary proved unreliable:
     // rate limits / slow parse vs timeout, live 2026-12-10), direct second.
-    const dict = (await translateWordApi(query, context)) || (await translateWordWiktionary(query));
+    const dict = (await translateWordApi(query, context)) || (await translateWordWiktionary(query, context));
     if (dict) return dict;
   }
   // Phrases, and words Wiktionary has no Russian entry for: Google, then MyMemory.

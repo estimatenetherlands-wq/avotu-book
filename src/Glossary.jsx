@@ -37,6 +37,18 @@ const TERMS = {
   ],
 };
 
+// Russian inflection: searching «мана» must also find «поглощают ману»
+// (live 2026-12-10 RU gave 1 hit, EN mana 2; no term was missing).
+function stem(word) {
+  const w = word.replace(/ё/g, 'е');
+  return w.length > 3 ? w.replace(/(ого|ому|ыми|ой|ою|ов|ам|ах|а|у|ы|е|и|о|я|ю)$/, '') : w;
+}
+function matches(query, text) {
+  if (text.includes(query)) return true;
+  const q = stem(query);
+  return q.length >= 3 && (text.match(/[a-zа-я]+/g) || []).some(w => stem(w) === q);
+}
+
 export default function Glossary({ lang, onHome, onLore }) {
   const [query, setQuery] = useState('');
   const ru = lang === 'ru';
@@ -44,7 +56,7 @@ export default function Glossary({ lang, onHome, onLore }) {
     const q = query.trim().toLocaleLowerCase(ru ? 'ru-RU' : 'en-US');
     if (!q) return TERMS[lang];
     return TERMS[lang].filter(([term, text]) =>
-      `${term} ${text}`.toLocaleLowerCase(ru ? 'ru-RU' : 'en-US').includes(q));
+      matches(q, `${term} ${text}`.toLocaleLowerCase(ru ? 'ru-RU' : 'en-US')));
   }, [lang, query, ru]);
 
   return (
