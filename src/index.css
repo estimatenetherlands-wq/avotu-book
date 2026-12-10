@@ -2135,3 +2135,20 @@ html {
 .skip-link { position:absolute; left:1rem; top:-4rem; z-index:2000; padding:.7rem 1rem; min-height:44px; display:inline-flex; align-items:center; background:#16161c; color:var(--text); border:1px solid var(--lightning); border-radius:0 0 10px 10px; font-family:var(--font-ui); font-size:.95rem; text-decoration:none; }
 .skip-link:focus-visible { top:0; outline:2px solid var(--lightning); outline-offset:2px; }
 #main-content:focus { outline:none; }
+
+/* Interactive chapters (2026-12-10): continue reading, personal progress, sepia */
+.continue-reading{margin-top:0}
+.reading-progress-bar{height:6px;margin-top:10px;border-radius:999px;background:rgba(232,228,220,.14);overflow:hidden}
+.reading-progress-bar span{display:block;height:100%;background:var(--flame,#e5322d);border-radius:999px}
+.chapter-list-title{min-width:0}
+.chapter-read-mark{margin-left:auto;flex:none;color:#8fd6a0;font-family:var(--font-ui);font-size:1rem}
+/* Sepia is a calm opaque page: reading comfort over chapter effects */
+[data-chapter-theme] .book-content.chapter-reading.reading-sepia,.book-content.chapter-reading.reading-sepia{background:linear-gradient(180deg,#f3e7cd,#ecdcbb);border-color:#c9b184;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.book-content.chapter-reading.reading-sepia::before,.book-content.chapter-reading.reading-sepia::after{display:none}
+[data-chapter-theme] .chapter-reading.reading-sepia .chapter-title,.chapter-reading.reading-sepia .chapter-title{color:#3a2a16;text-shadow:none}
+.chapter-reading.reading-sepia p,.chapter-reading.reading-sepia .interactive-paragraph{color:#332613}
+.chapter-reading.reading-sepia .character-link{color:#7a3b12}
+.chapter-reading.reading-sepia .learn-instructions-banner{color:#4a3a20}
+.chapter-reading.reading-sepia .quiz-promo{background:rgba(122,84,32,.10);border-color:rgba(122,84,32,.45);color:#332613}
+.chapter-reading.reading-sepia .quiz-promo p{color:#332613}
+.chapter-reading.reading-sepia .scene-break{opacity:.55}

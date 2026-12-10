@@ -232,6 +232,17 @@ function getInitialLang() {
   return 'ru';
 }
 
+// Personal reading progress only (this device): last chapter + scroll
+// ratio, and chapters scrolled to the end. No server, no invented stats.
+function readReadingProgress() {
+  try {
+    const v = JSON.parse(localStorage.getItem('avotu_reading_progress_v1') || 'null');
+    if (!v || !Number.isInteger(v.index) || v.index < 0) return null;
+    return { index: v.index, ratio: Math.min(1, Math.max(0, Number(v.ratio) || 0)),
+      read: Array.isArray(v.read) ? v.read.filter((n) => Number.isInteger(n) && n >= 0) : [] };
+  } catch { return null; }
+}
+
 function QuizPromo({ t, onOpen }) {
   return (
     <section className="quiz-promo">
@@ -295,6 +306,15 @@ function App() {
     setReadingScale(next);
     try { localStorage.setItem('avotu_reading_scale', String(next)); } catch { /* unavailable */ }
   };
+  const [readingProgress, setReadingProgress] = useState(readReadingProgress);
+  const [readingTheme, setReadingTheme] = useState(() => {
+    try { return localStorage.getItem('avotu_reading_theme') === 'sepia' ? 'sepia' : 'dark'; } catch { return 'dark'; }
+  });
+  const toggleReadingTheme = () => {
+    const next = readingTheme === 'sepia' ? 'dark' : 'sepia';
+    setReadingTheme(next);
+    try { localStorage.setItem('avotu_reading_theme', next); } catch { /* unavailable */ }
+  };
   const [parallelContent, setParallelContent] = useState(null);
   const [visibleParallelParagraphs, setVisibleParallelParagraphs] = useState({});
   const [activeWordInfo, setActiveWordInfo] = useState(null);
@@ -320,6 +340,27 @@ function App() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [activeWordInfo]);
+
+  // Auto-bookmark: save place while reading (throttled), so the home page
+  // can offer "continue" without the reader pressing anything.
+  useEffect(() => {
+    if (view !== 'CHAPTER' || currentIdx === null || !currentContent) return;
+    let timer = null;
+    const save = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      setReadingProgress((prev) => {
+        const read = new Set(prev?.read || []);
+        if (ratio >= 0.9) read.add(currentIdx);
+        const next = { index: currentIdx, ratio, read: [...read] };
+        try { localStorage.setItem('avotu_reading_progress_v1', JSON.stringify(next)); } catch { /* unavailable */ }
+        return next;
+      });
+    };
+    const onScroll = () => { clearTimeout(timer); timer = setTimeout(save, 300); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { clearTimeout(timer); window.removeEventListener('scroll', onScroll); };
+  }, [view, currentIdx, currentContent]);
 
   useEffect(() => {
     applyChapterTheme(view === 'CHAPTER' && currentIdx !== null ? currentIdx + 1 : null);
@@ -716,7 +757,13 @@ function App() {
         setParallelContent(ruData);
         setView('CHAPTER');
         setLoading(false);
-        scrollToRoutePosition(options.scrollY);
+        if (Number.isFinite(options.restoreRatio)) {
+          // Ratio, not pixels: survives font-size/theme/phone changes.
+          setTimeout(() => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            window.scrollTo(0, Math.max(0, max * options.restoreRatio));
+          }, 60);
+        } else scrollToRoutePosition(options.scrollY);
       })
       .catch((err) => {
         console.error(err);
@@ -1219,12 +1266,32 @@ function App() {
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
+            {readingProgress && bookIndex.chapters[readingProgress.index] && (() => {
+              const finished = readingProgress.ratio >= 0.9 && readingProgress.index + 1 < bookIndex.chapters.length;
+              const idx = finished ? readingProgress.index + 1 : readingProgress.index;
+              const readCount = readingProgress.read.filter((n) => n < bookIndex.chapters.length).length;
+              return (
+                <section className="quiz-promo continue-reading">
+                  <div className="quiz-promo-copy">
+                    <h3>{lang === 'ru' ? 'Продолжить чтение' : 'Continue reading'}</h3>
+                    <p>{bookIndex.chapters[idx].title}{readCount > 0 ? (lang === 'ru' ? ` · дочитано глав: ${readCount} из ${bookIndex.chapters.length}` : ` · ${readCount} of ${bookIndex.chapters.length} chapters finished`) : ''}</p>
+                    <div className="reading-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={bookIndex.chapters.length} aria-valuenow={readCount} aria-label={lang === 'ru' ? 'Прогресс по книге' : 'Book progress'}>
+                      <span style={{ width: `${(readCount / bookIndex.chapters.length) * 100}%` }} />
+                    </div>
+                  </div>
+                  <button type="button" className="nav-btn accent quiz-promo-btn" onClick={() => loadChapter(bookIndex.chapters[idx], idx, { restoreRatio: finished ? 0 : readingProgress.ratio })}>
+                    {lang === 'ru' ? 'Продолжить' : 'Continue'} →
+                  </button>
+                </section>
+              );
+            })()}
             <LearnPromo t={t} onHow={() => openBlog('learn-english-with-avotu')} />
             <QuizPromo t={t} onOpen={() => openQuiz()} />
             <div className="chapter-list">
               {bookIndex.chapters.map((chapter, idx) => (
                 <button key={chapter.id} onClick={() => loadChapter(chapter, idx)}>
-                  {chapter.title}
+                  <span className="chapter-list-title">{chapter.title}</span>
+                  {readingProgress?.read.includes(idx) && <span className="chapter-read-mark" aria-label={lang === 'ru' ? 'дочитано' : 'finished'}>✓</span>}
                 </button>
               ))}
             </div>
@@ -1263,7 +1330,7 @@ function App() {
         )}
 
         {view === 'CHAPTER' && currentContent && (
-          <article className="book-content chapter-reading" style={{ '--reading-scale': readingScale }}>
+          <article className={`book-content chapter-reading${readingTheme === 'sepia' ? ' reading-sepia' : ''}`} style={{ '--reading-scale': readingScale }}>
             <div className="chapter-header">
               <h2 className="chapter-title">{currentContent.title}</h2>
               <div className="chapter-actions">
@@ -1271,6 +1338,7 @@ function App() {
                   <button type="button" className="reading-size-btn" onClick={() => changeReadingScale(-1)} disabled={readingScale <= 0.9} aria-label={lang === 'ru' ? 'Уменьшить шрифт' : 'Decrease text size'}>A−</button>
                   <button type="button" className="reading-size-btn" onClick={() => changeReadingScale(1)} disabled={readingScale >= 1.25} aria-label={lang === 'ru' ? 'Увеличить шрифт' : 'Increase text size'}>A+</button>
                 </div>
+                <button type="button" className="reading-size-btn" onClick={toggleReadingTheme} aria-pressed={readingTheme === 'sepia'} aria-label={readingTheme === 'sepia' ? (lang === 'ru' ? 'Тёмная тема чтения' : 'Dark reading theme') : (lang === 'ru' ? 'Сепия, светлая тема чтения' : 'Sepia reading theme')} title={lang === 'ru' ? 'Тема чтения' : 'Reading theme'}>◐</button>
                 <button
                   className={`tts-btn ${isReading ? 'reading' : ''} ${ttsLoading ? 'loading' : ''}`}
                   onClick={toggleSpeech}
