@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v4';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v5';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -63,13 +64,66 @@ function isSingleWord(text) {
   return /^[A-Za-z][A-Za-z''-]*$/.test(text.trim());
 }
 
+// Unofficial Google gtx answers 429 without CORS headers in the browser
+// (verified 2026-12-10), so it silently fell through to MyMemory, which
+// has no dictionary alternatives and gave e.g. light = "индикатор".
+// Single words therefore come from Wiktionary first: the MediaWiki API is
+// keyless and CORS-enabled with origin=*, and its Russian translation
+// templates give a sane primary sense plus real alternatives.
+function wiktionaryTerms(wikitext) {
+  let sec = wikitext || '';
+  const en = sec.indexOf('==English==');
+  if (en >= 0) sec = sec.slice(en);
+  const next = sec.slice(10).search(/\n==[^=]/);
+  if (next >= 0) sec = sec.slice(0, next + 10);
+  return [...sec.matchAll(/\{\{tt?\+?\|ru\|([^}|]+)/g)]
+    .map(m => m[1].replace(/[\u0301[\]]/g, '').trim())
+    .filter(Boolean);
+}
+
+async function wiktionaryPage(page) {
+  const url = `https://en.wiktionary.org/w/api.php?action=parse&page=${encodeURIComponent(page)}&prop=wikitext&format=json&formatversion=2&origin=*`;
+  const res = await fetchWithTimeout(url, 6000);
+  if (!res.ok) return '';
+  const data = await res.json().catch(() => null);
+  return data?.parse?.wikitext || '';
+}
+
+async function translateWordWiktionary(word) {
+  try {
+    const main = await wiktionaryPage(word);
+    if (!main) return null;
+    let terms = wiktionaryTerms(main);
+    // Big entries (light, fire) keep noun translations on a subpage;
+    // those senses come first, otherwise light starts with "зажигать".
+    if (/see translation subpage/.test(main)) {
+      const sub = wiktionaryTerms(await wiktionaryPage(`${word}/translations`));
+      if (sub.length) terms = [...sub, ...terms];
+    }
+    if (!terms.length) return null;
+    const counts = new Map();
+    terms.forEach((t, i) => {
+      const e = counts.get(t) || { t, n: 0, i };
+      e.n += 1; counts.set(t, e);
+    });
+    const ranked = [...counts.values()];
+    // Most frequent sense wins (свет, огонь, мир); ties keep dictionary order.
+    const primary = [...ranked].sort((a, b) => b.n - a.n || a.i - b.i)[0].t;
+    return {
+      text: primary,
+      alternatives: ranked.filter(e => e.t !== primary).slice(0, 6).map(e => e.t),
+    };
+  } catch { return null; }
+}
+
 async function translateRaw(text) {
-  // Dictionary entries (dt=bd) are returned for a plain lowercase word;
-  // capitalised words from the start of a sentence can come back without them.
-  const query = isSingleWord(text) ? text.trim().toLowerCase() : text;
-  // Primary: unofficial Google Translate endpoint (fast, word-accurate).
-  // dt=bd also returns dictionary alternatives, so a word like "summit"
-  // shows "вершина" next to the first sense instead of only one meaning.
+  const single = isSingleWord(text);
+  const query = single ? text.trim().toLowerCase() : text;
+  if (single) {
+    const dict = await translateWordWiktionary(query);
+    if (dict) return dict;
+  }
+  // Phrases, and words Wiktionary has no Russian entry for: Google, then MyMemory.
   try {
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&hl=ru&dt=t&dt=bd&q=${encodeURIComponent(query)}`;
     const res = await fetchWithTimeout(url);
@@ -91,21 +145,27 @@ async function translateRaw(text) {
       }
     }
   } catch { /* timeout or network error: fall through to fallback */ }
-  // Fallback: MyMemory (CORS-enabled public API).
   try {
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`;
     const res = await fetchWithTimeout(url);
     if (res.ok) {
       const data = await res.json();
       const result = data?.responseData?.translatedText?.trim();
-      if (result && !/^QUERY LENGTH LIMIT/i.test(result) && !/INVALID/i.test(result)) {
-        return { text: result, alternatives: [] };
+      if (result && !/QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(result)) {
+        const alternatives = [];
+        if (Array.isArray(data?.matches)) {
+          for (const m of data.matches) {
+            const t = typeof m?.translation === 'string' ? m.translation.trim() : '';
+            if (t && t.toLowerCase() !== result.toLowerCase() && !/MYMEMORY WARNING/i.test(t)
+                && !alternatives.some(a => a.toLowerCase() === t.toLowerCase())) alternatives.push(t);
+          }
+        }
+        return { text: result, alternatives: alternatives.slice(0, 6) };
       }
     }
   } catch { /* fall through */ }
   return null;
 }
-
 async function translate(text, cacheRef, setCache) {
   const key = text.toLowerCase().trim();
   const cached = cacheRef.current[key];
@@ -143,22 +203,38 @@ function getSentence(paragraph, word) {
   return sentences.find(s => s.toLowerCase().includes(word.toLowerCase())) || paragraph.slice(0, 200);
 }
 
-// Position a fixed popup next to an anchor rect, clamped to the viewport.
-function computePopupPos(rect) {
-  const POPUP_W = Math.min(330, window.innerWidth - 16);
-  const EST_H = 250;
+// Position a fixed popup next to an anchor rect, clamped inside the
+// *visual* viewport with a margin on every side. The popup is rendered
+// in a portal on document.body (no transformed/filtered ancestor can
+// shift position:fixed) and has no transform of its own, so left/width
+// here are exactly what is on screen -- a word at the left edge
+// (Crossing, ch.7, Anar's phone 2026-12-10) can no longer push half
+// the popup off-screen.
+function computePopupPos(rect, view) {
+  const vv = window.visualViewport;
+  const vw = view?.width ?? vv?.width ?? window.innerWidth;
+  const vh = view?.height ?? vv?.height ?? window.innerHeight;
+  const ox = view?.offsetLeft ?? vv?.offsetLeft ?? 0;
+  const oy = view?.offsetTop ?? vv?.offsetTop ?? 0;
+  const M = 12; // margin from every screen edge
+  const GAP = 8;
+  const width = Math.max(0, Math.min(330, vw - M * 2));
   const cx = rect.left + rect.width / 2;
-  const left = Math.max(8, Math.min(cx - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
-  const spaceBelow = window.innerHeight - rect.bottom;
-  const above = spaceBelow < EST_H && rect.top > EST_H;
+  const left = ox + Math.max(M, Math.min(cx - ox - width / 2, vw - width - M));
+  const spaceBelow = vh - M - (rect.bottom - oy + GAP);
+  const spaceAbove = (rect.top - oy - GAP) - M;
+  const above = spaceBelow < 250 && spaceAbove > spaceBelow;
+  const maxHeight = Math.max(120, Math.min(480, above ? spaceAbove : spaceBelow));
   return {
-    left,
-    width: POPUP_W,
-    top: above ? rect.top - 8 : rect.bottom + 8,
+    left: Math.round(left),
+    width: Math.round(width),
+    maxHeight: Math.round(maxHeight),
+    // top is the popup edge nearest the word; render clamps it again.
+    top: Math.round(above ? rect.top - GAP : rect.bottom + GAP),
     above,
+    vh, oy, margin: M,
   };
 }
-
 export default function LearnApp() {
   const [bookIndex, setBookIndex] = useState(null);
   const [view, setView] = useState('home'); // home | reader | cards
@@ -917,7 +993,7 @@ export default function LearnApp() {
           </div>
 
           {/* Floating word popup: shown next to the tapped word on all screens */}
-          {popupPos && activeWord && (
+          {popupPos && activeWord && createPortal(
             <>
               <div className="word-popup-backdrop" onClick={closePopup} />
               <div
@@ -925,15 +1001,18 @@ export default function LearnApp() {
                 style={{
                   left: `${popupPos.left}px`,
                   width: `${popupPos.width}px`,
-                  top: popupPos.above ? undefined : `${popupPos.top}px`,
-                  bottom: popupPos.above ? `${window.innerHeight - popupPos.top}px` : undefined,
+                  maxWidth: 'calc(100vw - 24px)',
+                  maxHeight: `${popupPos.maxHeight}px`,
+                  top: popupPos.above ? undefined : `${Math.max(popupPos.oy + popupPos.margin, popupPos.top)}px`,
+                  bottom: popupPos.above ? `${Math.max(popupPos.margin, window.innerHeight - popupPos.top)}px` : undefined,
                 }}
                 role="dialog"
                 aria-label="Перевод слова"
               >
                 {renderTranslationCard(true)}
               </div>
-            </>
+            </>,
+            document.body,
           )}
         </div>
       )}

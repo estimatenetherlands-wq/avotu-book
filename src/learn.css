@@ -1447,7 +1447,11 @@ button {
   max-height: min(70vh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: fadeSlideIn 0.16s var(--ease);
+  /* Opacity only: a transform here would move the clamped popup. */
+  animation: popupFadeIn 0.16s var(--ease);
+  transform: none;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
   filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.65));
 }
 
@@ -1747,3 +1751,5 @@ a.reader-nav-btn {
   color: var(--text-soft);
   overflow-wrap: break-word;
 }
+
+@keyframes popupFadeIn { from { opacity: 0; } to { opacity: 1; } }
