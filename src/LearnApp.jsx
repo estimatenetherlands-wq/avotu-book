@@ -554,7 +554,11 @@ export default function LearnApp() {
                 <span
                   key={ti}
                   className={`iword${lvlClass}${isHighlighted ? ' highlighted' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Перевести: ${token}`}
                   onClick={(e) => handleWordClick(token, idx, paragraph, e)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleWordClick(token, idx, paragraph, e); } }}
                 >
                   {token}
                 </span>
@@ -579,6 +583,7 @@ export default function LearnApp() {
               marginBottom: '0.3rem',
               display: 'block',
             }}
+            aria-expanded={!!showParallel[idx]}
             onClick={() => toggleParallel(idx)}
           >
             {showParallel[idx] ? '▲ Скрыть русский перевод' : '▼ Показать русский перевод'}
@@ -611,7 +616,7 @@ export default function LearnApp() {
       <div className={inPopup ? 'translation-card popup-card' : 'translation-card'}>
         <div className="trans-word">
           {activeWord.word}
-          <button className="trans-speak-btn" onClick={() => speak(activeWord.word)} title="Произнести">
+          <button className="trans-speak-btn" onClick={() => speak(activeWord.word)} title="Произнести" aria-label={`Произнести: ${activeWord.word}`}>
             🔊
           </button>
           {inPopup && (
@@ -982,6 +987,7 @@ export default function LearnApp() {
                                 className="vocab-icon-btn"
                                 onClick={() => speak(v.word)}
                                 title="Произнести"
+                                aria-label={`Произнести: ${v.word}`}
                               >
                                 🔊
                               </button>
@@ -989,6 +995,7 @@ export default function LearnApp() {
                                 className="vocab-icon-btn danger"
                                 onClick={() => handleDeleteVocab(v.word)}
                                 title="Удалить"
+                                aria-label={`Удалить из словаря: ${v.word}`}
                               >
                                 ✕
                               </button>

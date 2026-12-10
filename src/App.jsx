@@ -313,6 +313,14 @@ function App() {
 
   // Анимированная тема главы (chapter-themes.css/js): у каждой главы свой
   // дизайн, на главной/лоре/персонажах/комиксе тема снимается.
+  // Escape закрывает попап перевода (клавиатура)
+  useEffect(() => {
+    if (!activeWordInfo) return;
+    const onKey = (e) => { if (e.key === 'Escape') setActiveWordInfo(null); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [activeWordInfo]);
+
   useEffect(() => {
     applyChapterTheme(view === 'CHAPTER' && currentIdx !== null ? currentIdx + 1 : null);
   }, [view, currentIdx, loading]);
@@ -1079,7 +1087,11 @@ function App() {
                 <span
                   key={tokenIdx}
                   className="interactive-word"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Перевести: ${token}`}
                   onClick={(e) => handleWordClick(e, token, paragraph, index)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleWordClick(e, token, paragraph, index); } }}
                 >
                   {token}
                 </span>
@@ -1156,52 +1168,53 @@ function App() {
 
   return (
     <div className="app-container">
+      <a className="skip-link" href="#main-content">{lang === 'ru' ? 'К содержимому' : 'Skip to content'}</a>
       <header className="header">
         <div className="top-bar">
           <div className="lang-switcher">
-            <button className={lang === 'ru' ? 'active' : ''} onClick={() => changeLang('ru')}>
+            <button className={lang === 'ru' ? 'active' : ''} aria-pressed={lang === 'ru'} aria-label="Русский" onClick={() => changeLang('ru')}>
               RU
             </button>
             <span className="divider">|</span>
-            <button className={lang === 'en' ? 'active' : ''} onClick={() => changeLang('en')}>
+            <button className={lang === 'en' ? 'active' : ''} aria-pressed={lang === 'en'} aria-label="English" onClick={() => changeLang('en')}>
               EN
             </button>
           </div>
         </div>
 
         <div className="hero-content">
-          <h1 onClick={() => openHome()}>{bookIndex.title}</h1>
+          <h1 onClick={() => openHome()} role="button" tabIndex={0} aria-label={t.home} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHome(); } }}>{bookIndex.title}</h1>
           <p className="subtitle">
             {t.author}: {bookIndex.author}
           </p>
         </div>
 
-        <nav className="main-nav">
-          <button className={`nav-link ${view === 'HOME' ? 'active' : ''}`} onClick={() => openHome()}>
+        <nav className="main-nav" aria-label={lang === 'ru' ? 'Разделы сайта' : 'Site sections'}>
+          <button className={`nav-link ${view === 'HOME' ? 'active' : ''}`} aria-current={view === 'HOME' ? 'page' : undefined} onClick={() => openHome()}>
             {t.home}
           </button>
-          <button className={`nav-link ${view === 'LORE' ? 'active' : ''}`} onClick={() => loadLore(bookIndex.lore)}>
+          <button className={`nav-link ${view === 'LORE' ? 'active' : ''}`} aria-current={view === 'LORE' ? 'page' : undefined} onClick={() => loadLore(bookIndex.lore)}>
             {t.lore}
           </button>
-          <button className={`nav-link ${view === 'CHARACTERS' ? 'active' : ''}`} onClick={openCharacters}>
+          <button className={`nav-link ${view === 'CHARACTERS' ? 'active' : ''}`} aria-current={view === 'CHARACTERS' ? 'page' : undefined} onClick={openCharacters}>
             {t.characters}
           </button>
           <a className="nav-link" href="/learn.html">Avotu Learn</a>
-          <button className={`nav-link ${view === 'BLOG' ? 'active' : ''}`} onClick={() => openBlog()}>
+          <button className={`nav-link ${view === 'BLOG' ? 'active' : ''}`} aria-current={view === 'BLOG' ? 'page' : undefined} onClick={() => openBlog()}>
             {t.blog}
           </button>
-          <button className={`nav-link ${view === 'QUIZ' ? 'active' : ''}`} onClick={() => openQuiz()}>
+          <button className={`nav-link ${view === 'QUIZ' ? 'active' : ''}`} aria-current={view === 'QUIZ' ? 'page' : undefined} onClick={() => openQuiz()}>
             {t.quiz}
           </button>
           {comicIssue?.pages?.length > 0 && (
-            <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} onClick={openComic}>
+            <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
               {t.comic}
             </button>
           )}
         </nav>
       </header>
 
-      <main className={`content-wrapper ${view === 'CHARACTERS' ? 'characters-wide' : ''} ${view === 'LORE' ? 'lore-wide' : ''} ${view === 'COMIC' ? 'comic-wide' : ''}`}>
+      <main id="main-content" tabIndex={-1} className={`content-wrapper ${view === 'CHARACTERS' ? 'characters-wide' : ''} ${view === 'LORE' ? 'lore-wide' : ''} ${view === 'COMIC' ? 'comic-wide' : ''}`}>
         {view === 'HOME' && (
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
@@ -1277,8 +1290,10 @@ function App() {
                       setActiveWordInfo(null);
                     }}
                     type="button"
+                    aria-pressed={isLearnMode}
+                    aria-label={isLearnMode ? t.learnModeOn : t.learnModeOff}
                   >
-                    <span className="learn-icon">🎓</span>
+                    <span className="learn-icon" aria-hidden="true">🎓</span>
                     <span className="learn-tooltip">{isLearnMode ? t.learnModeOn : t.learnModeOff}</span>
                   </button>
                 )}
@@ -1288,8 +1303,9 @@ function App() {
                     className="learn-toggle-btn"
                     href={`/learn.html#chapter-${currentIdx + 1}`}
                     title="Avotu Learn: учить эту главу с переводом по словам"
+                    aria-label="Avotu Learn: учить эту главу с переводом по словам"
                   >
-                    <span className="learn-icon">📚</span>
+                    <span className="learn-icon" aria-hidden="true">📚</span>
                     <span className="learn-tooltip">Avotu Learn — эта глава</span>
                   </a>
                 )}
@@ -1319,7 +1335,7 @@ function App() {
             })}
 
             <div className="chapter-stats-footer">
-              <button className={`like-btn ${hasLiked ? 'active' : ''}`} onClick={handleLike} disabled={hasLiked}>
+              <button className={`like-btn ${hasLiked ? 'active' : ''}`} onClick={handleLike} disabled={hasLiked} aria-pressed={hasLiked}>
                 <span className="stat-icon">{hasLiked ? '♥' : '♡'}</span>
                 <span className="stat-label">{hasLiked ? (lang === 'ru' ? 'Спасибо!' : 'Thank you!') : (lang === 'ru' ? 'Понравилась глава?' : 'Liked this chapter?')}</span>
               </button>
@@ -1546,10 +1562,10 @@ function App() {
             <div className="tooltip-header">
               <span className="original-word">{activeWordInfo.word}</span>
               <div className="tooltip-header-actions">
-                <button className="tooltip-speech-btn" onClick={() => speakText(activeWordInfo.word)} title="Listen">
+                <button className="tooltip-speech-btn" onClick={() => speakText(activeWordInfo.word)} title="Listen" aria-label={`Произнести: ${activeWordInfo.word}`}>
                   🔊
                 </button>
-                <button className="tooltip-close-btn" onClick={() => setActiveWordInfo(null)}>
+                <button className="tooltip-close-btn" onClick={() => setActiveWordInfo(null)} aria-label="Закрыть перевод">
                   ✕
                 </button>
               </div>
@@ -1575,8 +1591,9 @@ function App() {
                 </button>
               )}
               {parallelContent && parallelContent.paragraphs && parallelContent.paragraphs[activeWordInfo.paragraphIndex] && (
-                <button 
-                  className="tooltip-action-btn" 
+                <button
+                  className="tooltip-action-btn"
+                  aria-expanded={!!visibleParallelParagraphs[activeWordInfo.paragraphIndex]} 
                   onClick={() => {
                     setVisibleParallelParagraphs(prev => ({
                       ...prev,

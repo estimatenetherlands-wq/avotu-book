@@ -16,7 +16,7 @@
   --text: #e8e4dc;          /* тёплый пепельный, 15+:1 на фоне */
   --text-soft: #cfcac0;
   --muted: #a39e93;         /* ≥7:1 */
-  --muted-2: #8a857b;       /* ≥5:1, только для второстепенных меток */
+  --muted-2: #979186;       /* ≥5:1, только для второстепенных меток */
 
   /* --- Акценты мира --- */
   --flame: #e5322d;         /* чёрное пламя Авоту: рамки, свечения */
@@ -244,7 +244,7 @@ img {
 
 .lang-switcher button {
   min-width: var(--tap);
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -1936,8 +1936,8 @@ html {
 }
 
 .tooltip-speech-btn, .tooltip-close-btn {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   background: transparent;
   color: var(--text-muted);
   font-size: 1rem;
@@ -2130,3 +2130,8 @@ html {
 .learn-promo-actions{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto;min-width:0}
 .learn-promo-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 @media (max-width:430px){.learn-promo-actions{width:100%}.learn-promo-actions>*{width:100%}}
+
+/* Accessibility (2026-12-10): skip link, visible only on keyboard focus */
+.skip-link { position:absolute; left:1rem; top:-4rem; z-index:2000; padding:.7rem 1rem; min-height:44px; display:inline-flex; align-items:center; background:#16161c; color:var(--text); border:1px solid var(--lightning); border-radius:0 0 10px 10px; font-family:var(--font-ui); font-size:.95rem; text-decoration:none; }
+.skip-link:focus-visible { top:0; outline:2px solid var(--lightning); outline-offset:2px; }
+#main-content:focus { outline:none; }
