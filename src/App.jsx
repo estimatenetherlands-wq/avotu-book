@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import OneSignal from 'react-onesignal';
 import './chapter-themes.css';
 import './site-fx.css';
@@ -6,6 +7,46 @@ import { applyChapterTheme } from './chapter-themes';
 import { BLOG_POSTS } from './blog';
 import Quiz from './Quiz';
 import './quiz.css';
+
+// Same popup geometry as learn.html (LearnApp.jsx): a fixed popup clamped
+// inside the *visual* viewport with a margin on every side, rendered in a
+// portal on document.body and with no transform of its own. The chapter
+// learn-mode tooltip used to centre itself on the word with
+// translate(-50%, -100%) and a caret, so a word at the left edge
+// (once-blooming, ch.1, Anar's phone 2026-12-10) pushed half of it
+// off-screen. left/width here are exactly what is on screen.
+function computePopupPos(rect, view) {
+  const vv = window.visualViewport;
+  const vw = view?.width ?? vv?.width ?? window.innerWidth;
+  const vh = view?.height ?? vv?.height ?? window.innerHeight;
+  const ox = view?.offsetLeft ?? vv?.offsetLeft ?? 0;
+  const oy = view?.offsetTop ?? vv?.offsetTop ?? 0;
+  const M = 12; // margin from every screen edge
+  const GAP = 8;
+  const width = Math.max(0, Math.min(330, vw - M * 2));
+  const cx = rect.left + rect.width / 2;
+  const left = ox + Math.max(M, Math.min(cx - ox - width / 2, vw - width - M));
+  const spaceBelow = vh - M - (rect.bottom - oy + GAP);
+  const spaceAbove = (rect.top - oy - GAP) - M;
+  const above = spaceBelow < 250 && spaceAbove > spaceBelow;
+  const maxHeight = Math.max(120, Math.min(480, above ? spaceAbove : spaceBelow));
+  return {
+    left: Math.round(left),
+    width: Math.round(width),
+    maxHeight: Math.round(maxHeight),
+    top: Math.round(above ? rect.top - GAP : rect.bottom + GAP),
+    above,
+    vh, oy, margin: M,
+    scrollY: window.scrollY,
+  };
+}
+
+async function fetchWithTimeout(url, ms = 4000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { signal: ctrl.signal }); }
+  finally { clearTimeout(timer); }
+}
 
 const COPY = {
   ru: {
@@ -186,7 +227,7 @@ function App() {
   const [activeWordInfo, setActiveWordInfo] = useState(null);
   const [translationCache, setTranslationCache] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('avotu_translations') || '{}');
+      return JSON.parse(localStorage.getItem('avotu_translations_v2') || '{}');
     } catch (e) {
       return {};
     }
@@ -702,24 +743,48 @@ function App() {
     if (translationCache[cacheKey]) {
       return translationCache[cacheKey];
     }
-
+    let result = '';
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Translation failed');
-      const data = await res.json();
-      const result = data[0].map(item => item[0]).join('');
-      
-      setTranslationCache(prev => {
-        const updated = { ...prev, [cacheKey]: result };
-        localStorage.setItem('avotu_translations', JSON.stringify(updated));
-        return updated;
-      });
-      return result;
-    } catch (err) {
-      console.error(err);
-      return 'Ошибка перевода';
+      const res = await fetchWithTimeout(url);
+      if (res.ok) {
+        const data = await res.json();
+        result = data[0].map(item => item[0]).join('').trim();
+      }
+    } catch { /* Google gtx 429s without CORS in the browser; fall through */ }
+    if (!result) {
+      try {
+        const res = await fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`);
+        if (res.ok) {
+          const data = await res.json();
+          const t = data?.responseData?.translatedText?.trim();
+          if (t && !/QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(t)) result = t;
+        }
+      } catch { /* fall through to the error string */ }
     }
+    if (!result) return 'Ошибка перевода';
+    setTranslationCache(prev => {
+      const updated = { ...prev, [cacheKey]: result };
+      localStorage.setItem('avotu_translations_v2', JSON.stringify(updated));
+      return updated;
+    });
+    return result;
+  };
+
+  // Single words share the learn.html dictionary: same-origin /api/dict
+  // (Wiktionary, CDN-cached) gives a sane primary sense plus real
+  // alternatives; phrases and unknown words keep the translator above.
+  const performWordTranslation = async (text) => {
+    if (/^[A-Za-z][A-Za-z''-]*$/.test(text.trim())) {
+      try {
+        const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(text.trim().toLowerCase())}`, 9000);
+        if (res.ok) {
+          const d = await res.json().catch(() => null);
+          if (d?.text) return { text: d.text, alternatives: d.alternatives || [] };
+        }
+      } catch { /* fall through to the translator */ }
+    }
+    return { text: await performTranslation(text), alternatives: [] };
   };
 
   const handleWordClick = async (e, word, paragraphText, paragraphIndex) => {
@@ -729,28 +794,28 @@ function App() {
     const sentence = sentences.find(s => s.includes(word)) || word;
     
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + window.scrollX + rect.width / 2;
-    const y = rect.top + window.scrollY;
+    const pos = computePopupPos(rect);
 
     setActiveWordInfo({
       word,
       sentence,
       paragraphIndex,
-      x,
-      y,
+      pos,
       translation: 'Загрузка...',
+      alternatives: [],
       sentenceTranslation: '',
       loading: true,
       showSentenceTranslation: false
     });
 
-    const wordTranslation = await performTranslation(word);
+    const wordTranslation = await performWordTranslation(word);
     
     setActiveWordInfo(prev => {
       if (!prev || prev.word !== word || prev.paragraphIndex !== paragraphIndex) return prev;
       return {
         ...prev,
-        translation: wordTranslation,
+        translation: wordTranslation.text,
+        alternatives: wordTranslation.alternatives,
         loading: false
       };
     });
@@ -792,6 +857,20 @@ function App() {
   }, [activeWordInfo]);
 
   useEffect(() => {
+    if (!activeWordInfo?.pos) return;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - activeWordInfo.pos.scrollY) > 48) setActiveWordInfo(null);
+    };
+    const onResize = () => setActiveWordInfo(null);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [activeWordInfo]);
+
+  useEffect(() => {
     const handleSelection = () => {
       const selection = window.getSelection();
       const selectedText = selection.toString().trim();
@@ -800,8 +879,7 @@ function App() {
         if (anchorNode && anchorNode.parentElement && anchorNode.parentElement.closest('.interactive-paragraph')) {
           const range = selection.getRangeAt(0);
           const rect = range.getBoundingClientRect();
-          const x = rect.left + window.scrollX + rect.width / 2;
-          const y = rect.top + window.scrollY;
+          const pos = computePopupPos(rect);
 
           const paragraphElement = anchorNode.parentElement.closest('.interactive-paragraph');
           const paragraphIndex = parseInt(paragraphElement.dataset.index, 10);
@@ -810,21 +888,22 @@ function App() {
             word: selectedText,
             sentence: selectedText,
             paragraphIndex,
-            x,
-            y,
+            pos,
             translation: 'Загрузка...',
+            alternatives: [],
             sentenceTranslation: '',
             loading: true,
             showSentenceTranslation: false,
             isPhrase: true
           });
 
-          performTranslation(selectedText).then(translated => {
+          performWordTranslation(selectedText).then(translated => {
             setActiveWordInfo(prev => {
               if (!prev || prev.word !== selectedText) return prev;
               return {
                 ...prev,
-                translation: translated,
+                translation: translated.text,
+                alternatives: translated.alternatives,
                 loading: false
               };
             });
@@ -1287,18 +1366,22 @@ function App() {
         </div>
       </footer>
 
-      {activeWordInfo && (
+      {activeWordInfo?.pos && createPortal(
         <div
           className="translation-tooltip"
           style={{
-            position: 'absolute',
-            left: `${activeWordInfo.x}px`,
-            top: `${activeWordInfo.y - 10}px`,
-            transform: 'translate(-50%, -100%)',
+            position: 'fixed',
+            left: `${activeWordInfo.pos.left}px`,
+            width: `${activeWordInfo.pos.width}px`,
+            maxWidth: 'calc(100vw - 24px)',
+            maxHeight: `${activeWordInfo.pos.maxHeight}px`,
+            top: activeWordInfo.pos.above ? undefined : `${Math.max(activeWordInfo.pos.oy + activeWordInfo.pos.margin, activeWordInfo.pos.top)}px`,
+            bottom: activeWordInfo.pos.above ? `${Math.max(activeWordInfo.pos.margin, window.innerHeight - activeWordInfo.pos.top)}px` : undefined,
             zIndex: 1000
           }}
+          role="dialog"
+          aria-label="Перевод слова"
         >
-          <div className="tooltip-arrow" />
           <div className="tooltip-content">
             <div className="tooltip-header">
               <span className="original-word">{activeWordInfo.word}</span>
@@ -1316,7 +1399,12 @@ function App() {
               {activeWordInfo.loading ? (
                 <span className="tooltip-loading">Загрузка перевода...</span>
               ) : (
-                <span className="translated-text">{activeWordInfo.translation}</span>
+                <>
+                  <span className="translated-text">{activeWordInfo.translation}</span>
+                  {activeWordInfo.alternatives?.length > 0 && (
+                    <span className="translation-alternatives">{activeWordInfo.alternatives.join(' · ')}</span>
+                  )}
+                </>
               )}
             </div>
 
@@ -1350,7 +1438,8 @@ function App() {
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
