@@ -9,6 +9,7 @@ import { BLOG_POSTS } from './blog';
 const Quiz = lazy(() => import('./Quiz'));
 const Glossary = lazy(() => import('./Glossary'));
 const HowToRead = lazy(() => import('./HowToRead'));
+const Timeline = lazy(() => import('./Timeline'));
 
 // OneSignal is loaded on demand too, and only on the production domain.
 let oneSignalPromise = null;
@@ -76,6 +77,7 @@ const COPY = {
     quiz: 'Квиз',
     glossary: 'Глоссарий',
     howToRead: 'С чего начать',
+    timeline: 'Таймлайн',
     quizPromoTitle: 'Кто ты из пяти друзей?',
     quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
     quizPromoButton: 'Пройти квиз',
@@ -122,6 +124,7 @@ const COPY = {
     quiz: 'Quiz',
     glossary: 'Glossary',
     howToRead: 'Start here',
+    timeline: 'Timeline',
     quizPromoTitle: 'Which of the five friends are you?',
     quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
     quizPromoButton: 'Take the quiz',
@@ -188,10 +191,12 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'QUIZ') path = '/quiz';
   else if (route.view === 'GLOSSARY') path = '/glossary';
   else if (route.view === 'HOW') path = '/how-to-read';
+  else if (route.view === 'TIMELINE') path = '/timeline';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
-function parseRoutePath(pathname) {
+function parseRoutePath(rawPathname) {
+  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
   const chapterMatch = pathname.match(/^\/chapter\/(\d+)\/?$/);
   if (chapterMatch) return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
   if (pathname === '/lore') return { view: 'LORE' };
@@ -201,6 +206,7 @@ function parseRoutePath(pathname) {
   if (pathname === '/quiz') return { view: 'QUIZ' };
   if (pathname === '/glossary') return { view: 'GLOSSARY' };
   if (pathname === '/how-to-read') return { view: 'HOW' };
+  if (pathname === '/timeline') return { view: 'TIMELINE' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (blogMatch) return { view: 'BLOG', slug: decodeURIComponent(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
@@ -219,6 +225,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'quiz') return { view: 'QUIZ' };
   if (cleanHash === 'glossary') return { view: 'GLOSSARY' };
   if (cleanHash === 'how-to-read') return { view: 'HOW' };
+  if (cleanHash === 'timeline') return { view: 'TIMELINE' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeURIComponent(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
@@ -607,6 +614,11 @@ function App() {
       desc = lang === 'en'
         ? 'All 28 chapters free in English and Russian, narration in every chapter, and Avotu Learn.'
         : 'Все 28 глав бесплатно на русском и английском, озвучка каждой главы и Avotu Learn.';
+    } else if (view === 'TIMELINE') {
+      title = lang === 'en' ? 'Timeline | AVOTU' : 'Таймлайн мира | Avotu';
+      desc = lang === 'en'
+        ? 'Sivarus and his twelve disciples, the first great rupture eight years ago, and the five friends from Earth — the fading world in order, without spoilers.'
+        : 'Сиварус и двенадцать учеников, первый большой разрыв восемь лет назад и пятеро друзей с Земли — увядающий мир по порядку, без спойлеров.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
       title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
@@ -754,6 +766,14 @@ function App() {
     if (route.view === 'HOW') {
       stopAudio();
       setView('HOW');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
+    if (route.view === 'TIMELINE') {
+      stopAudio();
+      setView('TIMELINE');
       setLoading(false);
       scrollToRoutePosition(route.scrollY);
       return;
@@ -957,6 +977,17 @@ function App() {
     }
     stopAudio();
     setView('HOW');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openTimeline(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'TIMELINE' });
+    }
+    stopAudio();
+    setView('TIMELINE');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1353,6 +1384,9 @@ function App() {
           <button className={`nav-link ${view === 'HOW' ? 'active' : ''}`} aria-current={view === 'HOW' ? 'page' : undefined} onClick={() => openHowToRead()}>
             {t.howToRead}
           </button>
+          <button className={`nav-link ${view === 'TIMELINE' ? 'active' : ''}`} aria-current={view === 'TIMELINE' ? 'page' : undefined} onClick={() => openTimeline()}>
+            {t.timeline}
+          </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
               {t.comic}
@@ -1625,6 +1659,12 @@ function App() {
         {view === 'HOW' && (
           <Suspense fallback={null}>
             <HowToRead lang={lang} onHome={() => openHome()} onStart={() => loadChapter(bookIndex.chapters[0], 0)} />
+          </Suspense>
+        )}
+
+        {view === 'TIMELINE' && (
+          <Suspense fallback={null}>
+            <Timeline lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
           </Suspense>
         )}
 

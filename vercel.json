@@ -39,6 +39,42 @@
     {
       "source": "/how-to-read",
       "destination": "/index.html"
+    },
+    {
+      "source": "/lore/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/characters/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/comic/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/quiz/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/glossary/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/how-to-read/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/timeline",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/timeline/",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -210,6 +246,33 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/timeline",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/how-to-read/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/timeline/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
         }
       ]
     }
