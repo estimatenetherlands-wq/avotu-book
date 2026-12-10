@@ -1669,9 +1669,6 @@ function App() {
           <a href="https://www.royalroad.com/fiction/210011/avotu-chronicles-of-a-fading-world" target="_blank" rel="noopener noreferrer" className="social-btn royal-road">
             <span>Royal Road</span>
           </a>
-          <a href="https://www.scribblehub.com/series/2733110/avotu-chronicles-of-a-fading-world/" target="_blank" rel="noopener noreferrer" className="social-btn scribble-hub">
-            <span>Scribble Hub</span>
-          </a>
           <a href="https://www.inkitt.com/stories/1972554" target="_blank" rel="noopener noreferrer" className="social-btn inkitt">
             <span>Inkitt</span>
           </a>
