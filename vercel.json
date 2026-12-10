@@ -35,6 +35,10 @@
     {
       "source": "/glossary",
       "destination": "/index.html"
+    },
+    {
+      "source": "/how-to-read",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -139,6 +143,15 @@
     },
     {
       "source": "/glossary",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/how-to-read",
       "headers": [
         {
           "key": "Cache-Control",
