@@ -7,6 +7,7 @@ import { BLOG_POSTS } from './blog';
 // Quiz (questions + its CSS) is a separate chunk: most readers never open
 // /quiz, so it should not weigh down the first load on a weak phone.
 const Quiz = lazy(() => import('./Quiz'));
+const Glossary = lazy(() => import('./Glossary'));
 
 // OneSignal is loaded on demand too, and only on the production domain.
 let oneSignalPromise = null;
@@ -72,6 +73,7 @@ const COPY = {
     comic: 'Комикс',
     blog: 'Блог',
     quiz: 'Квиз',
+    glossary: 'Глоссарий',
     quizPromoTitle: 'Кто ты из пяти друзей?',
     quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
     quizPromoButton: 'Пройти квиз',
@@ -116,6 +118,7 @@ const COPY = {
     comic: 'Comic',
     blog: 'Blog',
     quiz: 'Quiz',
+    glossary: 'Glossary',
     quizPromoTitle: 'Which of the five friends are you?',
     quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
     quizPromoButton: 'Take the quiz',
@@ -180,6 +183,7 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'BLOG' && route.slug) path = `/blog/${encodeURIComponent(route.slug)}`;
   else if (route.view === 'BLOG') path = '/blog';
   else if (route.view === 'QUIZ') path = '/quiz';
+  else if (route.view === 'GLOSSARY') path = '/glossary';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
@@ -191,6 +195,7 @@ function parseRoutePath(pathname) {
   if (pathname === '/comic') return { view: 'COMIC' };
   if (pathname === '/blog') return { view: 'BLOG' };
   if (pathname === '/quiz') return { view: 'QUIZ' };
+  if (pathname === '/glossary') return { view: 'GLOSSARY' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (blogMatch) return { view: 'BLOG', slug: decodeURIComponent(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
@@ -207,6 +212,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'comic') return { view: 'COMIC' };
   if (cleanHash === 'blog') return { view: 'BLOG' };
   if (cleanHash === 'quiz') return { view: 'QUIZ' };
+  if (cleanHash === 'glossary') return { view: 'GLOSSARY' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeURIComponent(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
@@ -551,6 +557,11 @@ function App() {
       desc = lang === 'en'
         ? 'Answer 8 questions and find out which of the five friends from Earth you are: Anar, Sasha, Yura, Zhenya or Ravan.'
         : 'Ответь на 8 вопросов и узнай, кто ты из пяти друзей с Земли: Анар, Саша, Юра, Женя или Раван.';
+    } else if (view === 'GLOSSARY') {
+      title = lang === 'en' ? 'Glossary | AVOTU' : 'Глоссарий | Avotu';
+      desc = lang === 'en'
+        ? 'Mana, portal vortexes, Agdash, the Guidroli and other terms of the fading world, without spoilers.'
+        : 'Мана, портальные воронки, Агдаш, гидроли и другие термины увядающего мира без спойлеров.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
       title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
@@ -682,6 +693,14 @@ function App() {
     if (route.view === 'QUIZ') {
       stopAudio();
       setView('QUIZ');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
+    if (route.view === 'GLOSSARY') {
+      stopAudio();
+      setView('GLOSSARY');
       setLoading(false);
       scrollToRoutePosition(route.scrollY);
       return;
@@ -863,6 +882,17 @@ function App() {
     }
     stopAudio();
     setView('QUIZ');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openGlossary(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'GLOSSARY' });
+    }
+    stopAudio();
+    setView('GLOSSARY');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1253,6 +1283,9 @@ function App() {
           <button className={`nav-link ${view === 'QUIZ' ? 'active' : ''}`} aria-current={view === 'QUIZ' ? 'page' : undefined} onClick={() => openQuiz()}>
             {t.quiz}
           </button>
+          <button className={`nav-link ${view === 'GLOSSARY' ? 'active' : ''}`} aria-current={view === 'GLOSSARY' ? 'page' : undefined} onClick={() => openGlossary()}>
+            {t.glossary}
+          </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
               {t.comic}
@@ -1512,6 +1545,12 @@ function App() {
         {view === 'QUIZ' && (
           <Suspense fallback={null}>
             <Quiz lang={lang} onReadBook={() => openHome()} />
+          </Suspense>
+        )}
+
+        {view === 'GLOSSARY' && (
+          <Suspense fallback={null}>
+            <Glossary lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
           </Suspense>
         )}
 

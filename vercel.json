@@ -31,6 +31,10 @@
     {
       "source": "/quiz",
       "destination": "/index.html"
+    },
+    {
+      "source": "/glossary",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -126,6 +130,15 @@
     },
     {
       "source": "/quiz",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/glossary",
       "headers": [
         {
           "key": "Cache-Control",
