@@ -83,6 +83,14 @@
     {
       "source": "/connections/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/places",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/places/",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -295,6 +303,24 @@
     },
     {
       "source": "/connections/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/places",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/places/",
       "headers": [
         {
           "key": "Cache-Control",

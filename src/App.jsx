@@ -11,6 +11,7 @@ const Glossary = lazy(() => import('./Glossary'));
 const HowToRead = lazy(() => import('./HowToRead'));
 const Timeline = lazy(() => import('./Timeline'));
 const Connections = lazy(() => import('./Connections'));
+const Places = lazy(() => import('./Places'));
 
 // OneSignal is loaded on demand too, and only on the production domain.
 let oneSignalPromise = null;
@@ -80,6 +81,7 @@ const COPY = {
     howToRead: 'С чего начать',
     timeline: 'Таймлайн',
     connections: 'Связи',
+    places: 'Места',
     quizPromoTitle: 'Кто ты из пяти друзей?',
     quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
     quizPromoButton: 'Пройти квиз',
@@ -128,6 +130,7 @@ const COPY = {
     howToRead: 'Start here',
     timeline: 'Timeline',
     connections: 'Connections',
+    places: 'Places',
     quizPromoTitle: 'Which of the five friends are you?',
     quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
     quizPromoButton: 'Take the quiz',
@@ -196,6 +199,7 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'HOW') path = '/how-to-read';
   else if (route.view === 'TIMELINE') path = '/timeline';
   else if (route.view === 'CONNECTIONS') path = '/connections';
+  else if (route.view === 'PLACES') path = '/places';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
@@ -212,6 +216,7 @@ function parseRoutePath(rawPathname) {
   if (pathname === '/how-to-read') return { view: 'HOW' };
   if (pathname === '/timeline') return { view: 'TIMELINE' };
   if (pathname === '/connections') return { view: 'CONNECTIONS' };
+  if (pathname === '/places') return { view: 'PLACES' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (blogMatch) return { view: 'BLOG', slug: decodeURIComponent(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
@@ -232,6 +237,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'how-to-read') return { view: 'HOW' };
   if (cleanHash === 'timeline') return { view: 'TIMELINE' };
   if (cleanHash === 'connections') return { view: 'CONNECTIONS' };
+  if (cleanHash === 'places') return { view: 'PLACES' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeURIComponent(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
@@ -630,6 +636,11 @@ function App() {
       desc = lang === 'en'
         ? 'The five friends from Earth, Avotu and his past, Agdash and the world beyond its walls — who is connected to whom, without late twists.'
         : 'Пятеро друзей с Земли, Авоту и его прошлое, Агдаш и мир за его стенами — кто с кем связан, без поздних поворотов.';
+    } else if (view === 'PLACES') {
+      title = lang === 'en' ? 'Places of the fading world | AVOTU' : 'Места увядающего мира | Avotu';
+      desc = lang === 'en'
+        ? 'The ash wastes, the Observatory of Sivarus, Agdash and the underwater kingdom of the Guidroli — a gazetteer without invented geography or late spoilers.'
+        : 'Пепельные пустоши, Обсерватория Сиваруса, Агдаш и подводное царство гидроли — справочник мест без выдуманной географии и поздних спойлеров.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
       title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
@@ -793,6 +804,14 @@ function App() {
     if (route.view === 'CONNECTIONS') {
       stopAudio();
       setView('CONNECTIONS');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
+    if (route.view === 'PLACES') {
+      stopAudio();
+      setView('PLACES');
       setLoading(false);
       scrollToRoutePosition(route.scrollY);
       return;
@@ -1018,6 +1037,17 @@ function App() {
     }
     stopAudio();
     setView('CONNECTIONS');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openPlaces(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'PLACES' });
+    }
+    stopAudio();
+    setView('PLACES');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1420,6 +1450,9 @@ function App() {
           <button className={`nav-link ${view === 'CONNECTIONS' ? 'active' : ''}`} aria-current={view === 'CONNECTIONS' ? 'page' : undefined} onClick={() => openConnections()}>
             {t.connections}
           </button>
+          <button className={`nav-link ${view === 'PLACES' ? 'active' : ''}`} aria-current={view === 'PLACES' ? 'page' : undefined} onClick={() => openPlaces()}>
+            {t.places}
+          </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
               {t.comic}
@@ -1704,6 +1737,12 @@ function App() {
         {view === 'CONNECTIONS' && (
           <Suspense fallback={null}>
             <Connections lang={lang} onHome={() => openHome()} onCharacters={openCharacters} onCharacter={(id) => openCharacter(id)} />
+          </Suspense>
+        )}
+
+        {view === 'PLACES' && (
+          <Suspense fallback={null}>
+            <Places lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
           </Suspense>
         )}
 
