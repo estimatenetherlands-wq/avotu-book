@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v2';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v3';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -50,25 +50,50 @@ function saveProgress(p) {
   try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
 }
 
+// A translator that hangs must not leave the popup on "Переводим..." forever:
+// every provider gets a hard timeout, then the fallback takes over.
+async function fetchWithTimeout(url, ms = 4000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { signal: ctrl.signal }); }
+  finally { clearTimeout(timer); }
+}
+
 async function translateRaw(text) {
   // Primary: unofficial Google Translate endpoint (fast, word-accurate).
+  // dt=bd also returns dictionary alternatives, so a word like "summit"
+  // shows "вершина" next to the first sense instead of only one meaning.
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(text)}`;
-    const res = await fetch(url);
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(text)}`;
+    const res = await fetchWithTimeout(url);
     if (res.ok) {
       const data = await res.json();
       const result = data?.[0]?.map(i => i[0]).join('').trim();
-      if (result) return result;
+      if (result) {
+        const alternatives = [];
+        if (Array.isArray(data?.[1])) {
+          for (const entry of data[1]) {
+            const terms = Array.isArray(entry?.[1]) ? entry[1] : [];
+            for (const term of terms) {
+              if (typeof term === 'string' && term.toLowerCase() !== result.toLowerCase()
+                  && !alternatives.includes(term)) alternatives.push(term);
+            }
+          }
+        }
+        return { text: result, alternatives: alternatives.slice(0, 6) };
+      }
     }
-  } catch { /* fall through to fallback */ }
+  } catch { /* timeout or network error: fall through to fallback */ }
   // Fallback: MyMemory (CORS-enabled public API).
   try {
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (res.ok) {
       const data = await res.json();
       const result = data?.responseData?.translatedText?.trim();
-      if (result && !/^QUERY LENGTH LIMIT/i.test(result) && !/INVALID/i.test(result)) return result;
+      if (result && !/^QUERY LENGTH LIMIT/i.test(result) && !/INVALID/i.test(result)) {
+        return { text: result, alternatives: [] };
+      }
     }
   } catch { /* fall through */ }
   return null;
@@ -153,6 +178,7 @@ export default function LearnApp() {
   const readerPaneRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const deepLinkDoneRef = useRef(false);
+  const popupScrollTopRef = useRef(0);
 
   const closePopup = useCallback(() => setPopupPos(null), []);
 
@@ -208,7 +234,11 @@ export default function LearnApp() {
         ? Math.round((scrollTop / (scrollHeight - clientHeight)) * 100)
         : 0;
       setScrollProgress(pct);
-      setPopupPos(prev => (prev ? null : prev));
+      // A tap on a phone often fires a tiny scroll; closing on any scroll
+      // made the popup vanish before it was seen. Close only on real movement.
+      if (Math.abs(scrollTop - popupScrollTopRef.current) > 48) {
+        setPopupPos(prev => (prev ? null : prev));
+      }
       if (currentChapterIdx !== null) {
         setProgress(prev => {
           const cur = prev[currentChapterIdx] || { read: false, pct: 0 };
@@ -264,7 +294,7 @@ export default function LearnApp() {
         setSideTab('translate');
         if (rect && rect.width > 0) setPopupPos(computePopupPos(rect));
         translate(text, cacheRef, setCache).then(t => {
-          setActiveWord(prev => prev?.word === text ? { ...prev, translation: t, loading: false, error: !t } : prev);
+          setActiveWord(prev => prev?.word === text ? { ...prev, translation: t?.text || null, alternatives: t?.alternatives || [], loading: false, error: !t } : prev);
         });
       }
     };
@@ -288,9 +318,10 @@ export default function LearnApp() {
       showSentence: false,
     });
     setSideTab('translate');
+    popupScrollTopRef.current = readerPaneRef.current?.scrollTop || 0;
     if (rect) setPopupPos(computePopupPos(rect));
     translate(word, cacheRef, setCache).then(t => {
-      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t, loading: false, error: !t } : prev);
+      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t?.text || null, alternatives: t?.alternatives || [], loading: false, error: !t } : prev);
     });
   }, []);
 
@@ -299,7 +330,7 @@ export default function LearnApp() {
     const { word, paraIdx } = activeWord;
     setActiveWord(prev => prev ? { ...prev, loading: true, error: false } : prev);
     translate(word, cacheRef, setCache).then(t => {
-      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t, loading: false, error: !t } : prev);
+      setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t?.text || null, alternatives: t?.alternatives || [], loading: false, error: !t } : prev);
     });
   }, [activeWord]);
 
@@ -307,7 +338,7 @@ export default function LearnApp() {
     if (!activeWord) return;
     setActiveWord(prev => ({ ...prev, showSentence: true, sentenceLoading: true }));
     const t = await translate(activeWord.sentence, cacheRef, setCache);
-    setActiveWord(prev => prev ? { ...prev, sentenceTranslation: t, sentenceLoading: false } : null);
+    setActiveWord(prev => prev ? { ...prev, sentenceTranslation: t?.text || null, sentenceLoading: false } : null);
   }, [activeWord]);
 
   const upsertVocab = useCallback((entry) => {
@@ -503,7 +534,12 @@ export default function LearnApp() {
               <button className="trans-retry-btn" onClick={handleRetryTranslate}>Повторить</button>
             </span>
           ) : (
-            <div className="trans-translation">{activeWord.translation}</div>
+            <>
+              <div className="trans-translation">{activeWord.translation}</div>
+              {activeWord.alternatives?.length > 0 && (
+                <div className="trans-alternatives">{activeWord.alternatives.join(' · ')}</div>
+              )}
+            </>
           )}
         </div>
 

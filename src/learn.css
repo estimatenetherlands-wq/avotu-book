@@ -1736,3 +1736,14 @@ a.reader-nav-btn {
     font-size: 1.55rem;
   }
 }
+
+/* Другие значения слова из словаря (summit: вершина и т.д.) */
+.trans-alternatives {
+  margin-top: -0.25rem;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-read);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+  overflow-wrap: break-word;
+}

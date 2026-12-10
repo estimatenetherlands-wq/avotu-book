@@ -1499,3 +1499,20 @@ html, body { background: #070708; overscroll-behavior-y: none; }
 @media (max-width: 768px) {
   .ct-runes { opacity: calc(var(--ct-rune-opacity) * var(--ct-intensity) * 0.7); }
 }
+
+/* Comfort reading v5 (2026-12-10): the bottom strip on phones.
+   Two causes: (1) .ct-edge painted a pulsing glow gradient up to 7vh from
+   the bottom edge, over the text; its animation overrode the v4 opacity,
+   so v4 looked unchanged. (2) fixed layers sized to the visual viewport
+   lag behind Android browser chrome collapsing and reveal an unpainted
+   strip at the bottom. Fix: no edge glow or lightning flash on phones,
+   and fixed atmosphere layers are as tall as the large viewport. */
+@media (max-width: 768px) {
+  .ct-edge, .ct-flash { display: none; }
+  .ct-fx, .ct-fx-over, body::before {
+    top: 0;
+    bottom: auto;
+    height: 100vh;
+    height: 100lvh;
+  }
+}
