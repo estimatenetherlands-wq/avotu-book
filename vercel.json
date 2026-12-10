@@ -75,6 +75,14 @@
     {
       "source": "/timeline/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/connections",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/connections/",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -269,6 +277,24 @@
     },
     {
       "source": "/timeline/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/connections",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/connections/",
       "headers": [
         {
           "key": "Cache-Control",
