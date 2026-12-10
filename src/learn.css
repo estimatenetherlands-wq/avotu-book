@@ -1,3 +1,5 @@
+html { scroll-padding-top: 72px; } /* якоря и заголовки глав не уходят под липкую шапку Learn */
+
 /* =========================================================================
    AVOTU LEARN — «Пепел, чёрное пламя, портал» (режим изучения языка)
    Та же система, что index.css. Молния Анара — акцент обучения,
@@ -148,7 +150,7 @@ button {
   gap: 1rem;
   min-height: 56px;
   padding: 0.5rem 2rem;
-  background: rgba(9, 9, 11, 0.97);   /* сплошной фон вместо blur(20px) */
+  background: #09090b;   /* полностью непрозрачная: текст не просвечивает под шапкой */
   border-bottom: 1px solid var(--line);
 }
 
@@ -508,6 +510,7 @@ button {
 
 .reader-chapter-header {
   margin-bottom: 2rem;
+  scroll-margin-top: 72px; /* ниже липкой шапки (56px) с запасом */
 }
 
 .reader-chapter-title {

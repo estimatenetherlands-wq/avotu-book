@@ -308,7 +308,7 @@ export default function LearnApp() {
     setEnContent(en);
     setRuContent(ru);
     setChapterLoading(false);
-    setTimeout(() => { if (readerPaneRef.current) readerPaneRef.current.scrollTop = 0; }, 50);
+    setTimeout(() => { if (readerPaneRef.current) readerPaneRef.current.scrollTop = 0; window.scrollTo(0, 0); }, 50); // на телефоне скроллится окно, не панель: заголовок главы не должен остаться под шапкой
   }, []);
 
   // Deep link: /learn.html#chapter-N opens that chapter (used from the main site).
