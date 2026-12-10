@@ -518,6 +518,36 @@ function App() {
       }
       link.setAttribute('href', href);
     });
+
+    // Chapter structured data only on chapter pages; the static Book
+    // JSON-LD in index.html stays site-wide.
+    const existingChapterLd = document.getElementById('avotu-chapter-jsonld');
+    if (view === 'CHAPTER' && currentContent?.title) {
+      const script = existingChapterLd || document.createElement('script');
+      script.id = 'avotu-chapter-jsonld';
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Chapter',
+        name: currentContent.title,
+        url: canonicalUrl,
+        inLanguage: lang,
+        ...(Number.isInteger(currentContent.index)
+          ? { position: currentContent.index + 1 }
+          : {}),
+        isPartOf: {
+          '@type': 'Book',
+          name: lang === 'en'
+            ? 'AVOTU: Chronicles of a Fading World'
+            : 'Avotu: Хроники Увядающего Мира',
+          url: 'https://avotu-book.vercel.app/',
+          author: { '@type': 'Person', name: 'Mays' },
+        },
+      });
+      if (!existingChapterLd) document.head.appendChild(script);
+    } else if (existingChapterLd) {
+      existingChapterLd.remove();
+    }
   }, [view, currentContent, lang, t, blogSlug, selectedCharacter]);
 
   useEffect(() => {
