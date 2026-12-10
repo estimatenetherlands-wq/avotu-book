@@ -453,13 +453,23 @@ function App() {
 
     if (view === 'CHAPTER' && currentContent) {
       title = `${currentContent.title} | Avotu Saga`;
-      desc = `${currentContent.title}. Avotu dark fantasy saga.`;
+      const first = Array.isArray(currentContent.paragraphs)
+        ? currentContent.paragraphs.find((x) => typeof x === 'string' && x.trim().length > 40)
+        : null;
+      desc = first
+        ? `${currentContent.title}. ${first.trim().slice(0, 140)}…`
+        : `${currentContent.title}. Avotu dark fantasy saga.`;
     } else if (view === 'LORE') {
       title = `${t.lore} | Avotu Saga`;
       desc = 'Lore, history, magic, and worldbuilding of Avotu.';
+    } else if (view === 'CHARACTERS' && selectedCharacter) {
+      title = `${selectedCharacter.name} — ${selectedCharacter.role} | Avotu`;
+      desc = String(selectedCharacter.description || '').slice(0, 160);
     } else if (view === 'CHARACTERS') {
       title = `${t.characters} | Avotu Saga`;
-      desc = 'Character gallery and reference sheets for Avotu.';
+      desc = lang === 'en'
+        ? 'Character gallery of AVOTU: the fire elf, five friends from Earth, mages and monsters.'
+        : 'Галерея персонажей Avotu: огненный эльф, пять друзей с Земли, маги и монстры.';
     } else if (view === 'COMIC') {
       title = `${t.comic} | Avotu Saga`;
       desc = 'Panel-by-panel comic adaptation of Avotu Saga.';
@@ -486,7 +496,29 @@ function App() {
 
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', desc);
-  }, [view, currentContent, lang, t, blogSlug]);
+
+    // Canonical + hreflang follow the SPA route, otherwise every page
+    // would claim the home URL as canonical.
+    const base = `https://avotu-book.vercel.app${window.location.pathname}`;
+    const ruUrl = base;
+    const enUrl = `${base}?lang=en`;
+    const canonicalUrl = lang === 'en' ? enUrl : ruUrl;
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', canonicalUrl);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', canonicalUrl);
+    document.documentElement.lang = lang;
+    [['ru', ruUrl], ['en', enUrl], ['x-default', ruUrl]].forEach(([code, href]) => {
+      let link = document.querySelector(`link[rel="alternate"][hreflang="${code}"]`);
+      if (!link) {
+        link = document.createElement('link');
+        link.setAttribute('rel', 'alternate');
+        link.setAttribute('hreflang', code);
+        document.head.appendChild(link);
+      }
+      link.setAttribute('href', href);
+    });
+  }, [view, currentContent, lang, t, blogSlug, selectedCharacter]);
 
   useEffect(() => {
     if (!bookIndex) return;
