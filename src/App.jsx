@@ -59,6 +59,10 @@ const COPY = {
     quizPromoTitle: 'Кто ты из пяти друзей?',
     quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
     quizPromoButton: 'Пройти квиз',
+    learnPromoTitle: 'Avotu Learn — английский по тёмному фэнтези',
+    learnPromoText: 'Читайте главы на английском: перевод слова по клику с другими значениями, личный словарь, карточки повторения и озвучка. Бесплатно, все 28 глав.',
+    learnPromoButton: 'Учить английский',
+    learnPromoHow: 'Как это работает',
     blogIntro: 'Статьи об авторе, мире Avotu и героях книги.',
     readPost: 'Читать статью',
     backToBlog: '← Все статьи',
@@ -99,6 +103,10 @@ const COPY = {
     quizPromoTitle: 'Which of the five friends are you?',
     quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
     quizPromoButton: 'Take the quiz',
+    learnPromoTitle: 'Avotu Learn — English through dark fantasy',
+    learnPromoText: 'Read the chapters in English: click any word for its translation and other senses, save it to your dictionary, review flashcards and listen. Free, all 28 chapters.',
+    learnPromoButton: 'Learn English',
+    learnPromoHow: 'How it works',
     blogIntro: 'Articles about the author, the world of AVOTU and the heroes of the book.',
     readPost: 'Read article',
     backToBlog: '← All articles',
@@ -218,6 +226,26 @@ function QuizPromo({ t, onOpen }) {
       <button type="button" className="nav-btn accent quiz-promo-btn" onClick={onOpen}>
         {t.quizPromoButton} →
       </button>
+    </section>
+  );
+}
+
+
+function LearnPromo({ t, href = '/learn.html', onHow }) {
+  return (
+    <section className="quiz-promo learn-promo">
+      <div className="quiz-promo-copy">
+        <h3>{t.learnPromoTitle}</h3>
+        <p>{t.learnPromoText}</p>
+      </div>
+      <div className="learn-promo-actions">
+        <a className="nav-btn accent quiz-promo-btn learn-promo-btn" href={href}>
+          {t.learnPromoButton} →
+        </a>
+        <button type="button" className="nav-btn quiz-promo-btn" onClick={onHow}>
+          {t.learnPromoHow}
+        </button>
+      </div>
     </section>
   );
 }
@@ -1092,6 +1120,7 @@ function App() {
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
+            <LearnPromo t={t} onHow={() => openBlog('learn-english-with-avotu')} />
             <QuizPromo t={t} onOpen={() => openQuiz()} />
             <div className="chapter-list">
               {bookIndex.chapters.map((chapter, idx) => (
@@ -1233,6 +1262,9 @@ function App() {
                 </button>
               )}
             </div>
+            {lang === 'en' && currentIdx !== null && (
+              <LearnPromo t={t} href={`/learn.html#chapter-${currentIdx + 1}`} onHow={() => openBlog('learn-english-with-avotu')} />
+            )}
             <QuizPromo t={t} onOpen={() => openQuiz()} />
           </article>
         )}
