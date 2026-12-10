@@ -222,6 +222,15 @@ function App() {
   const [ttsLoading, setTtsLoading] = useState(false);
 
   const [isLearnMode, setIsLearnMode] = useState(false);
+  const [readingScale, setReadingScale] = useState(() => {
+    try { const v = Number(localStorage.getItem('avotu_reading_scale')); return [0.9,1,1.12,1.25].includes(v) ? v : 1; } catch { return 1; }
+  });
+  const changeReadingScale = (dir) => {
+    const steps = [0.9, 1, 1.12, 1.25];
+    const next = steps[Math.min(steps.length - 1, Math.max(0, steps.indexOf(readingScale) + dir))];
+    setReadingScale(next);
+    try { localStorage.setItem('avotu_reading_scale', String(next)); } catch { /* unavailable */ }
+  };
   const [parallelContent, setParallelContent] = useState(null);
   const [visibleParallelParagraphs, setVisibleParallelParagraphs] = useState({});
   const [activeWordInfo, setActiveWordInfo] = useState(null);
@@ -1104,10 +1113,14 @@ function App() {
         )}
 
         {view === 'CHAPTER' && currentContent && (
-          <article className="book-content">
+          <article className="book-content chapter-reading" style={{ '--reading-scale': readingScale }}>
             <div className="chapter-header">
               <h2 className="chapter-title">{currentContent.title}</h2>
               <div className="chapter-actions">
+                <div className="reading-size" role="group" aria-label={lang === 'ru' ? 'Размер шрифта' : 'Text size'}>
+                  <button type="button" className="reading-size-btn" onClick={() => changeReadingScale(-1)} disabled={readingScale <= 0.9} aria-label={lang === 'ru' ? 'Уменьшить шрифт' : 'Decrease text size'}>A−</button>
+                  <button type="button" className="reading-size-btn" onClick={() => changeReadingScale(1)} disabled={readingScale >= 1.25} aria-label={lang === 'ru' ? 'Увеличить шрифт' : 'Increase text size'}>A+</button>
+                </div>
                 <button
                   className={`tts-btn ${isReading ? 'reading' : ''} ${ttsLoading ? 'loading' : ''}`}
                   onClick={toggleSpeech}
