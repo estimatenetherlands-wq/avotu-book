@@ -97,7 +97,7 @@ function normaliseAlias(value, lang) {
 
 // Chapters with published audio (public/audio/{ru,en}/chapter-N.mp3).
 // Bump this when audio for new chapters is uploaded.
-const LAST_AUDIO_CHAPTER = 24;
+const LAST_AUDIO_CHAPTER = 28;
 
 function buildRoutePath(route, lang) {
   let path = '/';
