@@ -116,11 +116,22 @@ async function translateWordWiktionary(word) {
   } catch { return null; }
 }
 
+async function translateWordApi(word) {
+  try {
+    const res = await fetchWithTimeout(`/api/dict?word=${encodeURIComponent(word)}`, 9000);
+    if (!res.ok) return null;
+    const d = await res.json().catch(() => null);
+    return d?.text ? { text: d.text, alternatives: d.alternatives || [] } : null;
+  } catch { return null; }
+}
+
 async function translateRaw(text) {
   const single = isSingleWord(text);
   const query = single ? text.trim().toLowerCase() : text;
   if (single) {
-    const dict = await translateWordWiktionary(query);
+    // Same-origin proxy first (direct browser Wiktionary proved unreliable:
+    // rate limits / slow parse vs timeout, live 2026-12-10), direct second.
+    const dict = (await translateWordApi(query)) || (await translateWordWiktionary(query));
     if (dict) return dict;
   }
   // Phrases, and words Wiktionary has no Russian entry for: Google, then MyMemory.
