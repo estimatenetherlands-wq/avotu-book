@@ -619,7 +619,7 @@ function App() {
     } else if (view === 'GLOSSARY') {
       title = lang === 'en' ? 'Glossary | AVOTU' : 'Глоссарий | Avotu';
       desc = lang === 'en'
-        ? 'Mana, portal vortexes, Agdash, the Guidroli and other terms of the fading world, without spoilers.'
+        ? 'Mana, portal vortexes, Agdash, the Hydroli and other terms of the fading world, without spoilers.'
         : 'Мана, портальные воронки, Агдаш, гидроли и другие термины увядающего мира без спойлеров.';
     } else if (view === 'HOW') {
       title = lang === 'en' ? 'How to read and listen | AVOTU' : 'Как читать и слушать | Avotu';
@@ -639,7 +639,7 @@ function App() {
     } else if (view === 'PLACES') {
       title = lang === 'en' ? 'Places of the fading world | AVOTU' : 'Места увядающего мира | Avotu';
       desc = lang === 'en'
-        ? 'The ash wastes, the Observatory of Sivarus, Agdash and the underwater kingdom of the Guidroli — a gazetteer without invented geography or late spoilers.'
+        ? 'The ash wastes, the Observatory of Sivarus, Agdash and the underwater kingdom of the Hydroli — a gazetteer without invented geography or late spoilers.'
         : 'Пепельные пустоши, Обсерватория Сиваруса, Агдаш и подводное царство гидроли — справочник мест без выдуманной географии и поздних спойлеров.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
@@ -1160,7 +1160,7 @@ function App() {
   const performWordTranslation = async (text, context = '') => {
     if (/^[A-Za-z][A-Za-z''-]*$/.test(text.trim())) {
       try {
-        const res = await fetchWithTimeout(`/api/dict?v=8&word=${encodeURIComponent(text.trim().toLowerCase())}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
+        const res = await fetchWithTimeout(`/api/dict?v=9&word=${encodeURIComponent(text.trim().toLowerCase())}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
         if (res.ok) {
           const d = await res.json().catch(() => null);
           if (d?.text) return { text: d.text, alternatives: d.alternatives || [] };

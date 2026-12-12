@@ -20,8 +20,8 @@ const COPY = {
     groups: [
       ['The five friends from Earth', 'They entered the fading world together and hold on to each other: a strategist, a lightning mage, an organizer, a mechanic and a fighter-medic.', [['sasha','Sasha'],['anar','Anar'],['yura','Yura'],['zhenya','Zhenya'],['ravan','Ravan']]],
       ['Avotu and his past', 'Avotu is one of the twelve disciples of Sivarus, endowed with shards of his power. Biotrix remains in his memory as warmth and trust, and her death is the wound that stopped his black flame from giving warmth.', [['avotu','Avotu'],['sivarus','Sivarus'],['biotrix','Biotrix']]],
-      ['Agdash', 'King Agsham rules the city. In the Mechanics Guild, Master Brann meets Zhenya’s Earth engineering, while Sasha becomes the group’s voice at the palace.', [['agsham','Agsham'],['brann','Brann'],['zhenya','Zhenya'],['sasha','Sasha'],['stephanie','Stephanie']]],
-      ['Beyond the walls', 'Zahan’s organized demons fight the creatures from the portals. Kirah, a demon of Zahan, learns beside Yashil to choose protection over destruction; Yashil’s quiet kindness also changes Rene and Djanavar.', [['zahan','Zahan'],['kirah','Kirah'],['yashil','Yashil'],['rene','Rene'],['djanavar','Djanavar']]],
+      ['Agdash', 'King Agsham rules the city. In the Mechanics Guild, Master Brann meets Zhenya’s Earth engineering, while Sasha becomes the group’s voice at the palace.', [['agsham','Agsham'],['brann','Brann'],['zhenya','Zhenya'],['sasha','Sasha'],['stephanie','Stefani']]],
+      ['Beyond the walls', 'Zakhan’s organized demons fight the creatures from the portals. Kirakh, a demon of Zakhan, learns beside Yashil to choose protection over destruction; Yashil’s quiet kindness also changes Rene and Djanavar.', [['zahan','Zakhan'],['kirah','Kirakh'],['yashil','Yashil'],['rene','Rene'],['djanavar','Djanavar']]],
     ],
     contents: '← To Contents', characters: 'All characters',
   },

@@ -39,8 +39,13 @@ const CLUSTERS = [
   { cues: 'sword battle war blade strike hit fight', gloss: 'sword battle blade strike weapon' },
   { cues: 'shadow dark night shade darkness', gloss: 'shadow dark shade darkness' },
 ].map(c => ({ cues: c.cues.split(' '), gloss: c.gloss.split(' ') }));
+// Function words are not sense evidence. Live defect 2026-12-12:
+// "The world screamed." chose the gloss "the universe" (вселенная)
+// purely because both contain "the"; without context the same entry
+// correctly gave мир. Any gloss with "the/and/with" had the same bug.
+const STOPWORDS = new Set(('the and for with from that this these those there their they them then than into onto upon about was were are been being have has had not but its her his him she you your our ours who whom whose which what when where while will would can could should may might must also just very').split(' '));
 function tokens(text) {
-  return new Set(String(text || '').toLowerCase().match(/[a-z]{3,}/g) || []);
+  return new Set((String(text || '').toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !STOPWORDS.has(w)));
 }
 export function contextSense(senses, context, word) {
   const ctx = tokens(context);

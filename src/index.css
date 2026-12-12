@@ -1377,9 +1377,11 @@ html {
    ========================================================================= */
 
 .tts-btn {
-  position: absolute;
-  top: 3.5rem;
-  right: 2rem;
+  /* In the chapter-actions flex row, not absolute over the title:
+     absolute positioning covered the end of long titles (live QA
+     2026-12-12, chapter 28 EN «?» partly hidden). */
+  position: relative;
+  flex: 0 0 auto;
   width: var(--tap);
   height: var(--tap);
   background: rgba(22, 22, 28, 0.95);
@@ -1404,7 +1406,9 @@ html {
 
 .tts-tooltip {
   position: absolute;
-  right: 110%;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
   background: rgba(10, 10, 13, 0.96);
   color: var(--text-soft);
   padding: 0.4rem 0.8rem;
@@ -1414,7 +1418,7 @@ html {
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s var(--ease), right 0.2s var(--ease), visibility 0.2s;
+  transition: opacity 0.2s var(--ease), visibility 0.2s;
   pointer-events: none;
   border: 1px solid var(--lightning-line);
   text-transform: uppercase;
@@ -1425,7 +1429,6 @@ html {
 .tts-btn:focus-visible .tts-tooltip {
   opacity: 1;
   visibility: visible;
-  right: 120%;
 }
 
 .tts-btn.reading {
@@ -1702,8 +1705,6 @@ html {
   }
 
   .tts-btn {
-    top: 1rem;
-    right: 1rem;
     width: var(--tap);
     height: var(--tap);
   }

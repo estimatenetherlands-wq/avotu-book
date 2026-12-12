@@ -3,7 +3,7 @@ import './how-to-read.css';
 const COPY = {
   ru: {
     title: 'Как читать и слушать',
-    intro: 'Avotu — тёмное фэнтези о мире, который восемь лет назад разорвали солнечные порталы. На сайте все 28 глав бесплатно, на русском и английском. Регистрация не нужна.',
+    intro: 'Avotu — тёмное фэнтези о мире, где восемь лет назад впервые раскололось небо. На сайте все 28 глав бесплатно, на русском и английском. Регистрация не нужна.',
     cards: [
       ['С чего начать', 'С первой главы. Дальше сайт сам предложит следующую главу, а на главной появится «Продолжить чтение» — место сохраняется только на вашем устройстве.'],
       ['Слушать', 'У каждой главы есть озвучка с музыкой: откройте главу и нажмите «Слушать главу». Голоса сгенерированы ИИ.'],
@@ -18,7 +18,7 @@ const COPY = {
   },
   en: {
     title: 'How to read and listen',
-    intro: 'AVOTU is dark fantasy about a world torn open by solar portals eight years ago. All 28 chapters are free here, in English and Russian. No account needed.',
+    intro: 'AVOTU is dark fantasy about a world whose sky first split open eight years ago. All 28 chapters are free here, in English and Russian. No account needed.',
     cards: [
       ['Where to start', 'With chapter one. The site then offers the next chapter, and “Continue reading” appears on the home page — your place is saved only on your device.'],
       ['Listen', 'Every chapter has narration with music: open a chapter and press “Listen to Chapter”. The voices are AI-generated.'],

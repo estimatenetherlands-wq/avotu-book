@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { wiktionarySenses, dictionaryResult } from './dictSenses.js';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v8';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v9';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -50,6 +50,21 @@ function loadProgress() {
 }
 function saveProgress(p) {
   try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
+}
+
+// Desktop scrolls the reader pane; at <=900px the pane grows with the chapter
+// and the window scrolls instead, so progress must follow whichever moves.
+function readerScrollState(pane) {
+  if (!pane) return { pos: 0, pct: 0 };
+  const paneRange = pane.scrollHeight - pane.clientHeight;
+  if (paneRange > 4) {
+    return { pos: pane.scrollTop, pct: Math.round(Math.min(100, Math.max(0, pane.scrollTop / paneRange * 100))) };
+  }
+  const range = pane.offsetHeight - window.innerHeight;
+  const scrolled = -pane.getBoundingClientRect().top;
+  // A pane no taller than the viewport may just be the loading state;
+  // never turn that (or a short chapter) into 100% read.
+  return { pos: window.scrollY, pct: range > 4 ? Math.round(Math.min(100, Math.max(0, scrolled / range * 100))) : 0 };
 }
 
 // A translator that hangs must not leave the popup on "Переводим..." forever:
@@ -112,14 +127,14 @@ async function translateWordWiktionary(word, context = '') {
 
 async function translateWordApi(word, context = '') {
   try {
-    const res = await fetchWithTimeout(`/api/dict?v=8&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
+    const res = await fetchWithTimeout(`/api/dict?v=9&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
     if (!res.ok) return null;
     const d = await res.json().catch(() => null);
     // Version gate: during a deploy a new client can briefly meet the
     // previous function (2026-12-10 summit recheck ran while the deploy
     // was landing). Reject it and use the context-aware Wiktionary
     // fallback instead of caching a stale primary sense.
-    return d?.text && d.version === 'v8' ? { text: d.text, alternatives: d.alternatives || [], dictionary: true } : null;
+    return d?.text && d.version === 'v9' ? { text: d.text, alternatives: d.alternatives || [], dictionary: true } : null;
   } catch { return null; }
 }
 
@@ -332,10 +347,7 @@ export default function LearnApp() {
     const pane = readerPaneRef.current;
     if (!pane) return;
     const onScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = pane;
-      const pct = scrollHeight - clientHeight > 0
-        ? Math.round((scrollTop / (scrollHeight - clientHeight)) * 100)
-        : 0;
+      const { pos: scrollTop, pct } = readerScrollState(pane);
       setScrollProgress(pct);
       // A tap on a phone often fires a tiny scroll; closing on any scroll
       // made the popup vanish before it was seen. Close only on real movement.
@@ -355,7 +367,11 @@ export default function LearnApp() {
       }
     };
     pane.addEventListener('scroll', onScroll, { passive: true });
-    return () => pane.removeEventListener('scroll', onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      pane.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [view, chapterLoading, currentChapterIdx]);
 
   // Close popup on Escape
@@ -421,7 +437,7 @@ export default function LearnApp() {
       showSentence: false,
     });
     setSideTab('translate');
-    popupScrollTopRef.current = readerPaneRef.current?.scrollTop || 0;
+    popupScrollTopRef.current = readerScrollState(readerPaneRef.current).pos;
     if (rect) setPopupPos(computePopupPos(rect));
     translate(word, cacheRef, setCache, sentence).then(t => {
       setActiveWord(prev => (prev?.word === word && prev?.paraIdx === paraIdx) ? { ...prev, translation: t?.text || null, alternatives: t?.alternatives || [], loading: false, error: !t } : prev);
@@ -716,10 +732,10 @@ export default function LearnApp() {
         </nav>
 
         <div className="topbar-stats">
-          <div className="topbar-stat">
+          <div className="topbar-stat" title="Главы, дочитанные минимум на 80%">
             <span className="topbar-stat-icon">✅</span>
             <span className="topbar-stat-val">{readCount}</span>
-            <span>/ {totalChapters} глав</span>
+            <span>/ {totalChapters} глав прочитано</span>
           </div>
           <button
             className="topbar-stat topbar-stat-btn"

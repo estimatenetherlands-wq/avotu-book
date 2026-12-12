@@ -112,7 +112,7 @@
       "role": "Goblin, hero of kindness",
       "image": "/characters/yashil/reference-sheet-v1.webp",
       "shortDescription": "A small goblin who proves compassion can be stronger than a sword.",
-      "description": "Yashil survives the destruction of his home and still chooses to help. His quiet kindness changes Kirah, Rene, Djanavar, and even Avotu, because in a dying world he dares not to become empty.",
+      "description": "Yashil survives the destruction of his home and still chooses to help. His quiet kindness changes Kirakh, Rene, Djanavar, and even Avotu, because in a dying world he dares not to become empty.",
       "aliases": [
         "Yashil"
       ],
@@ -133,13 +133,13 @@
     },
     {
       "id": "kirah",
-      "name": "Kirah",
-      "role": "Demon of Zahan seeking redemption",
+      "name": "Kirakh",
+      "role": "Demon of Zakhan seeking redemption",
       "image": "/characters/kirah/reference-sheet-v1.webp",
       "shortDescription": "A monster forged for destruction who hates his own hands.",
-      "description": "Kirah was made as a weapon of the Legion, but the pain he feels over the evil he has done proves something living remains inside. Beside Yashil, he learns to choose protection over ruin.",
+      "description": "Kirakh was made as a weapon of the Legion, but the pain he feels over the evil he has done proves something living remains inside. Beside Yashil, he learns to choose protection over ruin.",
       "aliases": [
-        "Kirah"
+        "Kirakh"
       ],
       "avatar": "/characters/kirah/avatar-v2.webp"
     },
@@ -158,13 +158,13 @@
     },
     {
       "id": "stephanie",
-      "name": "Stephanie",
+      "name": "Stefani",
       "role": "Fire elf from Agdash",
       "image": "/characters/stephanie/reference-sheet-v1.webp",
       "shortDescription": "A stubborn student with a small flame and a large will.",
-      "description": "Stephanie lacks the power of great mages, but she keeps training beyond the walls of Agdash. In her, Anar sees a mirror image: she has purpose, but not enough strength.",
+      "description": "Stefani lacks the power of great mages, but she keeps training beyond the walls of Agdash. In her, Anar sees a mirror image: she has purpose, but not enough strength.",
       "aliases": [
-        "Stephanie"
+        "Stefani"
       ],
       "avatar": "/characters/stephanie/avatar-v2.webp"
     },
@@ -236,7 +236,7 @@
       "role": "Legendary ancient mage",
       "image": "/characters/sivarus/reference-sheet-v1.webp",
       "shortDescription": "The teacher of twelve students and a name left in myth after an age died.",
-      "description": "Sivarus studied the fabric of the world and left behind students empowered by fragments of his colossal force. What happened to eleven of them remains one of the great mysteries.",
+      "description": "Sivarus studied the fabric of the world and left behind students empowered by fragments of his colossal force. Biotrix died at the first rupture; Avotu found some of them dead, and Atysh Mamysh vanished without a trace.",
       "aliases": [
         "Sivarus"
       ],
@@ -244,13 +244,13 @@
     },
     {
       "id": "zahan",
-      "name": "Zahan",
+      "name": "Zakhan",
       "role": "Demon overlord",
       "image": "/characters/zahan/reference-sheet-v1.webp",
       "shortDescription": "A demon commander whose legions fight the portal creatures.",
-      "description": "Zahan is cruel and organized, but even his war is not simple storybook evil. His demons fight for control over a collapsing reality where every side is already drowning.",
+      "description": "Zakhan is cruel and organized, but even his war is not simple storybook evil. His demons fight for control over a collapsing reality where every side is already drowning.",
       "aliases": [
-        "Zahan"
+        "Zakhan"
       ],
       "avatar": "/characters/zahan/avatar-v2.webp"
     }
