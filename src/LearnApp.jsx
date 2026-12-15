@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { wiktionarySenses, dictionaryResult } from './dictSenses.js';
 
@@ -226,6 +226,15 @@ function tokenize(text) {
   return text.split(/(\b[A-Za-zА-Яа-яёЁ'''-]+\b)/);
 }
 
+// Interactive word tokens in the reader. Shared by the renderer and the
+// roving-tabindex layout below, so the word count can never drift from
+// what is actually rendered.
+const WORD_TOKEN_TEST = /^[A-Za-z][A-Za-z'''-]*$/;
+function countWordTokens(paragraph) {
+  if (typeof paragraph !== 'string' || paragraph === '***') return 0;
+  return tokenize(paragraph).filter((token) => WORD_TOKEN_TEST.test(token)).length;
+}
+
 function getSentence(paragraph, word) {
   const sentences = paragraph.match(/[^.!?"]+[.!?"]+/g) || [paragraph];
   return sentences.find(s => s.toLowerCase().includes(word.toLowerCase())) || paragraph.slice(0, 200);
@@ -294,6 +303,28 @@ export default function LearnApp() {
   // Parallel paragraph visibility
   const [showParallel, setShowParallel] = useState({});
 
+  // Roving tabindex for reader words: a chapter has on the order of a
+  // thousand words, and one Tab stop per word made the controls after the
+  // text practically unreachable by keyboard. Exactly one word (this index,
+  // clamped to the chapter) is in the Tab sequence; the rest stay
+  // clickable/tappable and are reached with Left/Right/Home/End from the
+  // focused word. Per-paragraph parallel-text buttons are ordinary controls
+  // and keep their own Tab stops.
+  const [learnWordIndex, setLearnWordIndex] = useState(0);
+  const learnWordLayout = useMemo(() => {
+    const paragraphs = Array.isArray(enContent?.paragraphs) ? enContent.paragraphs : [];
+    const offsets = [];
+    let total = 0;
+    for (const paragraph of paragraphs) {
+      offsets.push(total);
+      total += countWordTokens(paragraph);
+    }
+    return { offsets, total };
+  }, [enContent]);
+  const activeLearnWordIndex = learnWordLayout.total > 0
+    ? Math.min(Math.max(learnWordIndex, 0), learnWordLayout.total - 1)
+    : 0;
+
   const readerPaneRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const deepLinkDoneRef = useRef(false);
@@ -316,6 +347,7 @@ export default function LearnApp() {
     setActiveWord(null);
     setPopupPos(null);
     setShowParallel({});
+    setLearnWordIndex(0);
     setScrollProgress(0);
     try { window.history.replaceState(null, '', `#chapter-${idx + 1}`); } catch { /* hash update is best-effort */ }
 
@@ -569,6 +601,7 @@ export default function LearnApp() {
     }
 
     const tokens = tokenize(paragraph);
+    let wordInParagraph = 0;
     return (
       <div key={idx} className="learn-para-block">
         <p
@@ -576,20 +609,41 @@ export default function LearnApp() {
           data-para-idx={idx}
         >
           {tokens.map((token, ti) => {
-            const isWord = /^[A-Za-z][A-Za-z'''-]*$/.test(token);
+            const isWord = WORD_TOKEN_TEST.test(token);
             const entry = isWord ? vocab.find(v => v.word.toLowerCase() === token.toLowerCase()) : null;
             const isHighlighted = activeWord?.word?.toLowerCase() === token.toLowerCase() && activeWord?.paraIdx === idx;
             if (isWord) {
+              const wordIndex = (learnWordLayout.offsets[idx] || 0) + wordInParagraph;
+              wordInParagraph += 1;
               const lvlClass = entry ? (entry.box >= 4 ? ' known' : entry.box >= 2 ? ' learning' : ' saved') : '';
               return (
                 <span
                   key={ti}
                   className={`iword${lvlClass}${isHighlighted ? ' highlighted' : ''}`}
                   role="button"
-                  tabIndex={0}
+                  tabIndex={wordIndex === activeLearnWordIndex ? 0 : -1}
+                  data-learn-word-index={wordIndex}
                   aria-label={`Перевести: ${token}`}
-                  onClick={(e) => handleWordClick(token, idx, paragraph, e)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleWordClick(token, idx, paragraph, e); } }}
+                  onFocus={() => setLearnWordIndex(wordIndex)}
+                  onClick={(e) => { setLearnWordIndex(wordIndex); handleWordClick(token, idx, paragraph, e); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleWordClick(token, idx, paragraph, e);
+                      return;
+                    }
+                    const moves = { ArrowLeft: wordIndex - 1, ArrowRight: wordIndex + 1, Home: 0, End: learnWordLayout.total - 1 };
+                    if (!Object.prototype.hasOwnProperty.call(moves, e.key) || learnWordLayout.total === 0) return;
+                    e.preventDefault();
+                    const next = Math.min(Math.max(moves[e.key], 0), learnWordLayout.total - 1);
+                    setLearnWordIndex(next);
+                    // tabIndex={-1} words are still programmatically
+                    // focusable, so focus can move before the re-render
+                    // makes the target the Tab stop.
+                    (e.currentTarget.closest('.reader-pane') || document)
+                      .querySelector(`[data-learn-word-index="${next}"]`)
+                      ?.focus();
+                  }}
                 >
                   {token}
                 </span>
