@@ -957,6 +957,13 @@ button {
   box-shadow: 0 0 14px rgba(201, 168, 106, 0.18);
 }
 
+/* Right panel (380px): labels stay on one line ("☆ В словарь");
+   whole buttons wrap instead, as in the word popup. */
+.side-panel .trans-action-btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
 .trans-sentence-box {
   margin-top: 0.85rem;
   padding: 0.85rem;
