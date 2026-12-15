@@ -2134,6 +2134,10 @@ html {
 .learn-promo{border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.08)}
 .learn-promo-actions{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto;min-width:0}
 .learn-promo-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+/* The Learn card sits inside .book-content, whose reading paragraphs are
+   justified on wide screens with a book indent; this short UI text must keep
+   ordinary left alignment and no indent (live QA 2026-12-15). */
+.book-content .learn-promo .quiz-promo-copy p{text-align:left;text-align-last:left;text-indent:0;hyphens:manual;-webkit-hyphens:manual}
 @media (max-width:430px){.learn-promo-actions{width:100%}.learn-promo-actions>*{width:100%}}
 
 /* Accessibility (2026-12-10): skip link, visible only on keyboard focus */
