@@ -11,7 +11,12 @@ const BOX_INTERVALS_DAYS = [0, 1, 2, 4, 7, 15];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function loadCache() {
-  try { return JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY) || '{}'); } catch { return {}; }
+  try {
+    const v = JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY) || '{}');
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v).filter(([, e]) =>
+      e && typeof e === 'object' && !Array.isArray(e) && typeof e.text === 'string'));
+  } catch { return {}; }
 }
 function saveCache(c) {
   try { localStorage.setItem(TRANSLATE_CACHE_KEY, JSON.stringify(c)); } catch { /* storage unavailable */ }
@@ -29,7 +34,11 @@ function normalizeVocabEntry(v) {
 function loadVocab() {
   try {
     const raw = JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]');
-    return Array.isArray(raw) ? raw.map(normalizeVocabEntry) : [];
+    // Drop only malformed entries: one null/foreign item must not make
+    // the catch below discard the reader's whole saved vocabulary.
+    return Array.isArray(raw)
+      ? raw.filter(v => v && typeof v === 'object' && typeof v.word === 'string' && v.word && typeof v.translation === 'string').map(normalizeVocabEntry)
+      : [];
   } catch { return []; }
 }
 function saveVocab(v) {

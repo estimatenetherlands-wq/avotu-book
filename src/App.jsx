@@ -288,6 +288,26 @@ function readReadingProgress() {
   } catch { return null; }
 }
 
+// Chapter likes live only on this device. A damaged or foreign value in
+// localStorage must never break opening a chapter, so anything that is
+// not an array of strings reads as "no likes yet".
+function readLikedChapters() {
+  try {
+    const v = JSON.parse(localStorage.getItem('avotu_v5_likes') || '[]');
+    return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : [];
+  } catch { return []; }
+}
+
+// A damaged translation cache must read as empty, not as a string/array
+// that later lookups and spreads were never written for.
+function readTranslationCache() {
+  try {
+    const v = JSON.parse(localStorage.getItem('avotu_translations_v2') || '{}');
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === 'string'));
+  } catch { return {}; }
+}
+
 function QuizPromo({ t, onOpen }) {
   return (
     <section className="quiz-promo">
@@ -421,13 +441,7 @@ function App() {
   const [parallelContent, setParallelContent] = useState(null);
   const [visibleParallelParagraphs, setVisibleParallelParagraphs] = useState({});
   const [activeWordInfo, setActiveWordInfo] = useState(null);
-  const [translationCache, setTranslationCache] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('avotu_translations_v2') || '{}');
-    } catch (e) {
-      return {};
-    }
-  });
+  const [translationCache, setTranslationCache] = useState(readTranslationCache);
 
   const audioRef = useRef(null);
   const routeReadyRef = useRef(false);
@@ -916,7 +930,7 @@ function App() {
 
     const chapterPath = `/content/${lang}/${chapter.file.replace('/content/', '')}`;
     const chapterId = `v5_chapter_${index + 1}`;
-    const likedChapters = JSON.parse(localStorage.getItem('avotu_v5_likes') || '[]');
+    const likedChapters = readLikedChapters();
     setHasLiked(likedChapters.includes(chapterId));
 
     const promises = [
@@ -1169,11 +1183,11 @@ function App() {
     if (hasLiked || currentIdx === null) return;
 
     const chapterKey = `v5_chapter_${currentIdx + 1}`;
-    const likedChapters = JSON.parse(localStorage.getItem('avotu_v5_likes') || '[]');
-    likedChapters.push(chapterKey);
+    const likedChapters = readLikedChapters();
+    if (!likedChapters.includes(chapterKey)) likedChapters.push(chapterKey);
 
     setHasLiked(true);
-    localStorage.setItem('avotu_v5_likes', JSON.stringify(likedChapters));
+    try { localStorage.setItem('avotu_v5_likes', JSON.stringify(likedChapters)); } catch { /* unavailable */ }
   };
 
   const performTranslation = async (text) => {
@@ -1205,7 +1219,7 @@ function App() {
     if (!result) return 'Ошибка перевода';
     setTranslationCache(prev => {
       const updated = { ...prev, [cacheKey]: result };
-      localStorage.setItem('avotu_translations_v2', JSON.stringify(updated));
+      try { localStorage.setItem('avotu_translations_v2', JSON.stringify(updated)); } catch { /* unavailable */ }
       return updated;
     });
     return result;
