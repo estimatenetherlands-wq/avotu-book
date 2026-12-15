@@ -636,9 +636,14 @@ function App() {
   }, [bookIndex, lang]);
 
   useEffect(() => {
-    let title = 'Avotu - Dark Fantasy Saga';
+    let title = lang === 'en'
+      ? 'Avotu - Dark Fantasy Saga'
+      : 'Avotu: Хроники Увядающего Мира';
     let desc = t.seoText;
     let noindex = false;
+    let ogType = 'website';
+    const defaultImage = 'https://avotu-book.vercel.app/hero-bg.png';
+    let image = defaultImage;
 
     if (view === 'CHAPTER' && currentContent) {
       title = `${currentContent.title} | Avotu Saga`;
@@ -650,10 +655,21 @@ function App() {
         : `${currentContent.title}. Avotu dark fantasy saga.`;
     } else if (view === 'LORE') {
       title = `${t.lore} | Avotu Saga`;
-      desc = 'Lore, history, magic, and worldbuilding of Avotu.';
+      desc = lang === 'en'
+        ? 'Lore, history, magic, and worldbuilding of Avotu.'
+        : 'Лор, история, магия и устройство мира Avotu.';
     } else if (view === 'CHARACTERS' && selectedCharacter) {
       title = `${selectedCharacter.name} — ${selectedCharacter.role} | Avotu`;
       desc = String(selectedCharacter.description || '').slice(0, 160);
+      // The portrait already shown on the card, and only in a form that
+      // needs no guessing: an absolute URL or a root-relative path.
+      const portrait = typeof selectedCharacter.image === 'string'
+        ? selectedCharacter.image.trim()
+        : '';
+      if (/^https?:\/\//.test(portrait)) image = portrait;
+      else if (portrait.startsWith('/') && !portrait.startsWith('//')) {
+        image = `https://avotu-book.vercel.app${portrait}`;
+      }
     } else if (view === 'CHARACTERS') {
       title = `${t.characters} | Avotu Saga`;
       desc = lang === 'en'
@@ -661,7 +677,12 @@ function App() {
         : 'Галерея персонажей Avotu: огненный эльф, пять друзей с Земли, маги и монстры.';
     } else if (view === 'COMIC') {
       title = `${t.comic} | Avotu Saga`;
-      desc = 'Panel-by-panel comic adaptation of Avotu Saga.';
+      desc = lang === 'en'
+        ? 'Panel-by-panel comic adaptation of Avotu Saga.'
+        : 'Покадровая комикс-адаптация саги Avotu.';
+      // Still a placeholder without panels, so keep it out of search
+      // indexes until the comic itself is ready.
+      noindex = true;
     } else if (view === 'QUIZ') {
       title = lang === 'en'
         ? 'Which of the five friends are you? | AVOTU Quiz'
@@ -705,6 +726,7 @@ function App() {
       } else {
         title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
         desc = post ? post[lang].description : t.blogIntro;
+        if (post) ogType = 'article';
       }
     }
 
@@ -723,15 +745,43 @@ function App() {
       metaRobots.remove();
     }
 
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', title);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', desc);
+    // Open Graph and Twitter follow the same computed title, description
+    // and image, otherwise the static home tags in index.html would stay
+    // on every route after the JS loads.
+    const setMeta = (attr, key, content) => {
+      let meta = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attr, key);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', content);
+    };
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:type', ogType);
+    setMeta('property', 'og:locale', lang === 'en' ? 'en_US' : 'ru_RU');
+    setMeta('property', 'og:locale:alternate', lang === 'en' ? 'ru_RU' : 'en_US');
+    setMeta('property', 'og:image', image);
+    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:description', desc);
+    setMeta('name', 'twitter:image', image);
+    // The static 1024x1024 dimensions describe only the default hero
+    // image; a character portrait must not inherit them.
+    if (image === defaultImage) {
+      setMeta('property', 'og:image:width', '1024');
+      setMeta('property', 'og:image:height', '1024');
+    } else {
+      document.querySelector('meta[property="og:image:width"]')?.remove();
+      document.querySelector('meta[property="og:image:height"]')?.remove();
+    }
 
     // Canonical + hreflang follow the SPA route, otherwise every page
     // would claim the home URL as canonical.
-    const base = `https://avotu-book.vercel.app${window.location.pathname}`;
+    // Trailing slashes point at the sitemap form (/lore/ -> /lore);
+    // the root itself stays '/'.
+    const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+    const base = `https://avotu-book.vercel.app${pathname}`;
     const ruUrl = base;
     const enUrl = `${base}?lang=en`;
     const canonicalUrl = lang === 'en' ? enUrl : ruUrl;
