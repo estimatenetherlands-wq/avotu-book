@@ -92,6 +92,8 @@ const COPY = {
     blogIntro: 'Статьи об авторе, мире Avotu и героях книги.',
     readPost: 'Читать статью',
     backToBlog: '← Все статьи',
+    postNotFoundTitle: 'Статья не найдена',
+    postNotFoundText: 'Такой статьи в блоге нет. Возможно, ссылка устарела или в адресе опечатка.',
     toc: 'Оглавление',
     toToc: 'К оглавлению',
     prev: 'Предыдущая глава',
@@ -141,6 +143,8 @@ const COPY = {
     blogIntro: 'Articles about the author, the world of AVOTU and the heroes of the book.',
     readPost: 'Read article',
     backToBlog: '← All articles',
+    postNotFoundTitle: 'Article not found',
+    postNotFoundText: 'There is no such article in the blog. The link may be outdated, or the address may contain a typo.',
     toc: 'Table of Contents',
     toToc: 'To Contents',
     prev: 'Previous Chapter',
@@ -620,6 +624,7 @@ function App() {
   useEffect(() => {
     let title = 'Avotu - Dark Fantasy Saga';
     let desc = t.seoText;
+    let noindex = false;
 
     if (view === 'CHAPTER' && currentContent) {
       title = `${currentContent.title} | Avotu Saga`;
@@ -677,14 +682,32 @@ function App() {
         : 'Пепельные пустоши, Обсерватория Сиваруса, Агдаш и подводное царство гидроли — справочник мест без выдуманной географии и поздних спойлеров.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
-      title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
-      desc = post ? post[lang].description : t.blogIntro;
+      if (blogSlug && !post) {
+        // Client-side not-found view: SPA hosting still answers HTTP 200,
+        // so keep the dead address out of search indexes explicitly.
+        title = `${t.postNotFoundTitle} | Avotu Blog`;
+        desc = t.postNotFoundText;
+        noindex = true;
+      } else {
+        title = post ? `${post[lang].title} | Avotu Blog` : `${t.blog} | Avotu Saga`;
+        desc = post ? post[lang].description : t.blogIntro;
+      }
     }
 
     document.title = title;
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', desc);
+
+    const metaRobots = document.querySelector('meta[name="robots"]');
+    if (noindex) {
+      const robots = metaRobots || document.createElement('meta');
+      robots.setAttribute('name', 'robots');
+      robots.setAttribute('content', 'noindex');
+      if (!metaRobots) document.head.appendChild(robots);
+    } else if (metaRobots) {
+      metaRobots.remove();
+    }
 
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute('content', title);
@@ -1753,7 +1776,18 @@ function App() {
         )}
 
         {view === 'BLOG' && blogSlug && (() => {
-          const post = BLOG_POSTS.find((item) => item.slug === blogSlug) || BLOG_POSTS[0];
+          const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
+          if (!post) {
+            return (
+              <section className="book-content">
+                <h2 className="chapter-title">{t.postNotFoundTitle}</h2>
+                <p className="home-description">{t.postNotFoundText}</p>
+                <div className="nav-buttons">
+                  <button onClick={() => openBlog()} className="nav-btn">{t.backToBlog}</button>
+                </div>
+              </section>
+            );
+          }
           return (
             <article className="book-content">
               <h2 className="chapter-title">{post[lang].title}</h2>
