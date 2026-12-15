@@ -67,6 +67,16 @@ function chapterStat(readCount, totalChapters) {
     : { read: '…', total: '…' };
 }
 
+// Russian declension for a saved-word count: 1 слово, 2-4 слова,
+// 5-20 слов, 21 слово, 111 слов, 121 слово.
+function wordCountLabel(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'слово';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'слова';
+  return 'слов';
+}
+
 // Desktop scrolls the reader pane; at <=900px the pane grows with the chapter
 // and the window scrolls instead, so progress must follow whichever moves.
 function readerScrollState(pane) {
@@ -843,7 +853,7 @@ export default function LearnApp() {
           >
             <span className="topbar-stat-icon">⭐</span>
             <span className="topbar-stat-val">{vocabCount}</span>
-            <span>слов{dueCount > 0 ? ` · 🃏 ${dueCount}` : ''}</span>
+            <span>{wordCountLabel(vocabCount)}{dueCount > 0 ? ` · 🃏 ${dueCount}` : ''}</span>
           </button>
         </div>
       </header>
@@ -1090,7 +1100,7 @@ export default function LearnApp() {
                     </div>
                   ) : (
                     <>
-                      <div className="vocab-count">{vocab.length} слов · выучено {knownCount}</div>
+                      <div className="vocab-count">{vocab.length} {wordCountLabel(vocab.length)} · выучено {knownCount}</div>
                       {vocabCount > 0 && (
                         <button className="vocab-cards-btn" onClick={openCards}>
                           🃏 Повторять карточками ({dueCount} к повторению)
