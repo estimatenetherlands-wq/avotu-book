@@ -2149,7 +2149,15 @@ html {
 /* Sepia is a calm opaque page: reading comfort over chapter effects */
 [data-chapter-theme] .book-content.chapter-reading.reading-sepia,.book-content.chapter-reading.reading-sepia{background:linear-gradient(180deg,#f3e7cd,#ecdcbb);border-color:#c9b184;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .book-content.chapter-reading.reading-sepia::before,.book-content.chapter-reading.reading-sepia::after{display:none}
-[data-chapter-theme] .chapter-reading.reading-sepia .chapter-title,.chapter-reading.reading-sepia .chapter-title{color:#3a2a16;text-shadow:none}
+/* The chapter theme paints the title with a pale gradient clipped to the text
+   (-webkit-text-fill-color:transparent in chapter-themes.css), so sepia must
+   reset the gradient/fill/filter too, not only color, or the heading stays
+   near-white on the cream page (live QA 2026-12-14). */
+[data-chapter-theme] .chapter-reading.reading-sepia .chapter-title,.chapter-reading.reading-sepia .chapter-title{color:#3a2a16;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#3a2a16;text-shadow:none;filter:none;animation:none}
+[data-chapter-theme] .chapter-reading.reading-sepia .chapter-title::before{display:none}
+[data-chapter-theme] .chapter-reading.reading-sepia .chapter-title::after{background:linear-gradient(90deg,transparent,#8a5a1e 25%,#8a5a1e 75%,transparent);box-shadow:none;animation:none}
+[data-chapter-theme] .chapter-reading.reading-sepia .dropcap::first-letter{color:#7a3b12;text-shadow:none}
+[data-chapter-theme] .chapter-reading.reading-sepia .scene-break{color:#6b4a1c;text-shadow:none;animation:none}
 .chapter-reading.reading-sepia p,.chapter-reading.reading-sepia .interactive-paragraph{color:#332613}
 .chapter-reading.reading-sepia .character-link{color:#7a3b12}
 .chapter-reading.reading-sepia .learn-instructions-banner{color:#4a3a20}
