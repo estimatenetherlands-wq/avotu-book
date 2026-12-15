@@ -1460,10 +1460,19 @@ button {
 
 .word-popup .translation-card {
   margin-bottom: 0;
+  /* Floating over the chapter: fully opaque, unlike the side-panel card
+     (alpha 0.97), so chapter text cannot ghost through the popup. */
+  background: linear-gradient(180deg, #14141a, #0d0d10);
 }
 
 .word-popup .trans-actions {
   flex-direction: row;
+}
+
+/* Labels stay on one line ("⭐ В словаре"); whole buttons wrap instead. */
+.word-popup .trans-action-btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 
 .trans-close-btn {

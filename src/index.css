@@ -1898,7 +1898,8 @@ html {
 .translation-tooltip {
   width: min(320px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
-  background: rgba(12, 12, 15, 0.98);
+  /* Fully opaque: chapter text must not ghost through the floating tooltip. */
+  background: #0c0c0f;
   border: 1px solid var(--lightning-line);
   border-radius: var(--radius-lg);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 18px rgba(125, 211, 252, 0.12);
