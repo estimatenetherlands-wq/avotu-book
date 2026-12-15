@@ -2142,6 +2142,10 @@ html {
 
 /* Interactive chapters (2026-12-10): continue reading, personal progress, sepia */
 .continue-reading{margin-top:0}
+/* Home cards sit inside .book-content, whose reading paragraphs are justified
+   on wide screens; these short UI lines must keep ordinary alignment and no
+   book indent. The extra .book-content keeps specificity above .book-content p. */
+.book-content .continue-reading p{text-align:left;text-align-last:left;text-indent:0;hyphens:manual;-webkit-hyphens:manual}
 .reading-progress-bar{height:6px;margin-top:10px;border-radius:999px;background:rgba(232,228,220,.14);overflow:hidden}
 .reading-progress-bar span{display:block;height:100%;background:var(--flame,#e5322d);border-radius:999px}
 .chapter-list-title{min-width:0}
@@ -2171,7 +2175,7 @@ html {
 .book-facts-stats li{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:center}
 .book-facts-stats strong{font-size:1.35rem;line-height:1.1;overflow-wrap:anywhere}
 .book-facts-stats span{font-size:.85rem;line-height:1.35;opacity:.82}
-.book-facts-platforms{margin:14px 0 0;text-align:center;line-height:1.6;opacity:.9}
+.book-content p.book-facts-platforms{margin:14px 0 0;text-align:center;text-align-last:center;text-indent:0;hyphens:manual;-webkit-hyphens:manual;line-height:1.6;opacity:.9}
 .book-facts-platforms a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 @media (max-width:430px){.book-facts{padding:16px}.book-facts-stats{grid-template-columns:repeat(2,1fr)}}
 
