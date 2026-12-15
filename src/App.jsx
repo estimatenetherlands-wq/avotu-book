@@ -173,6 +173,16 @@ const COPY = {
 const oneSignalId = 'de082089-29d1-4cbc-8240-78230e587908';
 const wordBoundary = '[^\\p{L}\\p{N}_]';
 
+// Learn Mode word tokens in a chapter. Shared by the renderer and the
+// roving-tabindex layout below, so the word count can never drift from
+// what is actually rendered.
+const LEARN_WORD_SPLIT = /(\b[a-zA-Z0-9'’-]+)/u;
+const LEARN_WORD_TEST = /^[a-zA-Z0-9'’-]+$/;
+function countLearnWords(paragraph) {
+  if (typeof paragraph !== 'string' || paragraph === '***') return 0;
+  return paragraph.split(LEARN_WORD_SPLIT).filter((token) => LEARN_WORD_TEST.test(token)).length;
+}
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -362,6 +372,30 @@ function App() {
   const [ttsLoading, setTtsLoading] = useState(false);
 
   const [isLearnMode, setIsLearnMode] = useState(false);
+  // Roving tabindex for Learn Mode words: a chapter has on the order of a
+  // thousand words, and one Tab stop per word made the end of the chapter
+  // unreachable by keyboard. Exactly one word (this index, clamped to the
+  // chapter) is in the Tab sequence; the rest stay clickable/tappable and
+  // are reached with Left/Right/Home/End from the focused word.
+  const [learnWordIndex, setLearnWordIndex] = useState(0);
+  const learnWordLayout = useMemo(() => {
+    const paragraphs = view === 'CHAPTER' && Array.isArray(currentContent?.paragraphs)
+      ? currentContent.paragraphs
+      : [];
+    const offsets = [];
+    let total = 0;
+    for (const paragraph of paragraphs) {
+      offsets.push(total);
+      total += countLearnWords(paragraph);
+    }
+    return { offsets, total };
+  }, [view, currentContent]);
+  const activeLearnWordIndex = learnWordLayout.total > 0
+    ? Math.min(Math.max(learnWordIndex, 0), learnWordLayout.total - 1)
+    : 0;
+  // A new chapter starts from its first word; toggling Learn Mode off and
+  // back on keeps the reader's place (the clamp above keeps it valid).
+  useEffect(() => { setLearnWordIndex(0); }, [currentIdx]);
   const [readingScale, setReadingScale] = useState(() => {
     try { const v = Number(localStorage.getItem('avotu_reading_scale')); return [0.9,1,1.12,1.25].includes(v) ? v : 1; } catch { return 1; }
   });
@@ -1304,7 +1338,8 @@ function App() {
       return <div key={index} className="scene-break" />;
     }
 
-    const tokens = paragraph.split(/(\b[a-zA-Z0-9'’-]+)/u);
+    const tokens = paragraph.split(LEARN_WORD_SPLIT);
+    let wordInParagraph = 0;
 
     return (
       <div key={index} className="paragraph-container">
@@ -1313,17 +1348,38 @@ function App() {
           data-index={index}
         >
           {tokens.map((token, tokenIdx) => {
-            const isWord = /^[a-zA-Z0-9'’-]+$/.test(token);
+            const isWord = LEARN_WORD_TEST.test(token);
             if (isWord) {
+              const wordIndex = (learnWordLayout.offsets[index] || 0) + wordInParagraph;
+              wordInParagraph += 1;
               return (
                 <span
                   key={tokenIdx}
                   className="interactive-word"
                   role="button"
-                  tabIndex={0}
+                  tabIndex={wordIndex === activeLearnWordIndex ? 0 : -1}
+                  data-learn-word-index={wordIndex}
                   aria-label={`Перевести: ${token}`}
-                  onClick={(e) => handleWordClick(e, token, paragraph, index)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleWordClick(e, token, paragraph, index); } }}
+                  onFocus={() => setLearnWordIndex(wordIndex)}
+                  onClick={(e) => { setLearnWordIndex(wordIndex); handleWordClick(e, token, paragraph, index); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleWordClick(e, token, paragraph, index);
+                      return;
+                    }
+                    const moves = { ArrowLeft: wordIndex - 1, ArrowRight: wordIndex + 1, Home: 0, End: learnWordLayout.total - 1 };
+                    if (moves[e.key] === undefined || learnWordLayout.total === 0) return;
+                    e.preventDefault();
+                    const next = Math.min(Math.max(moves[e.key], 0), learnWordLayout.total - 1);
+                    setLearnWordIndex(next);
+                    // tabIndex={-1} words are still programmatically
+                    // focusable, so focus can move before the re-render
+                    // makes the target the Tab stop.
+                    (e.currentTarget.closest('article') || document)
+                      .querySelector(`[data-learn-word-index="${next}"]`)
+                      ?.focus();
+                  }}
                 >
                   {token}
                 </span>
@@ -1575,11 +1631,11 @@ function App() {
                   <a
                     className="learn-toggle-btn"
                     href={`/learn.html#chapter-${currentIdx + 1}`}
-                    title="Avotu Learn: учить эту главу с переводом по словам"
-                    aria-label="Avotu Learn: учить эту главу с переводом по словам"
+                    title={lang === 'ru' ? 'Avotu Learn: учить эту главу с переводом по словам' : 'Avotu Learn: study this chapter with word-by-word translation'}
+                    aria-label={lang === 'ru' ? 'Avotu Learn: учить эту главу с переводом по словам' : 'Avotu Learn: study this chapter with word-by-word translation'}
                   >
                     <span className="learn-icon" aria-hidden="true">📚</span>
-                    <span className="learn-tooltip">Avotu Learn — эта глава</span>
+                    <span className="learn-tooltip">{lang === 'ru' ? 'Avotu Learn — эта глава' : 'Avotu Learn — this chapter'}</span>
                   </a>
                 )}
               </div>
