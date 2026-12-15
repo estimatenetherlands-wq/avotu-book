@@ -52,6 +52,21 @@ function saveProgress(p) {
   try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
 }
 
+// Returning to the chapter index must drop the #chapter-N deep link:
+// otherwise the address bar (and a copied or reloaded URL) still points
+// at the chapter the reader just left. Path and query are preserved.
+function urlWithoutHash(loc) {
+  return `${loc.pathname}${loc.search}`;
+}
+
+// Before the book index loads the chapter total is unknown, not zero:
+// saved progress next to a 0 total briefly read as e.g. "1 / 0".
+function chapterStat(readCount, totalChapters) {
+  return totalChapters > 0
+    ? { read: readCount, total: totalChapters }
+    : { read: '…', total: '…' };
+}
+
 // Desktop scrolls the reader pane; at <=900px the pane grows with the chapter
 // and the window scrolls instead, so progress must follow whichever moves.
 function readerScrollState(pane) {
@@ -369,6 +384,12 @@ export default function LearnApp() {
     setRuContent(ru);
     setChapterLoading(false);
     setTimeout(() => { if (readerPaneRef.current) readerPaneRef.current.scrollTop = 0; window.scrollTo(0, 0); }, 50); // на телефоне скроллится окно, не панель: заголовок главы не должен остаться под шапкой
+  }, []);
+
+  const showChapterIndex = useCallback(() => {
+    setView('home');
+    setPopupPos(null);
+    try { window.history.replaceState(null, '', urlWithoutHash(window.location)); } catch { /* hash update is best-effort */ }
   }, []);
 
   // Deep link: /learn.html#chapter-N opens that chapter (used from the main site).
@@ -797,7 +818,7 @@ export default function LearnApp() {
             ← К книге
           </a>
           {view === 'reader' && (
-            <button className="topbar-back" onClick={() => setView('home')}>
+            <button className="topbar-back" onClick={showChapterIndex}>
               ← Все главы
             </button>
           )}
@@ -811,8 +832,8 @@ export default function LearnApp() {
         <div className="topbar-stats">
           <div className="topbar-stat" title="Главы, дочитанные минимум на 80%">
             <span className="topbar-stat-icon">✅</span>
-            <span className="topbar-stat-val">{readCount}</span>
-            <span>/ {totalChapters} глав прочитано</span>
+            <span className="topbar-stat-val">{chapterStat(readCount, totalChapters).read}</span>
+            <span>/ {chapterStat(readCount, totalChapters).total} глав прочитано</span>
           </div>
           <button
             className="topbar-stat topbar-stat-btn"
@@ -1021,7 +1042,7 @@ export default function LearnApp() {
                       ← Предыдущая глава
                     </button>
                   )}
-                  <button className="reader-nav-btn" onClick={() => setView('home')}>
+                  <button className="reader-nav-btn" onClick={showChapterIndex}>
                     📋 К списку глав
                   </button>
                   {currentChapterIdx !== null && (
