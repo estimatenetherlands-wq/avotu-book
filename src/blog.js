@@ -27,32 +27,6 @@ export const BLOG_POSTS = [
     }
   },
   {
-    slug: 'refugee-camp-dark-fantasy',
-    date: '2026-12-09',
-    ru: {
-      title: 'Я пишу тёмное фэнтези в лагере для беженцев в Нидерландах',
-      description: 'История автора Mays: путь из России через Европу в Эхт, Нидерланды, и книга Avotu — тёмное фэнтези о порталах, пепле и дружбе. 28 глав бесплатно.',
-      paragraphs: [
-        'Меня зовут Анар, я пишу под псевдонимом Mays. Я живу в Эхте, в Нидерландах, и жду решения по своему делу. А ещё я пишу книгу — тёмное фэнтези «Avotu: Хроники Увядающего Мира».',
-        'Мой путь сюда был длинным: Стамбул, Босния, Загреб, почти полгода в Хорватии, где я работал помощником повара, потом Словения, Италия, Франция и, наконец, Нидерланды. В дороге я видел, как люди теряют дом и начинают всё заново. Эта тема и стала сердцем книги.',
-        'Avotu — история о мире, где восемь лет назад раскололось небо и из разрывов хлынули монстры. Цивилизация рухнула, остался пепел. Огненный эльф Авоту винит себя в катастрофе, а пятеро друзей с Земли пытаются выжить в чужом мире и не потерять друг друга.',
-        'Я придумываю сюжет и героев сам, а с редактурой текста, переводом на английский и публикациями мне помогает искусственный интеллект — честно, без секретов. На сайте уже 28 глав на русском и английском, с озвучкой и галереей персонажей, читать можно бесплатно.',
-        'Если вам близки истории о выживании, дружбе и мире после катастрофы — начните с первой главы «Пепел и Пламя».'
-      ]
-    },
-    en: {
-      title: 'I Write Dark Fantasy in a Refugee Camp in the Netherlands',
-      description: 'Author Mays tells his story: from Russia through Europe to Echt, Netherlands, and his book AVOTU — dark fantasy about portals, ash and friendship. 28 chapters free.',
-      paragraphs: [
-        'My name is Anar, and I write under the pen name Mays. I live in Echt, in the Netherlands, waiting for a decision on my case. And I am writing a book — the dark fantasy novel "AVOTU: Chronicles of a Fading World".',
-        'My road here was long: Istanbul, Bosnia, Zagreb, almost half a year in Croatia where I worked as a cook\'s assistant, then Slovenia, Italy, France, and finally the Netherlands. On that road I saw how people lose their home and start over. That became the heart of the book.',
-        'AVOTU is a story about a world whose sky split open eight years ago, letting monsters pour through the rifts. Civilization fell, and ash remained. The fire elf Avotu blames himself for the catastrophe, while five friends from Earth try to survive in an alien world without losing each other.',
-        'I invent the plot and the characters myself, and AI helps me with editing, English translation and publishing — openly, no secrets. The site already has 28 chapters in Russian and English, with audio and a character gallery, free to read.',
-        'If you love stories of survival, friendship and a world after catastrophe, start with Chapter 1: Ash and Flame.'
-      ]
-    }
-  },
-  {
     slug: 'portals-and-biotrix',
     date: '2026-12-09',
     ru: {
