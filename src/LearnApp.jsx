@@ -457,13 +457,31 @@ export default function LearnApp() {
     };
   }, [view, chapterLoading, currentChapterIdx]);
 
-  // Close popup on Escape
+  // Escape closes the topmost word layer only: first the floating popup,
+  // then, on the next press, the translation in the side panel. The panel
+  // is dismissed only while it is actually showing that translation in the
+  // reader, so Escape on the vocab tab, in cards or at home keeps the word.
   useEffect(() => {
-    if (!popupPos) return;
-    const onKey = (e) => { if (e.key === 'Escape') setPopupPos(null); };
+    if (!popupPos && !(view === 'reader' && sideTab === 'translate' && activeWord)) return;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (popupPos) { setPopupPos(null); return; }
+      // Return focus to the word only when it sits on a control inside the
+      // translation card that is about to disappear; focus elsewhere (a tab,
+      // another word, a chapter control) is left where the reader put it.
+      const focusInCard = document.activeElement?.closest?.('.side-panel .translation-card');
+      const pane = readerPaneRef.current;
+      const wordEl = focusInCard && pane
+        ? pane.querySelector('.iword.highlighted[tabindex="0"]')
+          || pane.querySelector('.iword.highlighted')
+          || pane.querySelector('[data-learn-word-index][tabindex="0"]')
+        : null;
+      setActiveWord(null);
+      wordEl?.focus();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [popupPos]);
+  }, [popupPos, view, sideTab, activeWord]);
 
   // Handle text selection for phrase translation (multi-word selections only;
   // single words are handled by click so the two handlers never fight).
