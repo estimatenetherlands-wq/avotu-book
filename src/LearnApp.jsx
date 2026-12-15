@@ -287,6 +287,7 @@ export default function LearnApp() {
 
   // Flashcards
   const [flashIdx, setFlashIdx] = useState(0);
+  const [flashQueue, setFlashQueue] = useState([]); // word order frozen when a session starts
   const [flashFlipped, setFlashFlipped] = useState(false);
   const [nowTs, setNowTs] = useState(() => Date.now());
 
@@ -516,14 +517,24 @@ export default function LearnApp() {
   const knownCount = vocab.filter(v => v.box >= 4).length;
   const dueCount = vocab.filter(v => (v.due || 0) <= nowTs).length;
 
-  // Flashcard deck: due words first, then lowest box.
+  // Flashcard deck: due words first, then lowest box. A session walks the
+  // order frozen in flashQueue at openCards: grading moves a word's due date
+  // into the future, so re-sorting mid-session would put the card just graded
+  // at the end and the advanced index would land on it again, skipping the
+  // next due word. Entries are looked up in current vocab, so levels and
+  // translations stay fresh; only the order is frozen.
   const deck = [...vocab].sort((a, b) => (a.due || 0) - (b.due || 0) || a.box - b.box);
-  const flashCard = deck[Math.min(flashIdx, Math.max(0, deck.length - 1))];
+  const sessionCards = flashQueue
+    .map(word => vocab.find(v => v.word === word))
+    .filter(Boolean);
+  const flashCard = sessionCards[flashIdx];
+  const sessionDone = flashQueue.length > 0 && flashIdx >= sessionCards.length;
 
   const openCards = () => {
     if (vocab.length === 0) return;
     setNowTs(Date.now());
     setCardsReturn(view);
+    setFlashQueue(deck.map(v => v.word));
     setFlashIdx(0);
     setFlashFlipped(false);
     setPopupPos(null);
@@ -542,7 +553,9 @@ export default function LearnApp() {
       return updated;
     });
     setFlashFlipped(false);
-    setFlashIdx(i => (deck.length > 0 ? (i + 1) % deck.length : 0));
+    // No wrap-around: past the last card the session is done (every graded
+    // word is due in the future, so the due counter agrees and reads 0).
+    setFlashIdx(i => i + 1);
   };
 
   // Render interactive paragraph
@@ -866,8 +879,16 @@ export default function LearnApp() {
                   <button className="flashcard-btn" onClick={() => setFlashFlipped(true)}>Показать перевод</button>
                 )}
               </div>
-              <p className="cards-counter">{Math.min(flashIdx + 1, deck.length)} / {deck.length}</p>
+              <p className="cards-counter">{flashIdx + 1} / {sessionCards.length}</p>
             </>
+          ) : sessionDone ? (
+            <div className="vocab-empty">
+              <div style={{ fontSize: '2rem' }}>✅</div>
+              <span style={{ fontSize: '0.88rem' }}>
+                Готово! Все карточки сессии повторены ({sessionCards.length}).
+                Слова с ответом «Не знаю» скоро снова появятся к повторению.
+              </span>
+            </div>
           ) : (
             <div className="vocab-empty">
               <div style={{ fontSize: '2rem' }}>⭐</div>
