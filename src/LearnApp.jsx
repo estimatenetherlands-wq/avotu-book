@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { wiktionarySenses, dictionaryResult } from './dictSenses.js';
+import { wiktionarySenses, dictionaryResult, formOfLemma, russianWordResult } from './dictSenses.js';
 
-const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v9';
+const TRANSLATE_CACHE_KEY = 'avotu_learn_translations_v10';
 const VOCAB_KEY = 'avotu_learn_vocab_v2';
 const PROGRESS_KEY = 'avotu_learn_progress_v2';
 
@@ -107,18 +107,27 @@ async function wiktionaryPage(page) {
 
 async function translateWordWiktionary(word, context = '') {
   try {
-    const main = await wiktionaryPage(word);
-    if (!main) return null;
-    let terms = wiktionaryTerms(main);
-    let senses = wiktionarySenses(main);
-    // Big entries (light, fire) keep noun translations on a subpage;
-    // those senses come first, otherwise light starts with "зажигать".
-    if (/see translation subpage/.test(main)) {
-      const subPage = await wiktionaryPage(`${word}/translations`);
-      const sub = wiktionaryTerms(subPage);
-      if (sub.length) terms = [...sub, ...terms];
-      senses = [...wiktionarySenses(subPage), ...senses];
+    async function entry(page) {
+      const main = await wiktionaryPage(page);
+      if (!main) return null;
+      let terms = wiktionaryTerms(main);
+      let senses = wiktionarySenses(main);
+      // Big entries (light, fire) keep noun translations on a subpage;
+      // those senses come first, otherwise light starts with "зажигать".
+      if (/see translation subpage/.test(main)) {
+        const subPage = await wiktionaryPage(`${page}/translations`);
+        const sub = wiktionaryTerms(subPage);
+        if (sub.length) terms = [...sub, ...terms];
+        senses = [...wiktionarySenses(subPage), ...senses];
+      }
+      return { main, terms, senses };
     }
+    let found = await entry(word);
+    if (!found) return null;
+    // Plural/inflected forms: follow the form-of lemma exactly once.
+    const lemma = formOfLemma(found.main, word, found.senses);
+    if (lemma) found = (await entry(lemma)) || found;
+    const { terms, senses } = found;
     if (!terms.length) return null;
     const result = dictionaryResult(senses, terms, context, word);
     return result ? { text: result.text, alternatives: result.alternatives, dictionary: true } : null;
@@ -127,14 +136,14 @@ async function translateWordWiktionary(word, context = '') {
 
 async function translateWordApi(word, context = '') {
   try {
-    const res = await fetchWithTimeout(`/api/dict?v=9&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
+    const res = await fetchWithTimeout(`/api/dict?v=10&word=${encodeURIComponent(word)}${context ? `&context=${encodeURIComponent(context.slice(0, 300))}` : ''}`, 12000);
     if (!res.ok) return null;
     const d = await res.json().catch(() => null);
     // Version gate: during a deploy a new client can briefly meet the
     // previous function (2026-12-10 summit recheck ran while the deploy
     // was landing). Reject it and use the context-aware Wiktionary
     // fallback instead of caching a stale primary sense.
-    return d?.text && d.version === 'v9' ? { text: d.text, alternatives: d.alternatives || [], dictionary: true } : null;
+    return d?.text && d.version === 'v10' ? { text: d.text, alternatives: d.alternatives || [], dictionary: true } : null;
   } catch { return null; }
 }
 
@@ -165,7 +174,8 @@ async function translateRaw(text, context = '') {
             }
           }
         }
-        return { text: result, alternatives: alternatives.slice(0, 6) };
+        const cleaned = single ? russianWordResult(result, alternatives) : { text: result, alternatives: alternatives.slice(0, 6) };
+        if (cleaned) return cleaned; // no Cyrillic at all: try MyMemory
       }
     }
   } catch { /* timeout or network error: fall through to fallback */ }
@@ -184,7 +194,7 @@ async function translateRaw(text, context = '') {
                 && !alternatives.some(a => a.toLowerCase() === t.toLowerCase())) alternatives.push(t);
           }
         }
-        return { text: result, alternatives: alternatives.slice(0, 6) };
+        return single ? russianWordResult(result, alternatives) : { text: result, alternatives: alternatives.slice(0, 6) };
       }
     }
   } catch { /* fall through */ }

@@ -38,6 +38,14 @@ const CLUSTERS = [
   { cues: 'money gold coins bank treasure', gloss: 'money financial bank' },
   { cues: 'sword battle war blade strike hit fight', gloss: 'sword battle blade strike weapon' },
   { cues: 'shadow dark night shade darkness', gloss: 'shadow dark shade darkness' },
+  // Body/eye/burial clusters (live QA 2026-12-14: pressure in the temples,
+  // dilated pupils, mass grave). Gloss words are deliberately narrow:
+  // no "large"/"together"/"body" -- real Wiktionary check 2026-12-15 showed
+  // mass's quantity gloss "cohering together to make one body" ties with
+  // "involving a mass of people" if generic words like those are included.
+  { cues: 'pressure pain ache head forehead skull brain headache body face', gloss: 'head forehead skull brain anatomy' },
+  { cues: 'dilated eye eyes iris gaze stare staring vision blink looking', gloss: 'eye eyes iris aperture vision' },
+  { cues: 'grave graves burial buried corpse corpses dead deaths massacre crowd', gloss: 'people collective burial grave' },
 ].map(c => ({ cues: c.cues.split(' '), gloss: c.gloss.split(' ') }));
 // Function words are not sense evidence. Live defect 2026-12-12:
 // "The world screamed." chose the gloss "the universe" (вселенная)
@@ -97,4 +105,27 @@ export function dictionaryResult(senses, allTerms, context, word) {
   const chosen = contextSense(senses, context, word);
   const primary = sensePrimary(chosen) || [...ranked].sort((a, b) => b.n - a.n || a.i - b.i)[0].t;
   return { text: primary, alternatives: ranked.filter(e => e.t !== primary).slice(0, 6).map(e => e.t), sense: chosen?.gloss || null };
+}
+
+// Non-lemma pages (temples, pupils) usually have no translation table of
+// their own, so the word fell through to a generic translator. Wiktionary
+// form-of templates name the lemma: {{plural of|en|temple}},
+// {{inflection of|en|go||...}} / {{infl of|en|...}} (template docs:
+// parameter 1 = language, 2 = lemma). Only when the page has no senses of
+// its own, so ordinary entries are never redirected. Callers follow this
+// exactly once, which makes form-of cycles impossible.
+export function formOfLemma(wikitext, word, senses) {
+  if (senses?.length) return null;
+  const m = englishSection(wikitext).match(/\{\{(?:plural of|inflection of|infl of)\|en\|([^}|<,]+)/);
+  const lemma = m?.[1]?.replace(/[\u0301[\]]/g, '').trim().toLowerCase();
+  return lemma && lemma !== word && /^[a-z][a-z'-]*$/.test(lemma) ? lemma : null;
+}
+// A Russian single-word answer must contain Cyrillic. Generic fallbacks
+// returned untranslated "Temples" and transliterated "ZRACHOK" live
+// (2026-12-14): drop such terms, promote the first real alternative.
+export function isRussianTerm(text) { return /[\u0400-\u04FF]/.test(String(text || '')); }
+export function russianWordResult(text, alternatives = []) {
+  const alts = [...new Set(alternatives.filter(a => isRussianTerm(a) && a.toLowerCase() !== String(text || '').toLowerCase()))].slice(0, 6);
+  if (isRussianTerm(text)) return { text, alternatives: alts };
+  return alts.length ? { text: alts[0], alternatives: alts.slice(1) } : null;
 }

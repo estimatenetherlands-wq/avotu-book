@@ -7,7 +7,7 @@
 // serverless fetch removes CORS and the visitor's IP from the equation,
 // sends a proper User-Agent, and Vercel's CDN caches each word for a week.
 
-import { wiktionarySenses, ruTerms, englishSection, dictionaryResult } from '../src/dictSenses.js';
+import { wiktionarySenses, ruTerms, englishSection, dictionaryResult, formOfLemma } from '../src/dictSenses.js';
 
 function wiktionaryTerms(w){ return ruTerms(englishSection(w)); }
 
@@ -28,16 +28,26 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'bad word' });
   }
   try {
-    const main = await wiktionaryPage(word);
-    if (!main) return res.status(404).json({ error: 'not found' });
-    let terms = wiktionaryTerms(main);
-    let senses = wiktionarySenses(main);
-    if (/see translation subpage/.test(main)) {
-      const subPage = await wiktionaryPage(`${word}/translations`);
-      const sub = wiktionaryTerms(subPage);
-      if (sub.length) terms = [...sub, ...terms];
-      senses = [...wiktionarySenses(subPage), ...senses];
+    async function entry(page) {
+      const main = await wiktionaryPage(page);
+      if (!main) return null;
+      let terms = wiktionaryTerms(main);
+      let senses = wiktionarySenses(main);
+      if (/see translation subpage/.test(main)) {
+        const subPage = await wiktionaryPage(`${page}/translations`);
+        const sub = wiktionaryTerms(subPage);
+        if (sub.length) terms = [...sub, ...terms];
+        senses = [...wiktionarySenses(subPage), ...senses];
+      }
+      return { main, terms, senses };
     }
+    let found = await entry(word);
+    if (!found) return res.status(404).json({ error: 'not found' });
+    // Plural/inflected forms have no senses of their own: follow the
+    // form-of lemma exactly once (no recursion, so no cycles).
+    const lemma = formOfLemma(found.main, word, found.senses);
+    if (lemma) found = (await entry(lemma)) || found;
+    const { terms, senses } = found;
     if (!terms.length) return res.status(404).json({ error: 'no russian terms' });
     const result = dictionaryResult(senses, terms, String(req.query.context || '').slice(0, 300), word);
     res.setHeader('Cache-Control', 'public, s-maxage=604800, stale-while-revalidate=86400');
@@ -46,7 +56,7 @@ export default async function handler(req, res) {
       alternatives: result.alternatives,
       source: 'wiktionary',
       sense: result.sense,
-      version: 'v9',
+      version: 'v10',
     });
   } catch (e) {
     return res.status(502).json({ error: String(e?.message || e) });
