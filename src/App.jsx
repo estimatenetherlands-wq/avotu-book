@@ -269,7 +269,13 @@ function parseCurrentRoute() {
 
 function getInitialLang() {
   const fromUrl = new URLSearchParams(window.location.search).get('lang');
-  if (fromUrl === 'en' || fromUrl === 'ru') return fromUrl;
+  if (fromUrl === 'en' || fromUrl === 'ru') {
+    // Remember an explicit link language in the same key the language
+    // switch uses: route normalisation drops ?lang=ru from the address,
+    // so without this a reload fell back to the previously saved language.
+    try { localStorage.setItem('avotu_lang', fromUrl); } catch { /* ignore */ }
+    return fromUrl;
+  }
   try {
     const saved = localStorage.getItem('avotu_lang');
     if (saved === 'en' || saved === 'ru') return saved;
