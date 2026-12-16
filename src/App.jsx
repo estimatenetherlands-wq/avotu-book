@@ -94,6 +94,8 @@ const COPY = {
     backToBlog: '← Все статьи',
     postNotFoundTitle: 'Статья не найдена',
     postNotFoundText: 'Такой статьи в блоге нет. Возможно, ссылка устарела или в адресе опечатка.',
+    chapterNotFoundTitle: 'Глава не найдена',
+    chapterNotFoundText: 'Такой главы в книге нет. Возможно, ссылка устарела или в адресе опечатка.',
     toc: 'Оглавление',
     toToc: 'К оглавлению',
     prev: 'Предыдущая глава',
@@ -145,6 +147,8 @@ const COPY = {
     backToBlog: '← All articles',
     postNotFoundTitle: 'Article not found',
     postNotFoundText: 'There is no such article in the blog. The link may be outdated, or the address may contain a typo.',
+    chapterNotFoundTitle: 'Chapter not found',
+    chapterNotFoundText: 'There is no such chapter in the book. The link may be outdated, or the address may contain a typo.',
     toc: 'Table of Contents',
     toToc: 'To Contents',
     prev: 'Previous Chapter',
@@ -202,6 +206,13 @@ const LAST_AUDIO_CHAPTER = 28;
 function buildRoutePath(route, lang) {
   let path = '/';
   if (route.view === 'CHAPTER') path = `/chapter/${route.index + 1}`;
+  else if (route.view === 'CHAPTER_NOT_FOUND') {
+    // Keep the dead chapter address the reader arrived at, but never
+    // trust a history state to point anywhere outside /chapter.
+    path = typeof route.path === 'string' && /^\/chapter(?:\/[^/]+)?$/.test(route.path)
+      ? route.path
+      : '/chapter';
+  }
   else if (route.view === 'LORE') path = '/lore';
   else if (route.view === 'CHARACTERS' && route.characterId) path = `/characters/${encodeURIComponent(route.characterId)}`;
   else if (route.view === 'CHARACTERS') path = '/characters';
@@ -220,7 +231,16 @@ function buildRoutePath(route, lang) {
 function parseRoutePath(rawPathname) {
   const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
   const chapterMatch = pathname.match(/^\/chapter\/(\d+)\/?$/);
-  if (chapterMatch) return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
+  if (chapterMatch && Number.isSafeInteger(Number(chapterMatch[1]))) {
+    return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
+  }
+  // /chapter, /chapter/abc, /chapter/-1 and numbers too large to be a
+  // chapter index are chapter addresses that do not exist, not the home
+  // page. Whether a plain number exists is decided later, once the book
+  // index has actually loaded.
+  if (/^\/chapter(?:\/[^/]+)?$/.test(pathname)) {
+    return { view: 'CHAPTER_NOT_FOUND', path: pathname };
+  }
   if (pathname === '/lore') return { view: 'LORE' };
   if (pathname === '/characters') return { view: 'CHARACTERS' };
   if (pathname === '/comic') return { view: 'COMIC' };
@@ -241,7 +261,11 @@ function parseRoutePath(rawPathname) {
 function parseRouteHash(hash) {
   const cleanHash = hash.replace(/^#/, '');
   const chapterMatch = cleanHash.match(/^chapter-(\d+)$/);
-  if (chapterMatch) return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
+  if (chapterMatch && Number.isSafeInteger(Number(chapterMatch[1]))) {
+    return { view: 'CHAPTER', index: Number(chapterMatch[1]) - 1 };
+  }
+  const deadChapterHash = cleanHash.match(/^chapter-([^/]+)$/);
+  if (deadChapterHash) return { view: 'CHAPTER_NOT_FOUND', path: `/chapter/${deadChapterHash[1]}` };
   if (cleanHash === 'lore') return { view: 'LORE' };
   if (cleanHash === 'characters') return { view: 'CHARACTERS' };
   if (cleanHash === 'comic') return { view: 'COMIC' };
@@ -659,6 +683,12 @@ function App() {
       desc = first
         ? `${currentContent.title}. ${first.trim().slice(0, 140)}…`
         : `${currentContent.title}. Avotu dark fantasy saga.`;
+    } else if (view === 'CHAPTER_NOT_FOUND') {
+      // Client-side not-found view: SPA hosting still answers HTTP 200,
+      // so keep the dead address out of search indexes explicitly.
+      title = `${t.chapterNotFoundTitle} | Avotu Saga`;
+      desc = t.chapterNotFoundText;
+      noindex = true;
     } else if (view === 'LORE') {
       title = `${t.lore} | Avotu Saga`;
       desc = lang === 'en'
@@ -871,6 +901,24 @@ function App() {
         loadChapter(chapter, route.index, { ...options, skipHistory: true, scrollY: route.scrollY });
         return;
       }
+      // Routes are only applied after the book index loads, so a missing
+      // entry here is a chapter that does not exist -- not a network
+      // failure (that leaves bookIndex null and never reaches this) and
+      // not a failed chapter fetch (that stays in loadChapter). Show it
+      // plainly instead of the home page under a dead /chapter/N address.
+      route = { ...route, view: 'CHAPTER_NOT_FOUND' };
+    }
+
+    if (route.view === 'CHAPTER_NOT_FOUND') {
+      stopAudio();
+      setSelectedCharacterId(null);
+      setCurrentIdx(null);
+      setCurrentLoreFile(null);
+      setCurrentContent(null);
+      setView('CHAPTER_NOT_FOUND');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
     }
 
     if (route.view === 'LORE' && bookIndex?.lore) {
@@ -1655,6 +1703,16 @@ function App() {
               <p className="seo-text">{t.seoText}</p>
             </section>
           </div>
+        )}
+
+        {view === 'CHAPTER_NOT_FOUND' && (
+          <section className="book-content">
+            <h2 className="chapter-title">{t.chapterNotFoundTitle}</h2>
+            <p className="home-description">{t.chapterNotFoundText}</p>
+            <div className="nav-buttons">
+              <button onClick={() => openHome()} className="nav-btn">← {t.toc}</button>
+            </div>
+          </section>
         )}
 
         {view === 'COMIC' && (
