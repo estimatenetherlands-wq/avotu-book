@@ -12,6 +12,7 @@ const HowToRead = lazy(() => import('./HowToRead'));
 const Timeline = lazy(() => import('./Timeline'));
 const Connections = lazy(() => import('./Connections'));
 const Places = lazy(() => import('./Places'));
+const LoreQuestions = lazy(() => import('./LoreQuestions'));
 
 // OneSignal is loaded on demand too, and only on the production domain.
 let oneSignalPromise = null;
@@ -82,6 +83,7 @@ const COPY = {
     timeline: 'Таймлайн',
     connections: 'Связи',
     places: 'Места',
+    questions: 'Вопросы о лоре',
     quizPromoTitle: 'Кто ты из пяти друзей?',
     quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
     quizPromoButton: 'Пройти квиз',
@@ -138,6 +140,7 @@ const COPY = {
     timeline: 'Timeline',
     connections: 'Connections',
     places: 'Places',
+    questions: 'Lore questions',
     quizPromoTitle: 'Which of the five friends are you?',
     quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
     quizPromoButton: 'Take the quiz',
@@ -231,6 +234,7 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'TIMELINE') path = '/timeline';
   else if (route.view === 'CONNECTIONS') path = '/connections';
   else if (route.view === 'PLACES') path = '/places';
+  else if (route.view === 'QUESTIONS') path = '/questions';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
@@ -268,6 +272,7 @@ function parseRoutePath(rawPathname) {
   if (pathname === '/timeline') return { view: 'TIMELINE' };
   if (pathname === '/connections') return { view: 'CONNECTIONS' };
   if (pathname === '/places') return { view: 'PLACES' };
+  if (pathname === '/questions') return { view: 'QUESTIONS' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (blogMatch) return { view: 'BLOG', slug: decodeRouteSegment(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
@@ -293,6 +298,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'timeline') return { view: 'TIMELINE' };
   if (cleanHash === 'connections') return { view: 'CONNECTIONS' };
   if (cleanHash === 'places') return { view: 'PLACES' };
+  if (cleanHash === 'questions') return { view: 'QUESTIONS' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeRouteSegment(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeRouteSegment(cleanHash.replace('characters/', '')) };
@@ -329,10 +335,36 @@ function getInitialLang() {
 function readReadingProgress() {
   try {
     const v = JSON.parse(localStorage.getItem('avotu_reading_progress_v1') || 'null');
-    if (!v || !Number.isInteger(v.index) || v.index < 0) return null;
-    return { index: v.index, ratio: Math.min(1, Math.max(0, Number(v.ratio) || 0)),
-      read: Array.isArray(v.read) ? v.read.filter((n) => Number.isInteger(n) && n >= 0) : [] };
+    if (!v || typeof v !== 'object' || !Number.isInteger(v.index) || v.index < 0) return null;
+    return { index: v.index,
+      // Only a real finite number counts: a damaged "0.9", true or null
+      // must not turn into a place the reader never reached.
+      ratio: Number.isFinite(v.ratio) ? Math.min(1, Math.max(0, v.ratio)) : 0,
+      // Dedupe here, not just on write, so a damaged list cannot push the
+      // finished-chapter counter or progress bar past the book length.
+      read: Array.isArray(v.read)
+        ? [...new Set(v.read.filter((n) => Number.isInteger(n) && n >= 0))]
+        : [] };
   } catch { return null; }
+}
+
+// Opening a chapter records which chapter it is, not a scroll position:
+// the page may still sit at the previous view's offset, so measuring it
+// could mark a chapter finished unread. Reopening the saved chapter keeps
+// its saved ratio; any other chapter starts at 0, finished list untouched.
+function readingProgressOnOpen(prev, index) {
+  return { index, ratio: prev?.index === index ? prev.ratio : 0,
+    read: [...new Set(prev?.read || [])] };
+}
+
+function readingProgressOnScroll(prev, index, ratio) {
+  const read = new Set(prev?.read || []);
+  if (ratio >= 0.9) read.add(index);
+  return { index, ratio, read: [...read] };
+}
+
+function writeReadingProgress(next) {
+  try { localStorage.setItem('avotu_reading_progress_v1', JSON.stringify(next)); } catch { /* unavailable */ }
 }
 
 // Chapter likes live only on this device. A damaged or foreign value in
@@ -508,20 +540,34 @@ function App() {
   // Auto-bookmark: save place while reading (throttled), so the home page
   // can offer "continue" without the reader pressing anything.
   useEffect(() => {
-    if (view !== 'CHAPTER' || currentIdx === null || !currentContent) return;
+    // currentIdx moves before the fetch lands, so also require the loaded
+    // content to be that chapter: a failed load records nothing, and a
+    // scroll mid-load is not credited to a chapter not on screen yet.
+    if (view !== 'CHAPTER' || currentIdx === null || currentContent?.index !== currentIdx) return;
     let timer = null;
-    const save = () => {
+    const save = (nextFor) => setReadingProgress((prev) => {
+      const next = nextFor(prev);
+      writeReadingProgress(next);
+      return next;
+    });
+    // A reader who opens a chapter and leaves without scrolling has still
+    // moved: home must offer this chapter, not the previous one.
+    save((prev) => readingProgressOnOpen(prev, currentIdx));
+    const openedAt = Date.now();
+    const saveScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      setReadingProgress((prev) => {
-        const read = new Set(prev?.read || []);
-        if (ratio >= 0.9) read.add(currentIdx);
-        const next = { index: currentIdx, ratio, read: [...read] };
-        try { localStorage.setItem('avotu_reading_progress_v1', JSON.stringify(next)); } catch { /* unavailable */ }
-        return next;
-      });
+      save((prev) => readingProgressOnScroll(prev, currentIdx, ratio));
     };
-    const onScroll = () => { clearTimeout(timer); timer = setTimeout(save, 300); };
+    const onScroll = () => {
+      // loadChapter positions the page itself right after opening (top,
+      // restored ratio or route offset). Those programmatic scrolls are
+      // not reading: letting one through would erase a larger saved ratio
+      // or finish a chapter nobody scrolled. Only later scrolls count.
+      if (Date.now() - openedAt < 200) return;
+      clearTimeout(timer);
+      timer = setTimeout(saveScroll, 300);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { clearTimeout(timer); window.removeEventListener('scroll', onScroll); };
   }, [view, currentIdx, currentContent]);
@@ -780,6 +826,11 @@ function App() {
       desc = lang === 'en'
         ? 'The ash wastes, the Observatory of Sivarus, Agdash and the underwater kingdom of the Hydroli — a gazetteer without invented geography or late spoilers.'
         : 'Пепельные пустоши, Обсерватория Сиваруса, Агдаш и подводное царство гидроли — справочник мест без выдуманной географии и поздних спойлеров.';
+    } else if (view === 'QUESTIONS') {
+      title = lang === 'en' ? 'Reader questions about the lore | AVOTU' : 'Вопросы читателей о лоре | Avotu';
+      desc = lang === 'en'
+        ? 'Readers ask about the world of AVOTU, and the author answers. Every published question and answer stays in the permanent archive.'
+        : 'Читатели спрашивают о мире Avotu, автор отвечает. Каждый опубликованный вопрос и ответ остаётся в постоянном архиве.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
       if (blogSlug && !post) {
@@ -1021,6 +1072,14 @@ function App() {
       return;
     }
 
+    if (route.view === 'QUESTIONS') {
+      stopAudio();
+      setView('QUESTIONS');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
     if (route.view === 'COMIC') {
       stopAudio();
       setSelectedCharacterId(null);
@@ -1252,6 +1311,17 @@ function App() {
     }
     stopAudio();
     setView('PLACES');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openQuestions(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'QUESTIONS' });
+    }
+    stopAudio();
+    setView('QUESTIONS');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1683,6 +1753,9 @@ function App() {
           <button className={`nav-link ${view === 'PLACES' ? 'active' : ''}`} aria-current={view === 'PLACES' ? 'page' : undefined} onClick={() => openPlaces()}>
             {t.places}
           </button>
+          <button className={`nav-link ${view === 'QUESTIONS' ? 'active' : ''}`} aria-current={view === 'QUESTIONS' ? 'page' : undefined} onClick={() => openQuestions()}>
+            {t.questions}
+          </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
               {t.comic}
@@ -1994,6 +2067,12 @@ function App() {
         {view === 'PLACES' && (
           <Suspense fallback={null}>
             <Places lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
+          </Suspense>
+        )}
+
+        {view === 'QUESTIONS' && (
+          <Suspense fallback={null}>
+            <LoreQuestions lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
           </Suspense>
         )}
 

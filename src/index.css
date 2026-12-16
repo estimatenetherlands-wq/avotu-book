@@ -2197,5 +2197,5 @@ html {
 
 /* Reference sections are lazy chunks: show them at once when they arrive,
    no extra container/title fade on top of the chunk load. */
-.app-container .book-content.glossary,.app-container .book-content.how-to-read,.app-container .book-content.timeline,.app-container .book-content.connections,.app-container .book-content.places{opacity:1;animation:none}
-.app-container .book-content.glossary .chapter-title,.app-container .book-content.how-to-read .chapter-title,.app-container .book-content.timeline .chapter-title,.app-container .book-content.connections .chapter-title,.app-container .book-content.places .chapter-title{animation:none}
+.app-container .book-content.glossary,.app-container .book-content.how-to-read,.app-container .book-content.timeline,.app-container .book-content.connections,.app-container .book-content.places,.app-container .book-content.lore-questions{opacity:1;animation:none}
+.app-container .book-content.glossary .chapter-title,.app-container .book-content.how-to-read .chapter-title,.app-container .book-content.timeline .chapter-title,.app-container .book-content.connections .chapter-title,.app-container .book-content.places .chapter-title,.app-container .book-content.lore-questions .chapter-title{animation:none}
