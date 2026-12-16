@@ -37,14 +37,18 @@ function Quiz({ lang, onReadBook }) {
 
   const share = async () => {
     if (!result) return;
-    const url = `https://avotu-book.vercel.app/quiz${lang === 'en' ? '?lang=en' : ''}`;
+    // The language is always explicit: a bare /quiz would open in the
+    // recipient's saved language, not the language of the shared text.
+    const url = `https://avotu-book.vercel.app/quiz?lang=${lang === 'en' ? 'en' : 'ru'}`;
     const text = copy.shareText(result.name, result.role);
     if (navigator.share) {
       try {
         await navigator.share({ title: copy.title, text, url });
         return;
-      } catch {
-        /* пользователь отменил — пробуем копирование */
+      } catch (err) {
+        // The reader closed the share sheet: do not overwrite their clipboard.
+        if (err?.name === 'AbortError') return;
+        /* sharing failed for another reason — fall back to copying */
       }
     }
     try {
