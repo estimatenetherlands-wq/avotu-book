@@ -1953,6 +1953,13 @@ html {
   border: none;
 }
 
+/* Centre the inline SVG cross in the 44px button (no text baseline). */
+.tooltip-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .tooltip-speech-btn:hover {
   color: var(--lightning);
   background: rgba(125, 211, 252, 0.1);

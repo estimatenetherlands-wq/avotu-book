@@ -774,7 +774,11 @@ export default function LearnApp() {
           </button>
           {inPopup && (
             <button className="trans-close-btn" onClick={closePopup} title="Закрыть" aria-label="Закрыть">
-              ✕
+              {/* SVG cross, not the U+2715 text glyph: that glyph can render
+                  as a narrow rectangle when the UI font lacks it. */}
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
+                <path d="M2 2 L12 12 M12 2 L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
             </button>
           )}
         </div>
