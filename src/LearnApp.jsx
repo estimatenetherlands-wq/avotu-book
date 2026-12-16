@@ -423,6 +423,17 @@ export default function LearnApp() {
         return () => clearTimeout(t);
       }
     }
+    // Anything else in the fragment (#chapter-999, #chapter-0, garbage,
+    // a bare #) points at no chapter, so drop it instead of leaving a
+    // dead deep link in the address bar to be copied or reloaded. This
+    // runs only once the index is known, so a valid hash is never erased
+    // while the chapter list is still loading; the parser above is
+    // unchanged, so e.g. #chapter-01 still opens chapter 1 and
+    // openChapter rewrites it to #chapter-1. Path and query are kept,
+    // and replaceState adds no history entry.
+    if (window.location.href.includes('#')) {
+      try { window.history.replaceState(null, '', urlWithoutHash(window.location)); } catch { /* hash update is best-effort */ }
+    }
   }, [bookIndex, openChapter]);
 
   // Track scroll progress; persist per-chapter percentage; close popup on scroll.
