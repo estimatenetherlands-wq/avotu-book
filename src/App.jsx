@@ -96,6 +96,9 @@ const COPY = {
     postNotFoundText: 'Такой статьи в блоге нет. Возможно, ссылка устарела или в адресе опечатка.',
     chapterNotFoundTitle: 'Глава не найдена',
     chapterNotFoundText: 'Такой главы в книге нет. Возможно, ссылка устарела или в адресе опечатка.',
+    characterNotFoundTitle: 'Персонаж не найден',
+    characterNotFoundText: 'Такого персонажа в галерее нет. Возможно, ссылка устарела или в адресе опечатка.',
+    backToCharacters: '← Все персонажи',
     toc: 'Оглавление',
     toToc: 'К оглавлению',
     prev: 'Предыдущая глава',
@@ -149,6 +152,9 @@ const COPY = {
     postNotFoundText: 'There is no such article in the blog. The link may be outdated, or the address may contain a typo.',
     chapterNotFoundTitle: 'Chapter not found',
     chapterNotFoundText: 'There is no such chapter in the book. The link may be outdated, or the address may contain a typo.',
+    characterNotFoundTitle: 'Character not found',
+    characterNotFoundText: 'There is no such character in the gallery. The link may be outdated, or the address may contain a typo.',
+    backToCharacters: '← All characters',
     toc: 'Table of Contents',
     toToc: 'To Contents',
     prev: 'Previous Chapter',
@@ -228,6 +234,17 @@ function buildRoutePath(route, lang) {
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
+// A malformed percent escape in a shared link (e.g. /characters/%E0%A4%A)
+// must not crash routing with a URIError. Keep the raw segment: it matches
+// no character or article, so the normal not-found view handles it.
+function decodeRouteSegment(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function parseRoutePath(rawPathname) {
   const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
   const chapterMatch = pathname.match(/^\/chapter\/(\d+)\/?$/);
@@ -252,9 +269,9 @@ function parseRoutePath(rawPathname) {
   if (pathname === '/connections') return { view: 'CONNECTIONS' };
   if (pathname === '/places') return { view: 'PLACES' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
-  if (blogMatch) return { view: 'BLOG', slug: decodeURIComponent(blogMatch[1]) };
+  if (blogMatch) return { view: 'BLOG', slug: decodeRouteSegment(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
-  if (characterMatch) return { view: 'CHARACTERS', characterId: decodeURIComponent(characterMatch[1]) };
+  if (characterMatch) return { view: 'CHARACTERS', characterId: decodeRouteSegment(characterMatch[1]) };
   return null;
 }
 
@@ -276,9 +293,9 @@ function parseRouteHash(hash) {
   if (cleanHash === 'timeline') return { view: 'TIMELINE' };
   if (cleanHash === 'connections') return { view: 'CONNECTIONS' };
   if (cleanHash === 'places') return { view: 'PLACES' };
-  if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeURIComponent(cleanHash.replace('blog/', '')) };
+  if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeRouteSegment(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
-    return { view: 'CHARACTERS', characterId: decodeURIComponent(cleanHash.replace('characters/', '')) };
+    return { view: 'CHARACTERS', characterId: decodeRouteSegment(cleanHash.replace('characters/', '')) };
   }
   return { view: 'HOME' };
 }
@@ -543,6 +560,12 @@ function App() {
   const selectedCharacter = selectedCharacterId
     ? characterById.get(selectedCharacterId)
     : null;
+  // Characters load together with the book index behind the loading
+  // screen, so an id missing from a loaded list does not exist. An empty
+  // list (broken characters.json) proves nothing, so it stays the gallery.
+  const characterNotFound = Boolean(selectedCharacterId)
+    && characters.length > 0
+    && !selectedCharacter;
 
   function writeRoute(route, options = {}) {
     const routeState = { avotuRoute: true, ...route };
@@ -694,6 +717,12 @@ function App() {
       desc = lang === 'en'
         ? 'Lore, history, magic, and worldbuilding of Avotu.'
         : 'Лор, история, магия и устройство мира Avotu.';
+    } else if (view === 'CHARACTERS' && characterNotFound) {
+      // Client-side not-found view: SPA hosting still answers HTTP 200,
+      // so keep the dead address out of search indexes explicitly.
+      title = `${t.characterNotFoundTitle} | Avotu Saga`;
+      desc = t.characterNotFoundText;
+      noindex = true;
     } else if (view === 'CHARACTERS' && selectedCharacter) {
       title = `${selectedCharacter.name} — ${selectedCharacter.role} | Avotu`;
       desc = String(selectedCharacter.description || '').slice(0, 160);
@@ -866,7 +895,7 @@ function App() {
     } else if (existingChapterLd) {
       existingChapterLd.remove();
     }
-  }, [view, currentContent, lang, t, blogSlug, selectedCharacter]);
+  }, [view, currentContent, lang, t, blogSlug, selectedCharacter, selectedCharacterId, characterNotFound]);
 
   useEffect(() => {
     if (!bookIndex) return;
@@ -1968,7 +1997,17 @@ function App() {
           </Suspense>
         )}
 
-        {view === 'CHARACTERS' && (
+        {view === 'CHARACTERS' && characterNotFound && (
+          <section className="book-content">
+            <h2 className="chapter-title">{t.characterNotFoundTitle}</h2>
+            <p className="home-description">{t.characterNotFoundText}</p>
+            <div className="nav-buttons">
+              <button onClick={() => openCharacters()} className="nav-btn">{t.backToCharacters}</button>
+            </div>
+          </section>
+        )}
+
+        {view === 'CHARACTERS' && !characterNotFound && (
           <section className="characters-content">
             {readingReturnRoute && (
               <div className="character-toolbar">
