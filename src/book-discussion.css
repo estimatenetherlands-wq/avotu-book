@@ -1,0 +1,15 @@
+/* Whole-book discussion: same quiet archive look as the lore questions. */
+.book-discussion-add{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:24px 0;text-indent:0}
+.book-discussion-add a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.book-discussion-add span{flex:1 1 260px;opacity:.85;font-size:.92rem;line-height:1.5}
+.book-discussion-soon{margin:24px 0;padding:16px;border:1px solid rgba(212,175,55,.32);border-radius:12px;background:rgba(212,175,55,.05);text-indent:0}
+.book-discussion-count{margin:0 0 18px;opacity:.8;font-size:.92rem;text-indent:0}
+.book-discussion-list{display:grid;gap:16px}
+.book-discussion-entry{box-sizing:border-box;min-width:0;padding:20px;border:1px solid rgba(212,175,55,.32);border-radius:12px;background:rgba(212,175,55,.05)}
+.book-discussion-meta{margin:0 0 14px;opacity:.8;font-size:.92rem;text-indent:0}
+.book-discussion-entry p{line-height:1.65;overflow-wrap:anywhere}
+.book-discussion-entry summary{display:grid;gap:4px;min-height:44px;align-content:center;cursor:pointer;font-weight:700}
+.book-discussion-entry summary small{font-weight:400;opacity:.8}
+.book-discussion-entry[open] summary{margin-bottom:16px}
+.book-discussion-add a:focus-visible,.book-discussion-entry summary:focus-visible{outline:2px solid var(--lightning);outline-offset:2px}
+@media (max-width:600px){.book-discussion-entry{padding:16px}.book-discussion-add a{justify-content:center;width:100%}}

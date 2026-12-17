@@ -99,6 +99,14 @@
     {
       "source": "/questions/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/discussion",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/discussion/",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -347,6 +355,24 @@
     },
     {
       "source": "/questions/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/discussion",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/discussion/",
       "headers": [
         {
           "key": "Cache-Control",

@@ -13,6 +13,7 @@ const Timeline = lazy(() => import('./Timeline'));
 const Connections = lazy(() => import('./Connections'));
 const Places = lazy(() => import('./Places'));
 const LoreQuestions = lazy(() => import('./LoreQuestions'));
+const BookDiscussion = lazy(() => import('./BookDiscussion'));
 const ChapterComments = lazy(() => import('./ChapterComments'));
 
 // OneSignal is loaded on demand too, and only on the production domain.
@@ -85,6 +86,12 @@ const COPY = {
     connections: 'Связи',
     places: 'Места',
     questions: 'Вопросы о лоре',
+    discussion: 'Обсуждение',
+    chapters: 'Главы',
+    startReading: 'Читать с первой главы',
+    startNav: 'Начать читать',
+    continueNav: 'Продолжить чтение',
+    moreSections: 'Мир и ещё',
     quizPromoTitle: 'Кто ты из пяти друзей?',
     quizPromoText: 'Короткий квиз: маг молний, стратег, прораб, механик или боец-медик — кто из героев Avotu ближе тебе?',
     quizPromoButton: 'Пройти квиз',
@@ -142,6 +149,12 @@ const COPY = {
     connections: 'Connections',
     places: 'Places',
     questions: 'Lore questions',
+    discussion: 'Discussion',
+    chapters: 'Chapters',
+    startReading: 'Start reading',
+    startNav: 'Start reading',
+    continueNav: 'Continue reading',
+    moreSections: 'World & more',
     quizPromoTitle: 'Which of the five friends are you?',
     quizPromoText: 'A short quiz: lightning mage, strategist, foreman, mechanic or fighter-medic — which AVOTU hero is closest to you?',
     quizPromoButton: 'Take the quiz',
@@ -238,6 +251,7 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'CONNECTIONS') path = '/connections';
   else if (route.view === 'PLACES') path = '/places';
   else if (route.view === 'QUESTIONS') path = '/questions';
+  else if (route.view === 'DISCUSSION') path = '/discussion';
   return lang === 'en' ? `${path}?lang=en` : path;
 }
 
@@ -276,6 +290,7 @@ function parseRoutePath(rawPathname) {
   if (pathname === '/connections') return { view: 'CONNECTIONS' };
   if (pathname === '/places') return { view: 'PLACES' };
   if (pathname === '/questions') return { view: 'QUESTIONS' };
+  if (pathname === '/discussion') return { view: 'DISCUSSION' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (blogMatch) return { view: 'BLOG', slug: decodeRouteSegment(blogMatch[1]) };
   const characterMatch = pathname.match(/^\/characters\/([^/]+)\/?$/);
@@ -302,6 +317,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'connections') return { view: 'CONNECTIONS' };
   if (cleanHash === 'places') return { view: 'PLACES' };
   if (cleanHash === 'questions') return { view: 'QUESTIONS' };
+  if (cleanHash === 'discussion') return { view: 'DISCUSSION' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeRouteSegment(cleanHash.replace('blog/', '')) };
   if (cleanHash.startsWith('characters/')) {
     return { view: 'CHARACTERS', characterId: decodeRouteSegment(cleanHash.replace('characters/', '')) };
@@ -834,6 +850,11 @@ function App() {
       desc = lang === 'en'
         ? 'Readers ask about the world of AVOTU, and the author answers. Every published question and answer stays in the permanent archive.'
         : 'Читатели спрашивают о мире Avotu, автор отвечает. Каждый опубликованный вопрос и ответ остаётся в постоянном архиве.';
+    } else if (view === 'DISCUSSION') {
+      title = lang === 'en' ? 'Book discussion | AVOTU' : 'Обсуждение книги | Avotu';
+      desc = lang === 'en'
+        ? 'Readers discuss AVOTU as a whole: impressions, theories, favourite characters and scenes. Approved messages stay in the permanent archive.'
+        : 'Читатели обсуждают Avotu в целом: впечатления, теории, любимые герои и сцены. Одобренные сообщения остаются в постоянном архиве.';
     } else if (view === 'BLOG') {
       const post = BLOG_POSTS.find((item) => item.slug === blogSlug);
       if (blogSlug && !post) {
@@ -1083,6 +1104,14 @@ function App() {
       return;
     }
 
+    if (route.view === 'DISCUSSION') {
+      stopAudio();
+      setView('DISCUSSION');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
     if (route.view === 'COMIC') {
       stopAudio();
       setSelectedCharacterId(null);
@@ -1325,6 +1354,17 @@ function App() {
     }
     stopAudio();
     setView('QUESTIONS');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openDiscussion(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'DISCUSSION' });
+    }
+    stopAudio();
+    setView('DISCUSSION');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1700,7 +1740,7 @@ function App() {
 
   // New reference sections carry their own page H1; there the book name
   // in the header is plain brand text, not a second H1.
-  const SiteTitle = ['GLOSSARY', 'HOW', 'TIMELINE', 'CONNECTIONS', 'PLACES'].includes(view) ? 'p' : 'h1';
+  const SiteTitle = ['GLOSSARY', 'HOW', 'TIMELINE', 'CONNECTIONS', 'PLACES', 'DISCUSSION'].includes(view) ? 'p' : 'h1';
 
   return (
     <div className="app-container">
@@ -1725,17 +1765,44 @@ function App() {
           </p>
         </div>
 
-        <nav className="main-nav" aria-label={lang === 'ru' ? 'Разделы сайта' : 'Site sections'}>
-          <button className={`nav-link ${view === 'HOME' ? 'active' : ''}`} aria-current={view === 'HOME' ? 'page' : undefined} onClick={() => openHome()}>
-            {t.home}
+        <nav className="main-nav" aria-label={lang === 'ru' ? 'Читать и обсуждать' : 'Read and discuss'}>
+          <button
+            className="nav-link nav-start"
+            onClick={() => {
+              const p = readingProgress;
+              if (p && bookIndex.chapters[p.index]) {
+                const finished = p.ratio >= 0.9 && p.index + 1 < bookIndex.chapters.length;
+                const idx = finished ? p.index + 1 : p.index;
+                loadChapter(bookIndex.chapters[idx], idx, { restoreRatio: finished ? 0 : p.ratio });
+              } else {
+                loadChapter(bookIndex.chapters[0], 0);
+              }
+            }}
+          >
+            {readingProgress && bookIndex.chapters[readingProgress.index] ? t.continueNav : t.startNav}
           </button>
-          <button className={`nav-link ${view === 'LORE' ? 'active' : ''}`} aria-current={view === 'LORE' ? 'page' : undefined} onClick={() => loadLore(bookIndex.lore)}>
-            {t.lore}
+          <button className={`nav-link ${view === 'HOME' ? 'active' : ''}`} aria-current={view === 'HOME' ? 'page' : undefined} onClick={() => openHome()}>
+            {t.chapters}
           </button>
           <button className={`nav-link ${view === 'CHARACTERS' ? 'active' : ''}`} aria-current={view === 'CHARACTERS' ? 'page' : undefined} onClick={openCharacters}>
             {t.characters}
           </button>
+          <button className={`nav-link ${view === 'LORE' ? 'active' : ''}`} aria-current={view === 'LORE' ? 'page' : undefined} onClick={() => loadLore(bookIndex.lore)}>
+            {t.lore}
+          </button>
+          <button className={`nav-link ${view === 'DISCUSSION' ? 'active' : ''}`} aria-current={view === 'DISCUSSION' ? 'page' : undefined} onClick={() => openDiscussion()}>
+            {t.discussion}
+          </button>
+          <button className={`nav-link ${view === 'QUESTIONS' ? 'active' : ''}`} aria-current={view === 'QUESTIONS' ? 'page' : undefined} onClick={() => openQuestions()}>
+            {t.questions}
+          </button>
           <a className="nav-link" href="/learn.html">Avotu Learn</a>
+        </nav>
+
+        <nav className="main-nav main-nav-more" aria-label={t.moreSections}>
+          <button className={`nav-link ${view === 'HOW' ? 'active' : ''}`} aria-current={view === 'HOW' ? 'page' : undefined} onClick={() => openHowToRead()}>
+            {t.howToRead}
+          </button>
           <button className={`nav-link ${view === 'BLOG' ? 'active' : ''}`} aria-current={view === 'BLOG' ? 'page' : undefined} onClick={() => openBlog()}>
             {t.blog}
           </button>
@@ -1745,9 +1812,6 @@ function App() {
           <button className={`nav-link ${view === 'GLOSSARY' ? 'active' : ''}`} aria-current={view === 'GLOSSARY' ? 'page' : undefined} onClick={() => openGlossary()}>
             {t.glossary}
           </button>
-          <button className={`nav-link ${view === 'HOW' ? 'active' : ''}`} aria-current={view === 'HOW' ? 'page' : undefined} onClick={() => openHowToRead()}>
-            {t.howToRead}
-          </button>
           <button className={`nav-link ${view === 'TIMELINE' ? 'active' : ''}`} aria-current={view === 'TIMELINE' ? 'page' : undefined} onClick={() => openTimeline()}>
             {t.timeline}
           </button>
@@ -1756,9 +1820,6 @@ function App() {
           </button>
           <button className={`nav-link ${view === 'PLACES' ? 'active' : ''}`} aria-current={view === 'PLACES' ? 'page' : undefined} onClick={() => openPlaces()}>
             {t.places}
-          </button>
-          <button className={`nav-link ${view === 'QUESTIONS' ? 'active' : ''}`} aria-current={view === 'QUESTIONS' ? 'page' : undefined} onClick={() => openQuestions()}>
-            {t.questions}
           </button>
           {comicIssue?.pages?.length > 0 && (
             <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
@@ -1774,6 +1835,14 @@ function App() {
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
             <BookFacts lang={lang} chapterCount={bookIndex.chapters.length} />
+            {!(readingProgress && bookIndex.chapters[readingProgress.index]) && (
+              <section className="start-reading">
+                <button type="button" className="nav-btn accent start-reading-btn" onClick={() => loadChapter(bookIndex.chapters[0], 0)}>
+                  {t.startReading} →
+                </button>
+                <p className="start-reading-note">{lang === 'ru' ? `${bookIndex.chapters.length} глав · бесплатно · без регистрации` : `${bookIndex.chapters.length} chapters · free · no account needed`}</p>
+              </section>
+            )}
             {readingProgress && bookIndex.chapters[readingProgress.index] && (() => {
               const finished = readingProgress.ratio >= 0.9 && readingProgress.index + 1 < bookIndex.chapters.length;
               const idx = finished ? readingProgress.index + 1 : readingProgress.index;
@@ -2085,6 +2154,12 @@ function App() {
         {view === 'QUESTIONS' && (
           <Suspense fallback={null}>
             <LoreQuestions lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
+          </Suspense>
+        )}
+
+        {view === 'DISCUSSION' && (
+          <Suspense fallback={null}>
+            <BookDiscussion lang={lang} onHome={() => openHome()} onQuestions={() => openQuestions()} />
           </Suspense>
         )}
 

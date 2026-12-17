@@ -2071,6 +2071,60 @@ html {
   text-decoration: none;
 }
 
+/* Primary nav starts with one dominant reading action; the secondary row
+   keeps the reference extras out of the reader's way. */
+.main-nav .nav-link.nav-start {
+  color: #ffd98a;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 999px;
+  padding: 0 16px;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+}
+
+.main-nav .nav-link.nav-start::after {
+  display: none;
+}
+
+.main-nav .nav-link.nav-start:hover {
+  background: rgba(212, 175, 55, 0.12);
+  color: #ffe9b0;
+}
+
+.main-nav-more {
+  margin-top: 0.35rem;
+  gap: 1.4rem;
+  opacity: 0.85;
+}
+
+.main-nav-more .nav-link {
+  font-size: 0.72rem;
+}
+
+/* Home page: one big front door into chapter 1 for a first-time reader. */
+.start-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.5rem 0;
+  text-align: center;
+  text-indent: 0;
+}
+
+.start-reading-btn {
+  font-size: 1.15rem;
+  padding: 16px 34px;
+  min-height: 56px;
+}
+
+.start-reading-note {
+  opacity: 0.8;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
 @media (hover: none) {
   .chapter-list button:hover,
   .social-btn:hover,
