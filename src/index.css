@@ -2253,3 +2253,13 @@ html {
    no extra container/title fade on top of the chunk load. */
 .app-container .book-content.glossary,.app-container .book-content.how-to-read,.app-container .book-content.timeline,.app-container .book-content.connections,.app-container .book-content.places,.app-container .book-content.lore-questions{opacity:1;animation:none}
 .app-container .book-content.glossary .chapter-title,.app-container .book-content.how-to-read .chapter-title,.app-container .book-content.timeline .chapter-title,.app-container .book-content.connections .chapter-title,.app-container .book-content.places .chapter-title,.app-container .book-content.lore-questions .chapter-title{animation:none}
+
+/* Mobile nav compaction (live QA, 2026-12-17): on narrow screens the two
+   nav rows wrapped into ~5 tall rows with uneven vertical gaps — the flex
+   row gap and the 44px link height stacked up. Tighten row spacing and
+   link height on mobile only; nav content and order are unchanged. */
+@media (max-width: 768px) {
+  .main-nav { row-gap: 0.35rem; }
+  .main-nav .nav-link { min-height: 36px; }
+  .main-nav-more { row-gap: 0.25rem; margin-top: 0.2rem; }
+}

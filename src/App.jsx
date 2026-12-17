@@ -367,6 +367,26 @@ function readReadingProgress() {
   } catch { return null; }
 }
 
+// A stored entry only counts as progress when the reader actually read
+// something. Merely opening a chapter records {index, ratio: 0, read: []};
+// treating that as progress hid the "start from chapter 1" button and
+// produced a continue card naming a later chapter at 0 finished (live QA,
+// 2026-12-17). Legacy entries shaped like that read as "no progress"
+// without deleting them; the read marks in the chapter list keep using
+// the raw state.
+function hasReadingProgress(progress, chapters) {
+  if (!progress || !chapters?.[progress.index]) return false;
+  return progress.ratio > 0 || progress.read.length > 0;
+}
+
+// Where "continue" lands: the next chapter once the saved one is
+// finished, otherwise the saved chapter itself at its saved ratio.
+function continueTarget(progress, chapters) {
+  const finished = progress.ratio >= 0.9 && progress.index + 1 < chapters.length;
+  return { idx: finished ? progress.index + 1 : progress.index,
+    restoreRatio: finished ? 0 : progress.ratio };
+}
+
 // Opening a chapter records which chapter it is, not a scroll position:
 // the page may still sit at the previous view's offset, so measuring it
 // could mark a chapter finished unread. Reopening the saved chapter keeps
@@ -1769,17 +1789,15 @@ function App() {
           <button
             className="nav-link nav-start"
             onClick={() => {
-              const p = readingProgress;
-              if (p && bookIndex.chapters[p.index]) {
-                const finished = p.ratio >= 0.9 && p.index + 1 < bookIndex.chapters.length;
-                const idx = finished ? p.index + 1 : p.index;
-                loadChapter(bookIndex.chapters[idx], idx, { restoreRatio: finished ? 0 : p.ratio });
+              if (hasReadingProgress(readingProgress, bookIndex.chapters)) {
+                const { idx, restoreRatio } = continueTarget(readingProgress, bookIndex.chapters);
+                loadChapter(bookIndex.chapters[idx], idx, { restoreRatio });
               } else {
                 loadChapter(bookIndex.chapters[0], 0);
               }
             }}
           >
-            {readingProgress && bookIndex.chapters[readingProgress.index] ? t.continueNav : t.startNav}
+            {hasReadingProgress(readingProgress, bookIndex.chapters) ? t.continueNav : t.startNav}
           </button>
           <button className={`nav-link ${view === 'HOME' ? 'active' : ''}`} aria-current={view === 'HOME' ? 'page' : undefined} onClick={() => openHome()}>
             {t.chapters}
@@ -1835,7 +1853,7 @@ function App() {
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
             <BookFacts lang={lang} chapterCount={bookIndex.chapters.length} />
-            {!(readingProgress && bookIndex.chapters[readingProgress.index]) && (
+            {!hasReadingProgress(readingProgress, bookIndex.chapters) && (
               <section className="start-reading">
                 <button type="button" className="nav-btn accent start-reading-btn" onClick={() => loadChapter(bookIndex.chapters[0], 0)}>
                   {t.startReading} →
@@ -1843,9 +1861,8 @@ function App() {
                 <p className="start-reading-note">{lang === 'ru' ? `${bookIndex.chapters.length} глав · бесплатно · без регистрации` : `${bookIndex.chapters.length} chapters · free · no account needed`}</p>
               </section>
             )}
-            {readingProgress && bookIndex.chapters[readingProgress.index] && (() => {
-              const finished = readingProgress.ratio >= 0.9 && readingProgress.index + 1 < bookIndex.chapters.length;
-              const idx = finished ? readingProgress.index + 1 : readingProgress.index;
+            {hasReadingProgress(readingProgress, bookIndex.chapters) && (() => {
+              const { idx, restoreRatio } = continueTarget(readingProgress, bookIndex.chapters);
               const readCount = readingProgress.read.filter((n) => n < bookIndex.chapters.length).length;
               return (
                 <section className="quiz-promo continue-reading">
@@ -1856,7 +1873,7 @@ function App() {
                       <span style={{ width: `${(readCount / bookIndex.chapters.length) * 100}%` }} />
                     </div>
                   </div>
-                  <button type="button" className="nav-btn accent quiz-promo-btn" onClick={() => loadChapter(bookIndex.chapters[idx], idx, { restoreRatio: finished ? 0 : readingProgress.ratio })}>
+                  <button type="button" className="nav-btn accent quiz-promo-btn" onClick={() => loadChapter(bookIndex.chapters[idx], idx, { restoreRatio })}>
                     {lang === 'ru' ? 'Продолжить' : 'Continue'} →
                   </button>
                 </section>
