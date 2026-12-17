@@ -6,7 +6,7 @@ const COPY = {
     intro: 'Avotu — тёмное фэнтези о мире, где восемь лет назад впервые раскололось небо. На сайте все 28 глав бесплатно, на русском и английском. Регистрация не нужна.',
     cards: [
       ['С чего начать', 'С первой главы. Дальше сайт сам предложит следующую главу, а на главной появится «Продолжить чтение» — место сохраняется только на вашем устройстве.'],
-      ['Слушать', 'У каждой главы есть озвучка с музыкой: откройте главу и нажмите «Слушать главу». Голоса сгенерированы ИИ.'],
+      ['Слушать', 'Озвучка с музыкой есть в английской версии каждой главы: откройте главу по-английски и нажмите «Listen to Chapter». Голоса сгенерированы ИИ.'],
       ['Удобно с телефона', 'В главе можно изменить размер шрифта кнопками A− и A+ и включить спокойную сепию кнопкой ◐.'],
       ['Английский по книге', 'Avotu Learn переводит слово по клику, показывает другие значения, сохраняет личный словарь и карточки повторения.'],
       ['Если потерялись в мире', 'Загляните в лор, карточки персонажей и глоссарий — там коротко и без лишних спойлеров.'],
@@ -21,7 +21,7 @@ const COPY = {
     intro: 'AVOTU is dark fantasy about a world whose sky first split open eight years ago. All 28 chapters are free here, in English and Russian. No account needed.',
     cards: [
       ['Where to start', 'With chapter one. The site then offers the next chapter, and “Continue reading” appears on the home page — your place is saved only on your device.'],
-      ['Listen', 'Every chapter has narration with music: open a chapter and press “Listen to Chapter”. The voices are AI-generated.'],
+      ['Listen', 'Every chapter has English narration with music: open a chapter and press “Listen to Chapter”. The voices are AI-generated.'],
       ['Comfortable on a phone', 'Inside a chapter you can change the font size with A− and A+ and switch to calm sepia with ◐.'],
       ['Learn English with the book', 'Avotu Learn translates a word on click, shows its other senses, and keeps your dictionary and review flashcards.'],
       ['If the world gets confusing', 'Try the lore, character cards and glossary — short, and without unnecessary spoilers.'],

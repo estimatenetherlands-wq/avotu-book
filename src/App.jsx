@@ -13,6 +13,7 @@ const Timeline = lazy(() => import('./Timeline'));
 const Connections = lazy(() => import('./Connections'));
 const Places = lazy(() => import('./Places'));
 const LoreQuestions = lazy(() => import('./LoreQuestions'));
+const ChapterComments = lazy(() => import('./ChapterComments'));
 
 // OneSignal is loaded on demand too, and only on the production domain.
 let oneSignalPromise = null;
@@ -208,8 +209,10 @@ function normaliseAlias(value, lang) {
   return value.toLocaleLowerCase(lang === 'ru' ? 'ru-RU' : 'en-US');
 }
 
-// Chapters with published audio (public/audio/{ru,en}/chapter-N.mp3).
-// Bump this when audio for new chapters is uploaded.
+// Chapters with published English audio (public/audio/en/chapter-N.mp3).
+// Russian narration was removed at the author's request on 2026-12-17:
+// the player exists only in the English version. Do not restore RU audio.
+// Bump this when English audio for new chapters is uploaded.
 const LAST_AUDIO_CHAPTER = 28;
 
 function buildRoutePath(route, lang) {
@@ -430,7 +433,7 @@ function BookFacts({ lang, chapterCount }) {
     [chapterCount, ru ? 'глав' : 'chapters'],
     [ru ? '≈39 000' : '≈51,000', ru ? 'слов' : 'words'],
     [2, ru ? 'языка: RU и EN' : 'languages: RU & EN'],
-    [LAST_AUDIO_CHAPTER, ru ? 'глав с аудио' : 'chapters with audio'],
+    [LAST_AUDIO_CHAPTER, ru ? 'глав с аудио по-английски' : 'chapters with audio'],
   ];
   const platforms = [
     ['Royal Road', 'https://www.royalroad.com/fiction/210011/avotu-chronicles-of-a-fading-world'],
@@ -809,8 +812,8 @@ function App() {
     } else if (view === 'HOW') {
       title = lang === 'en' ? 'How to read and listen | AVOTU' : 'Как читать и слушать | Avotu';
       desc = lang === 'en'
-        ? 'All 28 chapters free in English and Russian, narration in every chapter, and Avotu Learn.'
-        : 'Все 28 глав бесплатно на русском и английском, озвучка каждой главы и Avotu Learn.';
+        ? 'All 28 chapters free in English and Russian, English narration in every chapter, and Avotu Learn.'
+        : 'Все 28 глав бесплатно на русском и английском, английская озвучка каждой главы и Avotu Learn.';
     } else if (view === 'TIMELINE') {
       title = lang === 'en' ? 'Timeline | AVOTU' : 'Таймлайн мира | Avotu';
       desc = lang === 'en'
@@ -1347,6 +1350,7 @@ function App() {
   }
 
   const toggleSpeech = async () => {
+    if (lang !== 'en') return;
     if (isReading) {
       stopAudio();
       return;
@@ -1354,7 +1358,7 @@ function App() {
 
     setTtsLoading(true);
     try {
-      const audio = new Audio(`/audio/${lang}/chapter-${currentIdx + 1}.mp3`);
+      const audio = new Audio(`/audio/en/chapter-${currentIdx + 1}.mp3`);
       audioRef.current = audio;
 
       audio.onended = () => {
@@ -1853,6 +1857,7 @@ function App() {
                   <button type="button" className="reading-size-btn" onClick={() => changeReadingScale(1)} disabled={readingScale >= 1.25} aria-label={lang === 'ru' ? 'Увеличить шрифт' : 'Increase text size'}>A+</button>
                 </div>
                 <button type="button" className="reading-size-btn" onClick={toggleReadingTheme} aria-pressed={readingTheme === 'sepia'} aria-label={readingTheme === 'sepia' ? (lang === 'ru' ? 'Тёмная тема чтения' : 'Dark reading theme') : (lang === 'ru' ? 'Сепия, светлая тема чтения' : 'Sepia reading theme')} title={lang === 'ru' ? 'Тема чтения' : 'Reading theme'}>◐</button>
+                {lang === 'en' && (
                 <button
                   className={`tts-btn ${isReading ? 'reading' : ''} ${ttsLoading ? 'loading' : ''}`}
                   onClick={toggleSpeech}
@@ -1863,6 +1868,7 @@ function App() {
                   <span className="tts-icon">{ttsLoading ? '...' : isReading ? '■' : '♪'}</span>
                   <span className="tts-tooltip">{currentIdx >= LAST_AUDIO_CHAPTER ? t.audioMissing : ttsLoading ? t.generating : isReading ? t.stop : t.listen}</span>
                 </button>
+                )}
 
                 {lang === 'en' && (
                   <button
@@ -1931,6 +1937,12 @@ function App() {
                 <span className="stat-label">Author.Today</span>
               </a>
             </div>
+
+            {currentIdx !== null && (
+              <Suspense fallback={null}>
+                <ChapterComments chapter={currentIdx + 1} lang={lang} />
+              </Suspense>
+            )}
 
             <div className="nav-buttons">
               {currentContent.index !== undefined && currentContent.index > 0 && (
