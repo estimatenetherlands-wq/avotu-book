@@ -354,5 +354,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/audio/ru/:path*",
+      "destination": "/how-to-read",
+      "permanent": false
+    }
   ]
 }
