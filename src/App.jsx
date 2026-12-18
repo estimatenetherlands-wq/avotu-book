@@ -1895,7 +1895,6 @@ function App() {
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
-            <BookFacts lang={lang} chapterCount={bookIndex.chapters.length} />
             {!hasReadingProgress(readingProgress, bookIndex.chapters) && (
               <section className="start-reading">
                 <button type="button" className="nav-btn accent start-reading-btn" onClick={() => loadChapter(bookIndex.chapters[0], 0)}>
@@ -1908,22 +1907,16 @@ function App() {
               const { idx, restoreRatio } = continueTarget(readingProgress, bookIndex.chapters);
               const readCount = readingProgress.read.filter((n) => n < bookIndex.chapters.length).length;
               return (
-                <section className="quiz-promo continue-reading">
-                  <div className="quiz-promo-copy">
-                    <h3>{lang === 'ru' ? 'Продолжить чтение' : 'Continue reading'}</h3>
-                    <p>{bookIndex.chapters[idx].title}{readCount > 0 ? (lang === 'ru' ? ` · дочитано глав: ${readCount} из ${bookIndex.chapters.length}` : ` · ${readCount} of ${bookIndex.chapters.length} chapters finished`) : ''}</p>
-                    <div className="reading-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={bookIndex.chapters.length} aria-valuenow={readCount} aria-label={lang === 'ru' ? 'Прогресс по книге' : 'Book progress'}>
-                      <span style={{ width: `${(readCount / bookIndex.chapters.length) * 100}%` }} />
-                    </div>
-                  </div>
-                  <button type="button" className="nav-btn accent quiz-promo-btn" onClick={() => loadChapter(bookIndex.chapters[idx], idx, { restoreRatio })}>
+                <section className="continue-strip">
+                  <span className="continue-strip-text">
+                    {lang === 'ru' ? 'Продолжить: ' : 'Continue: '}{bookIndex.chapters[idx].title}{readCount > 0 ? (lang === 'ru' ? ` · дочитано глав: ${readCount} из ${bookIndex.chapters.length}` : ` · ${readCount} of ${bookIndex.chapters.length} chapters finished`) : ''}
+                  </span>
+                  <button type="button" className="nav-btn accent continue-strip-btn" onClick={() => loadChapter(bookIndex.chapters[idx], idx, { restoreRatio })}>
                     {lang === 'ru' ? 'Продолжить' : 'Continue'} →
                   </button>
                 </section>
               );
             })()}
-            <LearnPromo t={t} onHow={() => openBlog('learn-english-with-avotu')} />
-            <QuizPromo t={t} onOpen={() => openQuiz()} />
             <div className="chapter-list">
               {bookIndex.chapters.map((chapter, idx) => (
                 <button key={chapter.id} onClick={() => loadChapter(chapter, idx)}>
@@ -1932,6 +1925,10 @@ function App() {
                 </button>
               ))}
             </div>
+
+            <BookFacts lang={lang} chapterCount={bookIndex.chapters.length} />
+            <LearnPromo t={t} onHow={() => openBlog('learn-english-with-avotu')} />
+            <QuizPromo t={t} onOpen={() => openQuiz()} />
 
             <section className="seo-section">
               <h3 className="seo-title">{t.seoTitle}</h3>
