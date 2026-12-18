@@ -17,10 +17,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/comic",
-      "destination": "/index.html"
-    },
-    {
       "source": "/blog",
       "destination": "/index.html"
     },
@@ -46,10 +42,6 @@
     },
     {
       "source": "/characters/",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/comic/",
       "destination": "/index.html"
     },
     {
@@ -174,15 +166,6 @@
     },
     {
       "source": "/characters/:id",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/comic",
       "headers": [
         {
           "key": "Cache-Control",

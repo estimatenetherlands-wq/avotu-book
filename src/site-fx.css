@@ -28,18 +28,18 @@
 }
 
 /* Порядковый номер для ступенчатого появления (до 12, дальше одинаково) */
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(1)  { --fx-i: 0; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(2)  { --fx-i: 1; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(3)  { --fx-i: 2; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(4)  { --fx-i: 3; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(5)  { --fx-i: 4; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(6)  { --fx-i: 5; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(7)  { --fx-i: 6; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(8)  { --fx-i: 7; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(9)  { --fx-i: 8; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(10) { --fx-i: 9; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(11) { --fx-i: 10; }
-:is(.chapter-list button, .character-card, .lore-section, .lore-fact, .comic-page):nth-child(n+12) { --fx-i: 11; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(1)  { --fx-i: 0; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(2)  { --fx-i: 1; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(3)  { --fx-i: 2; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(4)  { --fx-i: 3; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(5)  { --fx-i: 4; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(6)  { --fx-i: 5; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(7)  { --fx-i: 6; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(8)  { --fx-i: 7; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(9)  { --fx-i: 8; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(10) { --fx-i: 9; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(11) { --fx-i: 10; }
+:is(.chapter-list button, .character-card, .lore-section, .lore-fact):nth-child(n+12) { --fx-i: 11; }
 
 
 /* =========================================================================
@@ -72,7 +72,7 @@
   animation: fx-fade-down 0.7s var(--ease) 0.12s backwards;
 }
 
-/* печать под заголовками разделов (лор, персонажи, комикс) пульсирует */
+/* печать под заголовками разделов (лор, персонажи) пульсирует */
 .app-container:not([data-chapter-theme]) .chapter-title::after {
   animation: ct-seal-pulse 3.5s ease-in-out infinite;
 }
@@ -507,16 +507,6 @@
   color: var(--fx-text);
 }
 
-/* --- комикс: страницы проявляются по очереди --- */
-.comic-heading {
-  animation: fx-fade-down 0.6s var(--ease) backwards;
-}
-
-.comic-page {
-  animation: fx-rise-in 0.6s var(--ease) backwards;
-  animation-delay: calc(0.1s + var(--fx-i, 0) * 80ms);
-}
-
 
 /* =========================================================================
    4. ЛОР
@@ -853,8 +843,6 @@
   .character-card,
   .character-card::after,
   .character-card-body::after,
-  .comic-heading,
-  .comic-page,
   .lore-kicker,
   .lore-intro,
   .lore-intro::after,

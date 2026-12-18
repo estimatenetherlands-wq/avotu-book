@@ -80,7 +80,6 @@ const COPY = {
     home: 'Главная',
     lore: 'Лор',
     characters: 'Персонажи',
-    comic: 'Комикс',
     blog: 'Блог',
     quiz: 'Квиз',
     glossary: 'Глоссарий',
@@ -128,13 +127,11 @@ const COPY = {
     loading: 'Загрузка...',
     characterIndex: 'Список персонажей',
     characterIntro: 'Референсы и краткие описания ключевых персонажей.',
-    comicIntro: 'Первая глава в покадровой сборке. Арт без встроенного текста, все надписи добавляются отдельно.',
     backToReading: 'Вернуться к чтению',
     seoTitle: 'О проекте Avotu',
     seoText:
       'Добро пожаловать в мир Avotu — эпическую дарк-фэнтези сагу, доступную для чтения онлайн бесплатно. Это хроники огненного эльфа, людей из другого мира и тех, кто пытается сохранить человечность в мире пепла.',
     audioMissing: 'Озвучка этой главы пока не готова.',
-    comicSoon: 'Комикс пока готовится. Загляните позже.',
     learnModeOn: 'Режим обучения: Вкл 🎓',
     learnModeOff: 'Режим обучения: Выкл 🎓',
     learnInstructions: 'Нажмите на слово или выделите фразу для дословного перевода.',
@@ -144,7 +141,6 @@ const COPY = {
     home: 'Home',
     lore: 'Lore',
     characters: 'Characters',
-    comic: 'Comic',
     blog: 'Blog',
     quiz: 'Quiz',
     glossary: 'Glossary',
@@ -192,13 +188,11 @@ const COPY = {
     loading: 'Loading...',
     characterIndex: 'Character Index',
     characterIntro: 'Reference sheets and short descriptions for key characters.',
-    comicIntro: 'Chapter one assembled panel by panel. Art stays text-free; lettering is added separately.',
     backToReading: 'Back to reading',
     seoTitle: 'About Avotu Project',
     seoText:
       'Welcome to the world of Avotu, an epic dark fantasy saga available to read online for free. These are chronicles of a fire elf, people from another world, and survivors trying to keep their humanity in a world of ash.',
     audioMissing: 'Audio for this chapter is not ready yet.',
-    comicSoon: 'The comic is still in the works. Please check back later.',
     learnModeOn: 'Learn Mode: On 🎓',
     learnModeOff: 'Learn Mode: Off 🎓',
     learnInstructions: 'Click any word or highlight a phrase for literal translation.',
@@ -246,7 +240,6 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'LORE') path = '/lore';
   else if (route.view === 'CHARACTERS' && route.characterId) path = `/characters/${encodeURIComponent(route.characterId)}`;
   else if (route.view === 'CHARACTERS') path = '/characters';
-  else if (route.view === 'COMIC') path = '/comic';
   else if (route.view === 'BLOG' && route.slug) path = `/blog/${encodeURIComponent(route.slug)}`;
   else if (route.view === 'BLOG') path = '/blog';
   else if (route.view === 'QUIZ') path = '/quiz';
@@ -287,7 +280,6 @@ function parseRoutePath(rawPathname) {
   }
   if (pathname === '/lore') return { view: 'LORE' };
   if (pathname === '/characters') return { view: 'CHARACTERS' };
-  if (pathname === '/comic') return { view: 'COMIC' };
   if (pathname === '/blog') return { view: 'BLOG' };
   if (pathname === '/quiz') return { view: 'QUIZ' };
   if (pathname === '/glossary') return { view: 'GLOSSARY' };
@@ -315,7 +307,6 @@ function parseRouteHash(hash) {
   if (deadChapterHash) return { view: 'CHAPTER_NOT_FOUND', path: `/chapter/${deadChapterHash[1]}` };
   if (cleanHash === 'lore') return { view: 'LORE' };
   if (cleanHash === 'characters') return { view: 'CHARACTERS' };
-  if (cleanHash === 'comic') return { view: 'COMIC' };
   if (cleanHash === 'blog') return { view: 'BLOG' };
   if (cleanHash === 'quiz') return { view: 'QUIZ' };
   if (cleanHash === 'glossary') return { view: 'GLOSSARY' };
@@ -507,7 +498,6 @@ function App() {
   const [view, setView] = useState('HOME');
   const [bookIndex, setBookIndex] = useState(null);
   const [characters, setCharacters] = useState([]);
-  const [comicIssue, setComicIssue] = useState(null);
   const [selectedCharacterId, setSelectedCharacterId] = useState(null);
   const [blogSlug, setBlogSlug] = useState(null);
   const [currentContent, setCurrentContent] = useState(null);
@@ -575,7 +565,7 @@ function App() {
   const t = COPY[lang];
 
   // Анимированная тема главы (chapter-themes.css/js): у каждой главы свой
-  // дизайн, на главной/лоре/персонажах/комиксе тема снимается.
+  // дизайн, на главной/лоре/персонажах тема снимается.
   // Escape закрывает попап перевода (клавиатура)
   useEffect(() => {
     if (!activeWordInfo) return;
@@ -727,19 +717,12 @@ function App() {
       fetch(`/content/${lang}/characters.json`).then((res) => {
         if (!res.ok) throw new Error(`Failed to load characters: ${res.status}`);
         return res.json();
-      }),
-      fetch('/comics/issue-001/manifest.json')
-        .then((res) => {
-          if (!res.ok) return null;
-          return res.json();
-        })
-        .catch(() => null)
+      })
     ])
-      .then(([indexData, characterData, comicData]) => {
+      .then(([indexData, characterData]) => {
         if (cancelled) return;
         setBookIndex(indexData);
         setCharacters(characterData.characters || []);
-        setComicIssue(comicData);
         setLoading(false);
       })
       .catch((err) => {
@@ -841,14 +824,6 @@ function App() {
       desc = lang === 'en'
         ? 'Character gallery of AVOTU: the fire elf, five friends from Earth, mages and monsters.'
         : 'Галерея персонажей Avotu: огненный эльф, пять друзей с Земли, маги и монстры.';
-    } else if (view === 'COMIC') {
-      title = `${t.comic} | Avotu Saga`;
-      desc = lang === 'en'
-        ? 'Panel-by-panel comic adaptation of Avotu Saga.'
-        : 'Покадровая комикс-адаптация саги Avotu.';
-      // Still a placeholder without panels, so keep it out of search
-      // indexes until the comic itself is ready.
-      noindex = true;
     } else if (view === 'QUIZ') {
       title = lang === 'en'
         ? 'Which of the five friends are you? | AVOTU Quiz'
@@ -1161,18 +1136,6 @@ function App() {
       return;
     }
 
-    if (route.view === 'COMIC') {
-      stopAudio();
-      setSelectedCharacterId(null);
-      setCurrentIdx(null);
-      setCurrentLoreFile(null);
-      setCurrentContent(null);
-      setView('COMIC');
-      setLoading(false);
-      scrollToRoutePosition(route.scrollY);
-      return;
-    }
-
     stopAudio();
     setSelectedCharacterId(null);
     setCurrentIdx(null);
@@ -1298,22 +1261,6 @@ function App() {
     stopAudio();
     setSelectedCharacterId(null);
     setView('CHARACTERS');
-    setLoading(false);
-    scrollToRoutePosition(options.scrollY);
-  }
-
-  function openComic(options = {}) {
-    if (!options.skipHistory) {
-      rememberCurrentScroll();
-      writeRoute({ view: 'COMIC' });
-    }
-
-    stopAudio();
-    setSelectedCharacterId(null);
-    setCurrentIdx(null);
-    setCurrentLoreFile(null);
-    setCurrentContent(null);
-    setView('COMIC');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1882,15 +1829,10 @@ function App() {
           <button className={`nav-link ${view === 'PLACES' ? 'active' : ''}`} aria-current={view === 'PLACES' ? 'page' : undefined} onClick={() => openPlaces()}>
             {t.places}
           </button>
-          {comicIssue?.pages?.length > 0 && (
-            <button className={`nav-link ${view === 'COMIC' ? 'active' : ''}`} aria-current={view === 'COMIC' ? 'page' : undefined} onClick={openComic}>
-              {t.comic}
-            </button>
-          )}
         </nav>
       </header>
 
-      <main id="main-content" tabIndex={-1} className={`content-wrapper ${view === 'CHARACTERS' ? 'characters-wide' : ''} ${view === 'LORE' ? 'lore-wide' : ''} ${view === 'COMIC' ? 'comic-wide' : ''} ${view === 'MAP' ? 'map-wide' : ''}`}>
+      <main id="main-content" tabIndex={-1} className={`content-wrapper ${view === 'CHARACTERS' ? 'characters-wide' : ''} ${view === 'LORE' ? 'lore-wide' : ''} ${view === 'MAP' ? 'map-wide' : ''}`}>
         {view === 'HOME' && (
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
@@ -1941,32 +1883,6 @@ function App() {
           <section className="book-content">
             <h2 className="chapter-title">{t.chapterNotFoundTitle}</h2>
             <p className="home-description">{t.chapterNotFoundText}</p>
-            <div className="nav-buttons">
-              <button onClick={() => openHome()} className="nav-btn">← {t.toc}</button>
-            </div>
-          </section>
-        )}
-
-        {view === 'COMIC' && (
-          <section className="comic-reader">
-            <div className="comic-heading">
-              <h2 className="chapter-title">{comicIssue?.title || t.comic}</h2>
-              <p>{comicIssue?.pages?.length > 0 ? t.comicIntro : t.comicSoon}</p>
-            </div>
-
-            <div className="comic-pages">
-              {(comicIssue?.pages || []).map((page, index) => (
-                <figure key={page.id || page.image} className="comic-page">
-                  <img
-                    src={page.image}
-                    alt={page.title || `${t.comic} ${index + 1}`}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                  />
-                </figure>
-              ))}
-            </div>
-
             <div className="nav-buttons">
               <button onClick={() => openHome()} className="nav-btn">← {t.toc}</button>
             </div>
