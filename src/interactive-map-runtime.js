@@ -29,7 +29,7 @@ window.addEventListener = function(type, fn, opts){ __globalListeners.push([wind
    7314×4114 (JPEG q90 — PNG на 43 МБ просмотрщик не отдаёт);
    PNG-оригинал без пересжатия открывает кнопка «Оригинал». */
 var IMG_WORLD = { src:"/map-assets/world-map-master-v9.svg", w:7314, h:4114 };
-var IMG_ORIGINAL = "/map-assets/world-map-master-v9.svg";
+var IMG_ORIGINAL = "/map-assets/world-map-original.html";
 
 /* ---------- Значки категорий ---------- */
 var ICONS = {
@@ -563,14 +563,24 @@ function initWorld(){
      финал всегда в полном разрешении. */
   mapImg.src = "/map-assets/world-map-preview.svg";
   var ml = document.getElementById("mapLoading");
-  var full = new Image();
-  full.decoding = "async";
-  full.onload = function(){
-    mapImg.src = view.img.src;
-    if (ml) ml.hidden = true;
-  };
-  full.onerror = function(){ if (ml) ml.hidden = true; };
-  full.src = view.img.src;
+  /* Полный холст на сайте собран из 4 тайлов-квадрантов того же
+     мастер-листа 7314×4114 (один файл не проходит в репозиторий);
+     когда все тайлы загружены, они перекрывают превью. */
+  var tiles = [0, 1, 2, 3].map(function(i){ return document.getElementById("mapTile" + i); });
+  var tilesLeft = tiles.length;
+  function tileDone(){
+    tilesLeft--;
+    if (tilesLeft <= 0){
+      tiles.forEach(function(t){ if (t) t.style.visibility = "visible"; });
+      mapImg.style.display = "none";
+      if (ml) ml.hidden = true;
+    }
+  }
+  tiles.forEach(function(t){
+    if (!t){ tileDone(); return; }
+    if (t.complete && t.naturalWidth > 0) tileDone();
+    else { t.addEventListener("load", tileDone); t.addEventListener("error", tileDone); }
+  });
   setTimeout(function(){ if (ml) ml.hidden = true; }, 20000);
   mapImg.style.width = view.img.w + "px"; mapImg.style.height = view.img.h + "px";
   mapImg.style.left = "0px"; mapImg.style.top = "0px";
