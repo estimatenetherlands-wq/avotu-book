@@ -12,6 +12,7 @@ const HowToRead = lazy(() => import('./HowToRead'));
 const Timeline = lazy(() => import('./Timeline'));
 const Connections = lazy(() => import('./Connections'));
 const Places = lazy(() => import('./Places'));
+const WorldMap = lazy(() => import('./WorldMap'));
 const LoreQuestions = lazy(() => import('./LoreQuestions'));
 const BookDiscussion = lazy(() => import('./BookDiscussion'));
 const ChapterComments = lazy(() => import('./ChapterComments'));
@@ -85,6 +86,7 @@ const COPY = {
     timeline: 'Таймлайн',
     connections: 'Связи',
     places: 'Места',
+    map: 'Карта мира',
     questions: 'Вопросы о лоре',
     discussion: 'Обсуждение',
     chapters: 'Главы',
@@ -148,6 +150,7 @@ const COPY = {
     timeline: 'Timeline',
     connections: 'Connections',
     places: 'Places',
+    map: 'World Map',
     questions: 'Lore questions',
     discussion: 'Discussion',
     chapters: 'Chapters',
@@ -250,6 +253,7 @@ function buildRoutePath(route, lang) {
   else if (route.view === 'TIMELINE') path = '/timeline';
   else if (route.view === 'CONNECTIONS') path = '/connections';
   else if (route.view === 'PLACES') path = '/places';
+  else if (route.view === 'MAP') path = '/map';
   else if (route.view === 'QUESTIONS') path = '/questions';
   else if (route.view === 'DISCUSSION') path = '/discussion';
   return lang === 'en' ? `${path}?lang=en` : path;
@@ -289,6 +293,7 @@ function parseRoutePath(rawPathname) {
   if (pathname === '/timeline') return { view: 'TIMELINE' };
   if (pathname === '/connections') return { view: 'CONNECTIONS' };
   if (pathname === '/places') return { view: 'PLACES' };
+  if (pathname === '/map') return { view: 'MAP' };
   if (pathname === '/questions') return { view: 'QUESTIONS' };
   if (pathname === '/discussion') return { view: 'DISCUSSION' };
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
@@ -316,6 +321,7 @@ function parseRouteHash(hash) {
   if (cleanHash === 'timeline') return { view: 'TIMELINE' };
   if (cleanHash === 'connections') return { view: 'CONNECTIONS' };
   if (cleanHash === 'places') return { view: 'PLACES' };
+  if (cleanHash === 'map') return { view: 'MAP' };
   if (cleanHash === 'questions') return { view: 'QUESTIONS' };
   if (cleanHash === 'discussion') return { view: 'DISCUSSION' };
   if (cleanHash.startsWith('blog/')) return { view: 'BLOG', slug: decodeRouteSegment(cleanHash.replace('blog/', '')) };
@@ -865,6 +871,11 @@ function App() {
       desc = lang === 'en'
         ? 'The ash wastes, the Observatory of Sivarus, Agdash and the underwater kingdom of the Hydroli — a gazetteer without invented geography or late spoilers.'
         : 'Пепельные пустоши, Обсерватория Сиваруса, Агдаш и подводное царство гидроли — справочник мест без выдуманной географии и поздних спойлеров.';
+    } else if (view === 'MAP') {
+      title = lang === 'en' ? 'World Map | AVOTU' : 'Карта мира | Avotu';
+      desc = lang === 'en'
+        ? 'An approximate map of the world with the main locations marked. The map is schematic and shown at a reduced scale.'
+        : 'Примерная карта мира: отмечены основные локации. Карта схематична и приведена в уменьшенном масштабе.';
     } else if (view === 'QUESTIONS') {
       title = lang === 'en' ? 'Reader questions about the lore | AVOTU' : 'Вопросы читателей о лоре | Avotu';
       desc = lang === 'en'
@@ -1111,6 +1122,14 @@ function App() {
     if (route.view === 'PLACES') {
       stopAudio();
       setView('PLACES');
+      setLoading(false);
+      scrollToRoutePosition(route.scrollY);
+      return;
+    }
+
+    if (route.view === 'MAP') {
+      stopAudio();
+      setView('MAP');
       setLoading(false);
       scrollToRoutePosition(route.scrollY);
       return;
@@ -1363,6 +1382,17 @@ function App() {
     }
     stopAudio();
     setView('PLACES');
+    setLoading(false);
+    scrollToRoutePosition(options.scrollY);
+  }
+
+  function openMap(options = {}) {
+    if (!options.skipHistory) {
+      rememberCurrentScroll();
+      writeRoute({ view: 'MAP' });
+    }
+    stopAudio();
+    setView('MAP');
     setLoading(false);
     scrollToRoutePosition(options.scrollY);
   }
@@ -1760,7 +1790,7 @@ function App() {
 
   // New reference sections carry their own page H1; there the book name
   // in the header is plain brand text, not a second H1.
-  const SiteTitle = ['GLOSSARY', 'HOW', 'TIMELINE', 'CONNECTIONS', 'PLACES', 'DISCUSSION'].includes(view) ? 'p' : 'h1';
+  const SiteTitle = ['GLOSSARY', 'HOW', 'TIMELINE', 'CONNECTIONS', 'PLACES', 'MAP', 'DISCUSSION'].includes(view) ? 'p' : 'h1';
 
   return (
     <div className="app-container">
@@ -1808,6 +1838,9 @@ function App() {
           <button className={`nav-link ${view === 'LORE' ? 'active' : ''}`} aria-current={view === 'LORE' ? 'page' : undefined} onClick={() => loadLore(bookIndex.lore)}>
             {t.lore}
           </button>
+          <button className={`nav-link ${view === 'MAP' ? 'active' : ''}`} aria-current={view === 'MAP' ? 'page' : undefined} onClick={() => openMap()}>
+            {t.map}
+          </button>
           <button className={`nav-link ${view === 'DISCUSSION' ? 'active' : ''}`} aria-current={view === 'DISCUSSION' ? 'page' : undefined} onClick={() => openDiscussion()}>
             {t.discussion}
           </button>
@@ -1847,7 +1880,7 @@ function App() {
         </nav>
       </header>
 
-      <main id="main-content" tabIndex={-1} className={`content-wrapper ${view === 'CHARACTERS' ? 'characters-wide' : ''} ${view === 'LORE' ? 'lore-wide' : ''} ${view === 'COMIC' ? 'comic-wide' : ''}`}>
+      <main id="main-content" tabIndex={-1} className={`content-wrapper ${view === 'CHARACTERS' ? 'characters-wide' : ''} ${view === 'LORE' ? 'lore-wide' : ''} ${view === 'COMIC' ? 'comic-wide' : ''} ${view === 'MAP' ? 'map-wide' : ''}`}>
         {view === 'HOME' && (
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
@@ -2165,6 +2198,12 @@ function App() {
         {view === 'PLACES' && (
           <Suspense fallback={null}>
             <Places lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
+          </Suspense>
+        )}
+
+        {view === 'MAP' && (
+          <Suspense fallback={null}>
+            <WorldMap lang={lang} onHome={() => openHome()} onLore={() => loadLore(bookIndex.lore)} />
           </Suspense>
         )}
 

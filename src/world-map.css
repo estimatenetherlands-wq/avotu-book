@@ -1,0 +1,5 @@
+.content-wrapper.map-wide{max-width:1400px}
+.world-map-figure{margin:24px 0}
+.world-map-figure a{display:block}
+.world-map-img{display:block;width:100%;height:auto;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(255,255,255,.03)}
+.world-map-caption{margin-top:12px;line-height:1.6;color:var(--muted);font-size:.95rem}

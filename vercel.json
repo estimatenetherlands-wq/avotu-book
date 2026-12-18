@@ -93,6 +93,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/map",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/map/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/questions",
       "destination": "/index.html"
     },
@@ -336,7 +344,25 @@
       ]
     },
     {
+      "source": "/map",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/places/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/map/",
       "headers": [
         {
           "key": "Cache-Control",
