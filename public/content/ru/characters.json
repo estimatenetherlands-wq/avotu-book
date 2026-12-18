@@ -72,7 +72,7 @@
       "id": "yura",
       "name": "Юра / Юрий",
       "role": "Исекаец, бригадир рудника",
-      "image": "/characters/yura/reference-sheet-v3.svg",
+      "image": "/characters/yura/reference-sheet-v4.svg",
       "shortDescription": "Нервная энергия, превращенная в дисциплину, порядок и работу.",
       "description": "Юра нашел свое место в хаосе Восточного рудника Агдаша. Он боится, но не сдается: превращает панику в инструкции, смены, маркировки и выживание людей вокруг.",
       "aliases": [
@@ -87,7 +87,7 @@
         "Юрием",
         "Юрии"
       ],
-      "avatar": "/characters/yura/avatar-v5.svg"
+      "avatar": "/characters/yura/avatar-v6.svg"
     },
     {
       "id": "zhenya",
