@@ -1,11 +1,13 @@
 import './places.css';
 
-// Gazetteer, not a map: the published chapters do not agree on directions
-// and distances between these places, so any map would invent geography.
+// Gazetteer companion to the approximate world map: the published chapters
+// do not agree on exact directions and distances, so the map stays schematic.
 const COPY = {
   ru: {
     title: 'Места увядающего мира',
-    intro: 'Справочник мест из опубликованного лора и ранних глав, без поздних спойлеров. Карты здесь нет намеренно: книга не даёт надёжных расстояний и направлений между этими местами, а выдумывать географию мы не будем.',
+    introBefore: 'Справочник мест из опубликованного лора и ранних глав, без поздних спойлеров. Он дополняет ',
+    mapLink: 'примерную карту мира',
+    introAfter: ': на ней отмечены основные локации, однако расстояния и направления между ними схематичны и не точны.',
     places: [
       ['Пепельные пустоши', 'Руины и пепел на месте погибшей цивилизации. Здесь бродят местные чудовища, а из разрывов реальности выходят твари иных миров; выживание стало роскошью.'],
       ['Катакомбы рухнувшего города', 'Тёмное укрытие под руинами, где пятеро друзей с Земли впервые прячутся от твари наверху. Название города книга не называет.'],
@@ -20,7 +22,9 @@ const COPY = {
   },
   en: {
     title: 'Places of the fading world',
-    intro: 'A gazetteer from the published lore and early chapters, with no late spoilers. There is deliberately no map: the book gives no reliable distances or directions between these places, and we will not invent geography.',
+    introBefore: 'A gazetteer from the published lore and early chapters, with no late spoilers. It complements the ',
+    mapLink: 'approximate world map',
+    introAfter: ': the main locations are marked there, but the distances and directions between them are schematic and not exact.',
     places: [
       ['The ash wastes', 'Ruins and ash where civilization stood. Local monsters roam here, creatures from other worlds crawl out of the rifts in reality, and survival has become a luxury.'],
       ['Catacombs of a fallen city', 'A dark shelter under the ruins where the five friends from Earth first hide from the creature above. The book never names the city.'],
@@ -40,7 +44,16 @@ export default function Places({ lang, onHome, onLore }) {
   return (
     <section className="book-content places">
       <h1 className="chapter-title">{c.title}</h1>
-      <p className="home-description">{c.intro}</p>
+      <p className="home-description">
+        {c.introBefore}
+        <a
+          href={lang === 'en' ? '/map?lang=en' : '/map'}
+          style={{ color: 'var(--lightning)', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+        >
+          {c.mapLink}
+        </a>
+        {c.introAfter}
+      </p>
       <div className="places-list">
         {c.places.map(([title, text]) => (
           <article className="places-card" key={title}>
