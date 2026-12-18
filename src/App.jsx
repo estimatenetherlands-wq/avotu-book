@@ -779,11 +779,14 @@ function App() {
     let desc = t.seoText;
     let noindex = false;
     let ogType = 'website';
-    const defaultImage = 'https://avotu-book.vercel.app/hero-bg-v2.svg';
+    const defaultImage = 'https://avotu-book.vercel.app/og-image.svg';
     let image = defaultImage;
 
     if (view === 'CHAPTER' && currentContent) {
       title = `${currentContent.title} | Avotu Saga`;
+      if (currentIdx !== null && currentIdx !== undefined) {
+        image = `https://avotu-book.vercel.app/chapter-headers/chapter-${String(currentIdx + 1).padStart(2, '0')}.svg`;
+      }
       const first = Array.isArray(currentContent.paragraphs)
         ? currentContent.paragraphs.find((x) => typeof x === 'string' && x.trim().length > 40)
         : null;
@@ -922,11 +925,11 @@ function App() {
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', desc);
     setMeta('name', 'twitter:image', image);
-    // The static 1024x1024 dimensions describe only the default hero
-    // image; a character portrait must not inherit them.
+    // The static 1200x630 dimensions describe only the default og card;
+    // a chapter header or character portrait must not inherit them.
     if (image === defaultImage) {
-      setMeta('property', 'og:image:width', '1024');
-      setMeta('property', 'og:image:height', '1024');
+      setMeta('property', 'og:image:width', '1200');
+      setMeta('property', 'og:image:height', '630');
     } else {
       document.querySelector('meta[property="og:image:width"]')?.remove();
       document.querySelector('meta[property="og:image:height"]')?.remove();
@@ -1837,6 +1840,16 @@ function App() {
           <div className="book-content">
             <h2 className="chapter-title">{t.toc}</h2>
             <p className="home-description">{bookIndex.description}</p>
+            <figure className="book-cover-block">
+              <img
+                src="/book-cover.svg"
+                alt={lang === 'ru' ? 'Обложка книги «Avotu: Хроники Увядающего Мира»: огненный эльф Авоту с Клинком Природы перед порталом и крепостью Агдаш' : 'Cover of “Avotu: Chronicles of a Fading World”: the fire elf Avotu with the Blade of Nature before a portal and the fortress of Agdash'}
+                width="800"
+                height="1200"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </figure>
             {!hasReadingProgress(readingProgress, bookIndex.chapters) && (
               <section className="start-reading">
                 <button type="button" className="nav-btn accent start-reading-btn" onClick={() => loadChapter(bookIndex.chapters[0], 0)}>
@@ -1891,6 +1904,21 @@ function App() {
 
         {view === 'CHAPTER' && currentContent && (
           <article className={`book-content chapter-reading${readingTheme === 'sepia' ? ' reading-sepia' : ''}`} style={{ '--reading-scale': readingScale }}>
+            {currentIdx !== null && currentIdx !== undefined && (
+              <figure className="chapter-art">
+                <picture>
+                  <source media="(max-width: 640px)" srcSet={`/chapter-headers/chapter-${String(currentIdx + 1).padStart(2, '0')}-mobile.svg`} />
+                  <img
+                    src={`/chapter-headers/chapter-${String(currentIdx + 1).padStart(2, '0')}.svg`}
+                    alt={lang === 'ru' ? `Иллюстрация к главе: ${currentContent.title}` : `Illustration for the chapter: ${currentContent.title}`}
+                    width="1600"
+                    height="900"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </picture>
+              </figure>
+            )}
             <div className="chapter-header">
               <h2 className="chapter-title">{currentContent.title}</h2>
               <div className="chapter-actions">
@@ -1950,7 +1978,11 @@ function App() {
 
             {currentContent.paragraphs.map((paragraph, index) => {
               if (paragraph === '***') {
-                return <div key={index} className="scene-break" />;
+                return (
+                  <div key={index} className="scene-break" aria-hidden="true">
+                    <img className="scene-divider-img" src="/scene-divider.svg" alt="" width="1200" height="160" loading="lazy" decoding="async" />
+                  </div>
+                );
               }
 
               if (lang === 'en' && isLearnMode) {
