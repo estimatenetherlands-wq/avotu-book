@@ -117,7 +117,6 @@ const COPY = {
     prev: 'Предыдущая глава',
     next: 'Следующая глава',
     author: 'Автор',
-    telegram: 'Telegram: Mays Netherlands Life',
     subscribe: 'Уведомлять о новых главах',
     views: 'просмотров',
     likes: 'лайков',
@@ -178,7 +177,6 @@ const COPY = {
     prev: 'Previous Chapter',
     next: 'Next Chapter',
     author: 'Author',
-    telegram: 'Telegram: Mays Netherlands Life',
     subscribe: 'Notify me about new chapters',
     views: 'views',
     likes: 'likes',
@@ -2001,9 +1999,6 @@ function App() {
                 <span className="stat-icon">{hasLiked ? '♥' : '♡'}</span>
                 <span className="stat-label">{hasLiked ? (lang === 'ru' ? 'Спасибо!' : 'Thank you!') : (lang === 'ru' ? 'Понравилась глава?' : 'Liked this chapter?')}</span>
               </button>
-              <a href="https://t.me/+DvrrPepDmjphMDli" target="_blank" rel="noopener noreferrer" className="like-btn">
-                <span className="stat-label">Telegram</span>
-              </a>
               <a href="https://www.tiktok.com/@maysauthor" target="_blank" rel="noopener noreferrer" className="like-btn">
                 <span className="stat-label">TikTok</span>
               </a>
@@ -2240,9 +2235,6 @@ function App() {
           </button>
         </div>
         <div className="footer-actions">
-          <a href="https://t.me/+DvrrPepDmjphMDli" target="_blank" rel="noopener noreferrer" className="social-btn telegram">
-            <span>{t.telegram}</span>
-          </a>
           <a href="https://www.instagram.com/mays_csq?igsh=Zmh6aGo3cG42OHk4" target="_blank" rel="noopener noreferrer" className="social-btn instagram">
             <span>Instagram</span>
           </a>

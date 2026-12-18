@@ -816,16 +816,6 @@ html {
   text-shadow: none;
 }
 
-.social-btn.telegram {
-  background: rgba(36, 161, 222, 0.08);
-  border-color: rgba(36, 161, 222, 0.25);
-}
-
-.social-btn.telegram:hover {
-  border-color: #24A1DE;
-  box-shadow: 0 0 16px rgba(36, 161, 222, 0.3);
-}
-
 .social-btn.instagram {
   background: rgba(225, 48, 108, 0.08);
   border-color: rgba(225, 48, 108, 0.25);
