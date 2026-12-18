@@ -786,7 +786,7 @@ function App() {
     let desc = t.seoText;
     let noindex = false;
     let ogType = 'website';
-    const defaultImage = 'https://avotu-book.vercel.app/hero-bg.png';
+    const defaultImage = 'https://avotu-book.vercel.app/hero-bg-v2.svg';
     let image = defaultImage;
 
     if (view === 'CHAPTER' && currentContent) {
