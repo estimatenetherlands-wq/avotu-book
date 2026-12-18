@@ -49,9 +49,9 @@
 /* трещина под шапкой переливается (на главах её анимирует chapter-themes) */
 .app-container:not([data-chapter-theme]) .header::after {
   background: linear-gradient(90deg,
-    transparent 0%, rgba(229, 50, 45, 0.55) 20%, rgba(125, 211, 252, 0.7) 35%,
-    rgba(229, 50, 45, 0.55) 50%, rgba(201, 168, 106, 0.6) 65%,
-    rgba(229, 50, 45, 0.55) 80%, transparent 100%);
+    transparent 0%, rgba(124, 92, 246, 0.55) 20%, rgba(125, 211, 252, 0.7) 35%,
+    rgba(124, 92, 246, 0.55) 50%, rgba(167, 139, 250, 0.6) 65%,
+    rgba(124, 92, 246, 0.55) 80%, transparent 100%);
   background-size: 200% 100%;
   animation: ct-shimmer 7s linear infinite;
 }
@@ -59,8 +59,8 @@
 /* заголовок сайта: перелив света по буквам (кроме компактной шапки главы) */
 .app-container:not(:has(.chapter-header)) .header .site-title {
   background: linear-gradient(100deg,
-    #9a958b 0%, #e8e4dc 18%, #ffffff 26%, #ffd2a8 32%, #ffffff 38%,
-    #e8e4dc 50%, #bae6fd 64%, #e8e4dc 72%, #9a958b 100%);
+    #8d92c2 0%, #eceaff 18%, #ffffff 26%, #ffd2a8 32%, #ffffff 38%,
+    #eceaff 50%, #bae6fd 64%, #eceaff 72%, #8d92c2 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -84,7 +84,7 @@
 /* футер: рунный ромб пульсирует, футер проявляется */
 .footer::before {
   animation: ct-pulse 3.2s ease-in-out infinite;
-  text-shadow: 0 0 10px rgba(201, 168, 106, 0.7);
+  text-shadow: 0 0 10px rgba(167, 139, 250, 0.7);
 }
 
 .footer {
@@ -103,7 +103,7 @@
   inset: -1px;
   z-index: -1;
   border-radius: inherit;
-  border: 1px solid var(--fx-ring, rgba(229, 50, 45, 0.55));
+  border: 1px solid var(--fx-ring, rgba(124, 92, 246, 0.55));
   pointer-events: none;
   opacity: 0;
   animation: fx-ring-out 3.2s var(--ease) infinite;
@@ -111,7 +111,7 @@
 
 .social-btn.telegram  { --fx-ring: rgba(36, 161, 222, 0.6); }
 .social-btn.instagram { --fx-ring: rgba(225, 48, 108, 0.6); }
-.social-btn.push      { --fx-ring: rgba(229, 50, 45, 0.7); }
+.social-btn.push      { --fx-ring: rgba(124, 92, 246, 0.7); }
 .social-btn.telegram::after  { animation-delay: 0.6s; }
 .social-btn.instagram::after { animation-delay: 1.2s; }
 
@@ -155,11 +155,11 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(3px 3px at 30px 60px, rgba(255, 200, 120, 0.95), rgba(255, 90, 40, 0.45) 45%, transparent),
+    radial-gradient(3px 3px at 30px 60px, rgba(167, 139, 250, 0.95), rgba(124, 92, 246, 0.45) 45%, transparent),
     radial-gradient(2px 2px at 150px 210px, rgba(255, 170, 90, 0.9), transparent),
     radial-gradient(2px 2px at 200px 40px, rgba(255, 110, 50, 0.85), transparent),
     radial-gradient(2.5px 2.5px at 90px 140px, rgba(125, 211, 252, 0.85), transparent),
-    radial-gradient(2px 2px at 60px 90px, rgba(232, 228, 220, 0.35), transparent),
+    radial-gradient(2px 2px at 60px 90px, rgba(214, 219, 255, 0.35), transparent),
     radial-gradient(3px 3px at 260px 300px, rgba(180, 175, 165, 0.25), transparent);
   background-size:
     240px 300px,
@@ -177,9 +177,9 @@
        пунктирное кольцо крутится быстрее --- */
 .app-container:has(.chapter-list) .hero-content::before {
   background:
-    conic-gradient(from var(--fx-angle), transparent 0deg, rgba(229, 50, 45, 0.22) 60deg, transparent 120deg,
-      rgba(125, 211, 252, 0.18) 200deg, transparent 260deg, rgba(201, 168, 106, 0.16) 320deg, transparent 360deg),
-    radial-gradient(circle, rgba(7, 7, 8, 0.6) 0%, rgba(7, 7, 8, 0.25) 55%, transparent 70%);
+    conic-gradient(from var(--fx-angle), transparent 0deg, rgba(124, 92, 246, 0.22) 60deg, transparent 120deg,
+      rgba(125, 211, 252, 0.18) 200deg, transparent 260deg, rgba(167, 139, 250, 0.16) 320deg, transparent 360deg),
+    radial-gradient(circle, rgba(5, 6, 26, 0.6) 0%, rgba(5, 6, 26, 0.25) 55%, transparent 70%);
   animation:
     fx-portal-breathe 7s ease-in-out infinite,
     fx-angle-spin 24s linear infinite;
@@ -212,7 +212,7 @@
 .chapter-list button {
   background-image:
     linear-gradient(110deg, transparent 40%, rgba(125, 211, 252, 0.13) 50%, transparent 60%),
-    linear-gradient(90deg, rgba(22, 22, 28, 0.9), rgba(13, 13, 16, 0.85));
+    linear-gradient(90deg, rgba(20, 26, 69, 0.9), rgba(13, 13, 16, 0.85));
   background-size: 250% 100%, 100% 100%;
   background-position: -150% 0, 0 0;
   background-repeat: no-repeat;
@@ -226,7 +226,7 @@
   box-shadow:
     -6px 0 18px -10px rgba(125, 211, 252, 0.7),
     0 10px 26px rgba(0, 0, 0, 0.45),
-    0 0 22px rgba(229, 50, 45, 0.14);
+    0 0 22px rgba(124, 92, 246, 0.14);
   /* fx-rise-in остаётся в списке с теми же параметрами — иначе карточка
      заново «проявится» после ухода курсора */
   animation:
@@ -255,17 +255,17 @@
 /* базовая палитра (пламя) */
 .character-card,
 .character-feature {
-  --fx-c1: #e5322d;
-  --fx-c2: #c9a86a;
-  --fx-glow: rgba(229, 50, 45, 0.35);
-  --fx-text: #f2665c;
+  --fx-c1: #7c5cf6;
+  --fx-c2: #a78bfa;
+  --fx-glow: rgba(124, 92, 246, 0.35);
+  --fx-text: #b7a6ff;
   --fx-seal: "ᛟ";
   --fx-spin: 6s;
 }
 
 /* чередование для карточек без узнаваемого имени (низкая специфичность) */
 :where(.character-card):nth-child(5n+2) { --fx-c1: #7dd3fc; --fx-c2: #c4b5fd; --fx-glow: rgba(125, 211, 252, 0.35); --fx-text: #a5e4ff; --fx-seal: "ϟ"; }
-:where(.character-card):nth-child(5n+3) { --fx-c1: #c9a86a; --fx-c2: #fde68a; --fx-glow: rgba(201, 168, 106, 0.35); --fx-text: #e2c58c; --fx-seal: "ᛉ"; }
+:where(.character-card):nth-child(5n+3) { --fx-c1: #a78bfa; --fx-c2: #d8ccff; --fx-glow: rgba(167, 139, 250, 0.35); --fx-text: #e2c58c; --fx-seal: "ᛉ"; }
 :where(.character-card):nth-child(5n+4) { --fx-c1: #e879f9; --fx-c2: #22d3ee; --fx-glow: rgba(232, 121, 249, 0.32); --fx-text: #f0abfc; --fx-seal: "◈"; }
 :where(.character-card):nth-child(5n+5) { --fx-c1: #2dd4bf; --fx-c2: #6366f1; --fx-glow: rgba(45, 212, 191, 0.3); --fx-text: #5eead4; --fx-seal: "ᛞ"; }
 
@@ -275,7 +275,7 @@
   :has(img[alt*="Авоту"]), :has(img[alt*="авоту"]), [aria-label*="Авоту"]) {
   --fx-c1: #ff4d2e;
   --fx-c2: #ffb347;
-  --fx-glow: rgba(255, 77, 46, 0.42);
+  --fx-glow: rgba(124, 92, 246, 0.42);
   --fx-text: #ff8a66;
   --fx-seal: "ᚲ";
   --fx-spin: 3s;
@@ -311,8 +311,8 @@
   :has(img[alt*="janavar" i]), :has(img[src*="janavar" i]),
   :has(img[alt*="Джанавар"]), :has(img[alt*="джанавар"]), [aria-label*="Джанавар"]) {
   --fx-c1: #9ca3af;
-  --fx-c2: #c9a86a;
-  --fx-glow: rgba(201, 168, 106, 0.35);
+  --fx-c2: #a78bfa;
+  --fx-glow: rgba(167, 139, 250, 0.35);
   --fx-text: #d6c08f;
   --fx-seal: "ᚹ";
   --fx-spin: 7s;
@@ -336,7 +336,7 @@
 }
 
 .character-index-title {
-  background: linear-gradient(100deg, var(--rune) 0%, #fde68a 25%, var(--rune) 50%, #fde68a 75%, var(--rune) 100%);
+  background: linear-gradient(100deg, var(--rune) 0%, #d8ccff 25%, var(--rune) 50%, #d8ccff 75%, var(--rune) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -478,10 +478,10 @@
   font-size: 0.95rem;
   line-height: 1;
   color: var(--fx-text);
-  background: radial-gradient(circle, #16161c 55%, #0b0b0e 100%);
+  background: radial-gradient(circle, #141a45 55%, #070a2e 100%);
   border: 1px solid color-mix(in srgb, var(--fx-c1) 60%, transparent);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(7, 7, 8, 0.9), 0 0 14px var(--fx-glow);
+  box-shadow: 0 0 0 3px rgba(5, 6, 26, 0.9), 0 0 14px var(--fx-glow);
   pointer-events: none;
   transition: box-shadow 0.3s var(--ease);
 }
@@ -489,7 +489,7 @@
 .character-card:hover .character-card-body::after,
 .character-card:focus-visible .character-card-body::after,
 .character-card.active .character-card-body::after {
-  box-shadow: 0 0 0 3px rgba(7, 7, 8, 0.9), 0 0 22px var(--fx-glow), 0 0 6px var(--fx-c1);
+  box-shadow: 0 0 0 3px rgba(5, 6, 26, 0.9), 0 0 22px var(--fx-glow), 0 0 6px var(--fx-c1);
   animation: ct-portal-spin calc(var(--fx-spin) * 2) linear infinite;
 }
 
@@ -523,7 +523,7 @@
    ========================================================================= */
 
 .lore-kicker {
-  background: linear-gradient(100deg, var(--rune) 0%, #fde68a 25%, var(--rune) 50%, #fde68a 75%, var(--rune) 100%);
+  background: linear-gradient(100deg, var(--rune) 0%, #d8ccff 25%, var(--rune) 50%, #d8ccff 75%, var(--rune) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -565,7 +565,7 @@
   pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--flame), var(--lightning), var(--flame), transparent);
   background-size: 200% 100%;
-  box-shadow: 0 0 12px rgba(229, 50, 45, 0.35);
+  box-shadow: 0 0 12px rgba(124, 92, 246, 0.35);
   animation: ct-shimmer 5s linear infinite;
 }
 
@@ -574,8 +574,8 @@
 }
 
 .lore-fact:hover {
-  background: rgba(201, 168, 106, 0.05);
-  box-shadow: inset 0 0 22px rgba(201, 168, 106, 0.1);
+  background: rgba(167, 139, 250, 0.05);
+  box-shadow: inset 0 0 22px rgba(167, 139, 250, 0.1);
 }
 
 .lore-fact-label {
@@ -598,9 +598,9 @@
   translate: -50% 0;
   pointer-events: none;
   background: linear-gradient(180deg,
-    transparent 0%, rgba(229, 50, 45, 0.5) 15%, rgba(125, 211, 252, 0.6) 30%,
-    rgba(229, 50, 45, 0.5) 45%, transparent 50%,
-    rgba(229, 50, 45, 0.5) 65%, rgba(125, 211, 252, 0.6) 80%, rgba(229, 50, 45, 0.5) 95%, transparent 100%);
+    transparent 0%, rgba(124, 92, 246, 0.5) 15%, rgba(125, 211, 252, 0.6) 30%,
+    rgba(124, 92, 246, 0.5) 45%, transparent 50%,
+    rgba(124, 92, 246, 0.5) 65%, rgba(125, 211, 252, 0.6) 80%, rgba(124, 92, 246, 0.5) 95%, transparent 100%);
   background-size: 100% 200%;
   box-shadow: 0 0 10px rgba(125, 211, 252, 0.25);
   -webkit-mask: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
@@ -615,7 +615,7 @@
 }
 
 .lore-section::before {
-  box-shadow: 0 0 8px rgba(201, 168, 106, 0.6);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
   animation: ct-portal-spin 14s linear infinite, ct-pulse 3s ease-in-out infinite;
 }
 
@@ -628,14 +628,14 @@
   width: 40%;
   height: 1px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(201, 168, 106, 0.9), rgba(125, 211, 252, 0.8), transparent);
+  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.9), rgba(125, 211, 252, 0.8), transparent);
   translate: -100% 0;
   animation: fx-line-run 6s var(--ease) infinite;
   animation-delay: calc(var(--fx-i, 0) * 0.7s);
 }
 
 .lore-section h3 {
-  text-shadow: 0 0 14px rgba(229, 50, 45, 0.25);
+  text-shadow: 0 0 14px rgba(124, 92, 246, 0.25);
   animation: fx-text-glow 5s ease-in-out infinite;
   animation-delay: calc(var(--fx-i, 0) * -0.8s);
 }
@@ -716,8 +716,8 @@
 }
 
 @keyframes fx-heavy-pulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0), 0 0 14px var(--fx-glow, rgba(229, 50, 45, 0.2)); }
-  50%      { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 30px var(--fx-glow, rgba(229, 50, 45, 0.4)); }
+  0%, 100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0), 0 0 14px var(--fx-glow, rgba(124, 92, 246, 0.2)); }
+  50%      { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 30px var(--fx-glow, rgba(124, 92, 246, 0.4)); }
 }
 
 @keyframes fx-flicker {
@@ -739,8 +739,8 @@
 }
 
 @keyframes fx-text-glow {
-  0%, 100% { text-shadow: 0 0 10px rgba(229, 50, 45, 0.18); }
-  50%      { text-shadow: 0 0 18px rgba(229, 50, 45, 0.4), 0 0 32px rgba(125, 211, 252, 0.18); }
+  0%, 100% { text-shadow: 0 0 10px rgba(124, 92, 246, 0.18); }
+  50%      { text-shadow: 0 0 18px rgba(124, 92, 246, 0.4), 0 0 32px rgba(125, 211, 252, 0.18); }
 }
 
 @keyframes fx-crack-flow {
@@ -761,7 +761,7 @@
 }
 
 @keyframes fx-border-breathe {
-  0%, 100% { border-color: rgba(229, 50, 45, 0.35); }
+  0%, 100% { border-color: rgba(124, 92, 246, 0.35); }
   50%      { border-color: rgba(125, 211, 252, 0.55); }
 }
 

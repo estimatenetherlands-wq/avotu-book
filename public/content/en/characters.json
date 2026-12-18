@@ -6,31 +6,31 @@
       "id": "anar",
       "name": "Anar",
       "role": "Isekai survivor, lightning mage",
-      "image": "/characters/anar/reference-sheet-v1.webp",
+      "image": "/characters/anar/reference-sheet-v2.svg",
       "shortDescription": "A man from another world with immense magical potential and a dangerous habit of getting angry before he thinks.",
       "description": "Anar looks lazy and detached, but beneath that mask lives fierce loyalty and a rare gift for lightning. In Agdash, he begins searching not for glory, but for a shape strong enough to hold his power.",
       "aliases": [
         "Anar"
       ],
-      "avatar": "/characters/anar/avatar-v2.webp"
+      "avatar": "/characters/anar/avatar-v4.svg"
     },
     {
       "id": "avotu",
       "name": "Avotu",
       "role": "Fire elf, student of Sivarus",
-      "image": "/characters/avotu/reference-sheet-v1.webp",
+      "image": "/characters/avotu/reference-sheet-v2.svg",
       "shortDescription": "The last known student of Sivarus, a hero with black flame and a memory too heavy to carry.",
       "description": "Avotu carries the guilt of the catastrophe and Biotrix's death. His sword drinks power from the environment, while his black flame has become a mark of strength and a wound that never closes.",
       "aliases": [
         "Avotu"
       ],
-      "avatar": "/characters/avotu/avatar-v2.webp"
+      "avatar": "/characters/avotu/avatar-v4.svg"
     },
     {
       "id": "atysh",
       "name": "Atysh Mamysh",
       "role": "Teleportation mage, brutal leader, the lost student of Sivarus",
-      "image": "/characters/atysh/reference-sheet-v1.svg",
+      "image": "/characters/atysh/reference-sheet-v2.svg",
       "shortDescription": "One of Sivarus’s twelve students, whose body was never found. A hard leader in Utmysh’s mold: he returned with a sword in his chest not to beg for help, but to demand, “Where is Avotu?” — then pulled everyone out from under the portal himself.",
       "description": "Atysh Mamysh vanished at the first rupture of the heavens and was believed dead, though no body was ever found. He opens no passages and moves no one from a distance: he himself vanishes and appears elsewhere in an instant, with a crack of collapsing air, dark smoke and ash, taking only those holding on to him or linked in a living chain of contact. In chapter 28 he appears in the arena hall bleeding, then drags people out from under the portal above the arena in a series of brutal short jumps. Even bleeding out, he does not whine or give up: he gives short, brutal orders and takes responsibility himself. In character he is close to Utmysh — a taciturn, brutal leader and a second center of power beside Avotu and Utmysh. Who wounded him, and where he spent those years, remains unknown.",
       "aliases": [
@@ -38,64 +38,64 @@
         "Mamysh",
         "Atysh Mamysh"
       ],
-      "avatar": "/characters/atysh/avatar-v2.svg"
+      "avatar": "/characters/atysh/avatar-v4.svg"
     },
     {
       "id": "sasha",
       "name": "Sasha / Alexander",
       "role": "Isekai survivor, strategist and diplomat",
-      "image": "/characters/sasha/reference-sheet-v1.webp",
+      "image": "/characters/sasha/reference-sheet-v2.svg",
       "shortDescription": "The one trying to build bridges between the people from Earth and Agdash's dying society.",
       "description": "Alexander thinks in systems and keeps himself disciplined even as the world collapses. In Agsham's palace he becomes the group's voice, negotiator, and structure-seeker.",
       "aliases": [
         "Sasha",
         "Alexander"
       ],
-      "avatar": "/characters/sasha/avatar-v2.webp"
+      "avatar": "/characters/sasha/avatar-v4.svg"
     },
     {
       "id": "yura",
       "name": "Yura / Yuri",
       "role": "Isekai survivor, mine foreman",
-      "image": "/characters/yura/reference-sheet-v1.webp",
+      "image": "/characters/yura/reference-sheet-v2.svg",
       "shortDescription": "Nervous energy turned into discipline, order, and work.",
       "description": "Yura finds a place in the chaos of Agdash's Eastern Mine. He is afraid, but he does not stop: panic becomes instructions, shifts, markings, and survival for the people around him.",
       "aliases": [
         "Yura",
         "Yuri"
       ],
-      "avatar": "/characters/yura/avatar-v2.webp"
+      "avatar": "/characters/yura/avatar-v4.svg"
     },
     {
       "id": "zhenya",
       "name": "Zhenya / Evgeny",
       "role": "Isekai survivor, mechanic-inventor",
-      "image": "/characters/zhenya/reference-sheet-v1.webp",
+      "image": "/characters/zhenya/reference-sheet-v2.svg",
       "shortDescription": "A man who found a workshop in hell and immediately started repairing reality with a wrench.",
       "description": "Zhenya quickly becomes at home in the Mechanics' Guild. Where locals see mana flows and tradition, he sees levers, valves, pressure, and a chance to build weapons that buy his friends another day.",
       "aliases": [
         "Zhenya",
         "Evgeny"
       ],
-      "avatar": "/characters/zhenya/avatar-v2.webp"
+      "avatar": "/characters/zhenya/avatar-v4.svg"
     },
     {
       "id": "ravan",
       "name": "Ravan",
       "role": "Isekai survivor, fighter and medic",
-      "image": "/characters/ravan/reference-sheet-v1.webp",
+      "image": "/characters/ravan/reference-sheet-v2.svg",
       "shortDescription": "A blunt, physically strong, stubborn protector of the group.",
       "description": "Ravan is used to being a pillar, so helplessness in the new world hits him hard. Training, the pneumatic gauntlet, and sharp jokes become his way of becoming useful again.",
       "aliases": [
         "Ravan"
       ],
-      "avatar": "/characters/ravan/avatar-v2.webp"
+      "avatar": "/characters/ravan/avatar-v4.svg"
     },
     {
       "id": "utmysh",
       "name": "Utmysh",
       "role": "The Black Mask, arena legend",
-      "image": "/characters/utmysh/reference-sheet-v1.webp",
+      "image": "/characters/utmysh/reference-sheet-v2.svg",
       "shortDescription": "A six-time arena champion hiding his face, name, and reason for returning.",
       "description": "Utmysh vanished after his sixth victory and became a rumor used to frighten young fighters. Now he is near the arena again, preferring the name Mask and seeing Anar as a fire without form.",
       "aliases": [
@@ -104,155 +104,155 @@
         "The Black Mask",
         "Mask"
       ],
-      "avatar": "/characters/utmysh/avatar-v3.webp"
+      "avatar": "/characters/utmysh/avatar-v4.svg"
     },
     {
       "id": "yashil",
       "name": "Yashil",
       "role": "Goblin, hero of kindness",
-      "image": "/characters/yashil/reference-sheet-v1.webp",
+      "image": "/characters/yashil/reference-sheet-v2.svg",
       "shortDescription": "A small goblin who proves compassion can be stronger than a sword.",
       "description": "Yashil survives the destruction of his home and still chooses to help. His quiet kindness changes Kirakh, Rene, Djanavar, and even Avotu, because in a dying world he dares not to become empty.",
       "aliases": [
         "Yashil"
       ],
-      "avatar": "/characters/yashil/avatar-v2.webp"
+      "avatar": "/characters/yashil/avatar-v4.svg"
     },
     {
       "id": "djanavar",
       "name": "Djanavar",
       "role": "Werewolf, lone wolf",
-      "image": "/characters/djanavar/reference-sheet-v1.webp",
+      "image": "/characters/djanavar/reference-sheet-v2.svg",
       "shortDescription": "A werewolf with a huge axe, lazy bravado, and a heart far too loyal for his own legend.",
       "description": "Djanavar loves claiming he is a lone wolf, yet he keeps appearing exactly when his friends need protection. His jokes are rough, his axe is enormous, and his loyalty runs deeper than he admits.",
       "aliases": [
         "Djanavar",
         "Janavar"
       ],
-      "avatar": "/characters/djanavar/avatar-v2.webp"
+      "avatar": "/characters/djanavar/avatar-v4.svg"
     },
     {
       "id": "kirah",
       "name": "Kirakh",
       "role": "Demon of Zakhan seeking redemption",
-      "image": "/characters/kirah/reference-sheet-v1.webp",
+      "image": "/characters/kirah/reference-sheet-v2.svg",
       "shortDescription": "A monster forged for destruction who hates his own hands.",
       "description": "Kirakh was made as a weapon of the Legion, but the pain he feels over the evil he has done proves something living remains inside. Beside Yashil, he learns to choose protection over ruin.",
       "aliases": [
         "Kirakh"
       ],
-      "avatar": "/characters/kirah/avatar-v2.webp"
+      "avatar": "/characters/kirah/avatar-v4.svg"
     },
     {
       "id": "rene",
       "name": "Rene",
       "role": "Fox outcast, blade and cynicism",
-      "image": "/characters/rene/reference-sheet-v1.webp",
+      "image": "/characters/rene/reference-sheet-v2.svg",
       "shortDescription": "A stylish, sarcastic, dangerous companion of Yashil.",
       "description": "Rene pretends not to care because that makes survival easier. Behind smoke, daggers, and mockery is someone still capable of staying by the fire when others are afraid.",
       "aliases": [
         "Rene",
         "René"
       ],
-      "avatar": "/characters/rene/avatar-v2.webp"
+      "avatar": "/characters/rene/avatar-v4.svg"
     },
     {
       "id": "stephanie",
       "name": "Stefani",
       "role": "Fire elf from Agdash",
-      "image": "/characters/stephanie/reference-sheet-v1.webp",
+      "image": "/characters/stephanie/reference-sheet-v2.svg",
       "shortDescription": "A stubborn student with a small flame and a large will.",
       "description": "Stefani lacks the power of great mages, but she keeps training beyond the walls of Agdash. In her, Anar sees a mirror image: she has purpose, but not enough strength.",
       "aliases": [
         "Stefani"
       ],
-      "avatar": "/characters/stephanie/avatar-v2.webp"
+      "avatar": "/characters/stephanie/avatar-v4.svg"
     },
     {
       "id": "agsham",
       "name": "Agsham",
       "role": "King of Agdash",
-      "image": "/characters/agsham/reference-sheet-v1.webp",
+      "image": "/characters/agsham/reference-sheet-v2.svg",
       "shortDescription": "The old fire elf king ruling a city on the edge of the end.",
       "description": "Agsham was once a legend, but now his flame is almost gone. He does not believe in beautiful salvation, but he understands the price of every day Agdash still survives.",
       "aliases": [
         "Agsham",
         "King Agsham"
       ],
-      "avatar": "/characters/agsham/avatar-v3.webp"
+      "avatar": "/characters/agsham/avatar-v4.svg"
     },
     {
       "id": "brann",
       "name": "Brann",
       "role": "Master of the Mechanics' Guild",
-      "image": "/characters/brann/reference-sheet-v1.webp",
+      "image": "/characters/brann/reference-sheet-v2.svg",
       "shortDescription": "A one-eyed dwarf mechanic with a prosthetic arm and the temper of an overheated boiler.",
       "description": "Brann is rude, loud, and brilliant. His workshop in Agdash is where Zhenya's Earth-born mechanics collide with local crystals, steam, and explosions.",
       "aliases": [
         "Brann"
       ],
-      "avatar": "/characters/brann/avatar-v3.webp"
+      "avatar": "/characters/brann/avatar-v4.svg"
     },
     {
       "id": "gryz",
       "name": "Gryz",
       "role": "The orc from Anar's cell",
-      "image": "/characters/gryz/reference-sheet-v1.webp",
+      "image": "/characters/gryz/reference-sheet-v2.svg",
       "shortDescription": "A drunken orc in whom Anar unexpectedly sees another stranger among his own.",
       "description": "Gryz is unpleasant, crude, and almost always drunk, but behind the stink and fists lives the same emptiness that crushes many survivors. Anar spends fifteen days with him in an Agdash prison.",
       "aliases": [
         "Gryz"
       ],
-      "avatar": "/characters/gryz/avatar-v2.webp"
+      "avatar": "/characters/gryz/avatar-v4.svg"
     },
     {
       "id": "valtor",
       "name": "Lord Valtor",
       "role": "Vampire lord",
-      "image": "/characters/valtor/reference-sheet-v1.webp",
+      "image": "/characters/valtor/reference-sheet-v2.svg",
       "shortDescription": "A cold observer leading dead legions through the end of the world.",
       "description": "Valtor is not a mindless monster. He is ancient, polite, calculating, and dangerous, and his interest in Yashil comes from recognizing how rare true fire is.",
       "aliases": [
         "Valtor",
         "Lord Valtor"
       ],
-      "avatar": "/characters/valtor/avatar-v2.webp"
+      "avatar": "/characters/valtor/avatar-v4.svg"
     },
     {
       "id": "biotrix",
       "name": "Biotrix",
       "role": "Forest elf from Avotu's memory",
-      "image": "/characters/biotrix/reference-sheet-v1.webp",
+      "image": "/characters/biotrix/reference-sheet-v2.svg",
       "shortDescription": "Avotu's love and a living memory of the world before the catastrophe.",
       "description": "Biotrix appears in Avotu's memories as warmth, green life, and trust torn apart with the sky. Her death is one of the wounds that made his black flame stop giving warmth.",
       "aliases": [
         "Biotrix"
       ],
-      "avatar": "/characters/biotrix/avatar-v2.webp"
+      "avatar": "/characters/biotrix/avatar-v4.svg"
     },
     {
       "id": "sivarus",
       "name": "Sivarus",
       "role": "Legendary ancient mage",
-      "image": "/characters/sivarus/reference-sheet-v1.webp",
+      "image": "/characters/sivarus/reference-sheet-v2.svg",
       "shortDescription": "The teacher of twelve students and a name left in myth after an age died.",
       "description": "Sivarus studied the fabric of the world and left behind students empowered by fragments of his colossal force. Biotrix died at the first rupture; Avotu found some of them dead, and Atysh Mamysh vanished without a trace.",
       "aliases": [
         "Sivarus"
       ],
-      "avatar": "/characters/sivarus/avatar-v2.webp"
+      "avatar": "/characters/sivarus/avatar-v4.svg"
     },
     {
       "id": "zahan",
       "name": "Zakhan",
       "role": "Demon overlord",
-      "image": "/characters/zahan/reference-sheet-v1.webp",
+      "image": "/characters/zahan/reference-sheet-v2.svg",
       "shortDescription": "A demon commander whose legions fight the portal creatures.",
       "description": "Zakhan is cruel and organized, but even his war is not simple storybook evil. His demons fight for control over a collapsing reality where every side is already drowning.",
       "aliases": [
         "Zakhan"
       ],
-      "avatar": "/characters/zahan/avatar-v2.webp"
+      "avatar": "/characters/zahan/avatar-v4.svg"
     }
   ]
 }

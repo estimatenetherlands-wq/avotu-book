@@ -1,10 +1,10 @@
 /* Reader comments under a chapter: same quiet cards as lore questions. */
-.chapter-comments{margin-top:36px;padding-top:24px;border-top:1px solid rgba(212,175,55,.25);text-align:left}
+.chapter-comments{margin-top:36px;padding-top:24px;border-top:1px solid rgba(139,124,246,.25);text-align:left}
 .chapter-comments h3{margin:0 0 16px;font-size:1.15rem}
 .chapter-comments-empty,.chapter-comments-note{opacity:.8;text-indent:0;line-height:1.6}
 .chapter-comments-note{font-size:.92rem}
 .chapter-comments-list{display:grid;gap:14px;margin-bottom:20px}
-.chapter-comment{box-sizing:border-box;min-width:0;padding:16px 20px;border:1px solid rgba(212,175,55,.32);border-radius:12px;background:rgba(212,175,55,.05)}
+.chapter-comment{box-sizing:border-box;min-width:0;padding:16px 20px;border:1px solid rgba(139,124,246,.32);border-radius:12px;background:rgba(139,124,246,.05)}
 .chapter-comment-meta{margin:0 0 8px;opacity:.85;font-size:.92rem;text-indent:0}
 .chapter-comment p{line-height:1.65;overflow-wrap:anywhere;text-indent:0}
 .chapter-comments-add{margin:20px 0 10px;text-indent:0}

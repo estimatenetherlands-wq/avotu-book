@@ -55,7 +55,7 @@
   font-size: 1rem;
   line-height: 1.45;
   color: var(--text);
-  background: rgba(232, 228, 220, 0.03);
+  background: rgba(214, 219, 255, 0.03);
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   cursor: pointer;
