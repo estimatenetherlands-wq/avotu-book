@@ -18,19 +18,19 @@
       "id": "avotu",
       "name": "Avotu",
       "role": "Fire elf, student of Sivarus",
-      "image": "/characters/avotu/reference-sheet-v3.svg",
+      "image": "/characters/avotu/reference-sheet-v4.svg",
       "shortDescription": "The last known student of Sivarus, a hero with black flame and a memory too heavy to carry.",
       "description": "Avotu carries the guilt of the catastrophe and Biotrix's death. His sword drinks power from the environment, while his black flame has become a mark of strength and a wound that never closes.",
       "aliases": [
         "Avotu"
       ],
-      "avatar": "/characters/avotu/avatar-v5.svg"
+      "avatar": "/characters/avotu/avatar-v6.svg"
     },
     {
       "id": "atysh",
       "name": "Atysh Mamysh",
       "role": "Teleportation mage, brutal leader, the lost student of Sivarus",
-      "image": "/characters/atysh/reference-sheet-v4.svg",
+      "image": "/characters/atysh/reference-sheet-v5.svg",
       "shortDescription": "One of Sivarus’s twelve students, whose body was never found. A hard leader in Utmysh’s mold: he returned with a sword in his chest not to beg for help, but to demand, “Where is Avotu?” — then pulled everyone out from under the portal himself.",
       "description": "Atysh Mamysh vanished at the first rupture of the heavens and was believed dead, though no body was ever found. He opens no passages and moves no one from a distance: he himself vanishes and appears elsewhere in an instant, with a crack of collapsing air, dark smoke and ash, taking only those holding on to him or linked in a living chain of contact. In chapter 28 he appears in the arena hall bleeding, then drags people out from under the portal above the arena in a series of brutal short jumps. Even bleeding out, he does not whine or give up: he gives short, brutal orders and takes responsibility himself. In character he is close to Utmysh — a taciturn, brutal leader and a second center of power beside Avotu and Utmysh. Who wounded him, and where he spent those years, remains unknown.",
       "aliases": [
@@ -38,13 +38,13 @@
         "Mamysh",
         "Atysh Mamysh"
       ],
-      "avatar": "/characters/atysh/avatar-v6.svg"
+      "avatar": "/characters/atysh/avatar-v7.svg"
     },
     {
       "id": "sasha",
       "name": "Sasha / Alexander",
       "role": "Isekai survivor, strategist and diplomat",
-      "image": "/characters/sasha/reference-sheet-v2.svg",
+      "image": "/characters/sasha/reference-sheet-v3.svg",
       "shortDescription": "The one trying to build bridges between the people from Earth and Agdash's dying society.",
       "description": "Alexander thinks in systems and keeps himself disciplined even as the world collapses. In Agsham's palace he becomes the group's voice, negotiator, and structure-seeker.",
       "aliases": [
@@ -110,7 +110,7 @@
       "id": "yashil",
       "name": "Yashil",
       "role": "Goblin, hero of kindness",
-      "image": "/characters/yashil/reference-sheet-v2.svg",
+      "image": "/characters/yashil/reference-sheet-v3.svg",
       "shortDescription": "A small goblin who proves compassion can be stronger than a sword.",
       "description": "Yashil survives the destruction of his home and still chooses to help. His quiet kindness changes Kirakh, Rene, Djanavar, and even Avotu, because in a dying world he dares not to become empty.",
       "aliases": [
@@ -122,7 +122,7 @@
       "id": "djanavar",
       "name": "Djanavar",
       "role": "Werewolf, lone wolf",
-      "image": "/characters/djanavar/reference-sheet-v2.svg",
+      "image": "/characters/djanavar/reference-sheet-v3.svg",
       "shortDescription": "A werewolf with a huge axe, lazy bravado, and a heart far too loyal for his own legend.",
       "description": "Djanavar loves claiming he is a lone wolf, yet he keeps appearing exactly when his friends need protection. His jokes are rough, his axe is enormous, and his loyalty runs deeper than he admits.",
       "aliases": [
@@ -172,7 +172,7 @@
       "id": "agsham",
       "name": "Agsham",
       "role": "King of Agdash",
-      "image": "/characters/agsham/reference-sheet-v2.svg",
+      "image": "/characters/agsham/reference-sheet-v3.svg",
       "shortDescription": "The old fire elf king ruling a city on the edge of the end.",
       "description": "Agsham was once a legend, but now his flame is almost gone. He does not believe in beautiful salvation, but he understands the price of every day Agdash still survives.",
       "aliases": [
@@ -197,7 +197,7 @@
       "id": "gryz",
       "name": "Gryz",
       "role": "The orc from Anar's cell",
-      "image": "/characters/gryz/reference-sheet-v2.svg",
+      "image": "/characters/gryz/reference-sheet-v3.svg",
       "shortDescription": "A drunken orc in whom Anar unexpectedly sees another stranger among his own.",
       "description": "Gryz is unpleasant, crude, and almost always drunk, but behind the stink and fists lives the same emptiness that crushes many survivors. Anar spends fifteen days with him in an Agdash prison.",
       "aliases": [

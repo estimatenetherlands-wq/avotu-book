@@ -1905,7 +1905,6 @@ function App() {
             {currentIdx !== null && currentIdx !== undefined && (
               <figure className="chapter-art">
                 <picture>
-                  <source media="(max-width: 640px)" srcSet={`/chapter-headers/chapter-${String(currentIdx + 1).padStart(2, '0')}-mobile.svg`} />
                   <img
                     src={`/chapter-headers/chapter-${String(currentIdx + 1).padStart(2, '0')}.svg`}
                     alt={lang === 'ru' ? `Иллюстрация к главе: ${currentContent.title}` : `Illustration for the chapter: ${currentContent.title}`}

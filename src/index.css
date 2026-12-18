@@ -651,12 +651,6 @@ img {
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), 0 0 36px rgba(124, 92, 246, 0.18);
 }
 
-@media (max-width: 640px) {
-  .chapter-art img {
-    aspect-ratio: 4 / 5;
-  }
-}
-
 /* --- Обложка книги на главной --- */
 .book-cover-block {
   margin: 1.75rem auto 2rem;
