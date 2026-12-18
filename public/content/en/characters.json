@@ -18,13 +18,13 @@
       "id": "avotu",
       "name": "Avotu",
       "role": "Fire elf, student of Sivarus",
-      "image": "/characters/avotu/reference-sheet-v2.svg",
+      "image": "/characters/avotu/reference-sheet-v3.svg",
       "shortDescription": "The last known student of Sivarus, a hero with black flame and a memory too heavy to carry.",
       "description": "Avotu carries the guilt of the catastrophe and Biotrix's death. His sword drinks power from the environment, while his black flame has become a mark of strength and a wound that never closes.",
       "aliases": [
         "Avotu"
       ],
-      "avatar": "/characters/avotu/avatar-v4.svg"
+      "avatar": "/characters/avotu/avatar-v5.svg"
     },
     {
       "id": "atysh",

@@ -22,13 +22,13 @@
       "id": "avotu",
       "name": "Авоту",
       "role": "Огненный эльф, ученик Сиваруса",
-      "image": "/characters/avotu/reference-sheet-v2.svg",
+      "image": "/characters/avotu/reference-sheet-v3.svg",
       "shortDescription": "Последний известный ученик Сиваруса, герой с черным пламенем и слишком тяжелой памятью.",
       "description": "Авоту несет на себе вину за катастрофу и гибель Биотрикс. Его меч впитывает силу окружающей среды, а черное пламя стало знаком не только силы, но и внутренней раны.",
       "aliases": [
         "Авоту"
       ],
-      "avatar": "/characters/avotu/avatar-v4.svg"
+      "avatar": "/characters/avotu/avatar-v5.svg"
     },
     {
       "id": "atysh",
