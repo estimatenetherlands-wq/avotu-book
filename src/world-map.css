@@ -1,4 +1,10 @@
 .content-wrapper.map-wide{max-width:1500px}
+/* Карта — не текстовая страница: снимаем с секции колонку .book-content
+   (max-width:800px и паддинги 3rem в index.css). Без этого сцена сжималась
+   в узкий портретный столбец (~344px), а ландшафтный холст 7314×4114
+   вписывался в него тонкой полосой посередине высокой пустой сцены. */
+.book-content.world-map{max-width:1460px;padding:2rem 1.5rem 2.25rem}
+@media (max-width:720px){.book-content.world-map{padding:1.25rem .75rem 1.5rem}}
 .world-map-caption{margin:12px 0 18px;line-height:1.6;color:var(--muted);font-size:.95rem}
 .world-map .avotu-interactive-map{margin:0 -6px}
 @media (max-width:720px){.world-map .avotu-interactive-map{margin:0}}
