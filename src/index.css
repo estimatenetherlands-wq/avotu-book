@@ -46,7 +46,11 @@
   --radius: 10px;
   --radius-lg: 14px;
   --tap: 44px;
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 280ms;
+  --dur-slow: 600ms;
 
   /* --- Совместимость со старыми именами переменных --- */
   --bg-color: var(--ash-950);
@@ -683,12 +687,12 @@ html {
   position: absolute;
   left: 50%;
   bottom: 6px;
-  width: 0;
+  width: 100%;
   height: 1px;
   background: var(--lightning);
   box-shadow: var(--glow-lightning);
-  transform: translateX(-50%);
-  transition: width 0.2s var(--ease);
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 0.25s var(--ease-out);
 }
 
 .nav-link.active, .nav-link:hover {
@@ -698,7 +702,7 @@ html {
 }
 
 .nav-link.active::after, .nav-link:hover::after {
-  width: 100%;
+  transform: translateX(-50%) scaleX(1);
 }
 
 .nav-link.active {

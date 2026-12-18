@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './chapter-themes.css';
 import './site-fx.css';
+import './motion.css';
+import { initMotion, playPageIn } from './motion.js';
 import { applyChapterTheme } from './chapter-themes';
 import { BLOG_POSTS } from './blog';
 // Quiz (questions + its CSS) is a separate chunk: most readers never open
@@ -620,6 +622,14 @@ function App() {
   useEffect(() => {
     applyChapterTheme(view === 'CHAPTER' && currentIdx !== null ? currentIdx + 1 : null);
   }, [view, currentIdx, loading]);
+
+  // Motion layer: scroll reveal + hero parallax, set up once. Inert when
+  // the reader prefers reduced motion (see motion.js / motion.css).
+  useEffect(() => { initMotion(); }, []);
+
+  // Soft fade + rise whenever the route-level view changes. Scroll position
+  // is already set by the router at this point, so nothing jumps.
+  useEffect(() => { playPageIn(); }, [view, currentIdx, blogSlug, currentLoreFile]);
 
   const characterById = useMemo(() => {
     return new Map(characters.map((character) => [character.id, character]));

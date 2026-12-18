@@ -1,0 +1,176 @@
+/* =========================================================================
+   AVOTU — MOTION LAYER
+   Подключается последним (после index.css, chapter-themes.css, site-fx.css).
+   Только transform и opacity: ни одного layout-свойства в анимациях.
+   Кривые и длительности — общая система: --ease/--ease-out и --dur-* из
+   :root (index.css). prefers-reduced-motion почти всё отключает, параллакс
+   и reveal дополнительно выключены в motion.js.
+   Карта (.map-wide, .avotu-interactive-map) этим файлом не трогается.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ
+   Класс .mv-enter вешает playPageIn() (motion.js) на <main> при смене
+   маршрута. Прокрутка при этом уже выполнена роутером мгновенно, поэтому
+   подъём мягкий и без дёргания.
+   ------------------------------------------------------------------------- */
+.content-wrapper.mv-enter {
+  animation: mv-page-in 0.42s var(--ease-out) both;
+}
+
+@keyframes mv-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   2. ПОЯВЛЕНИЕ ПРИ ПРОКРУТКЕ
+   .mv-reveal вешает motion.js только на блоки НИЖЕ первого экрана (то, что
+   уже видно, не прячется никогда). После проигрывания классы снимаются,
+   и блок возвращается к своим обычным transition.
+   ------------------------------------------------------------------------- */
+.mv-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.mv-reveal.mv-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+  transition-delay: var(--mv-delay, 0ms);
+}
+
+/* -------------------------------------------------------------------------
+   3. МИКРОВЗАИМОДЕЙСТВИЯ
+   ------------------------------------------------------------------------- */
+
+/* пункты меню: мягкая смена цвета (подчёркивание — в index.css, на scaleX) */
+.nav-link {
+  transition:
+    color 0.22s var(--ease-out),
+    text-shadow 0.22s var(--ease-out);
+}
+
+/* кнопки: лёгкий подъём при наведении, «нажатие» при клике */
+.nav-btn {
+  transition:
+    border-color 0.22s var(--ease-out),
+    color 0.22s var(--ease-out),
+    background-color 0.22s var(--ease-out),
+    box-shadow 0.25s var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+.nav-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* карточки персонажей: та же кривая, чуть длиннее; нажатие — мягкий вдавлив */
+.character-card {
+  transition:
+    border-color 0.25s var(--ease-out),
+    transform var(--dur-med) var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.character-card:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* карточки глав: нажатие в тон существующему hover-сдвигу из site-fx */
+.chapter-list button:active {
+  transform: translate(2px, -2px) scale(0.99);
+}
+
+/* обычные ссылки в тексте и подвале: мягкая смена цвета */
+.book-content a:not(.nav-btn),
+.lore-content a:not(.nav-btn),
+.footer a {
+  transition:
+    color 0.2s var(--ease-out),
+    text-shadow 0.2s var(--ease-out);
+}
+
+/* на сенсорных экранах hover-подъём кнопок не залипает */
+@media (hover: none) {
+  .nav-btn:hover {
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   4. HERO ГЛАВНОЙ
+   Параллакс заголовка делает motion.js (transform на .hero-content при
+   прокрутке). Здесь — медленное «дыхание» слоя искр поверх существующей
+   анимации fx-embers. На мобильных site-fx искры останавливает — поэтому
+   дыхание только на широких экранах.
+   ------------------------------------------------------------------------- */
+.app-container:has(.chapter-list) .hero-content {
+  will-change: transform;
+}
+
+@media (min-width: 769px) {
+  .app-container:has(.chapter-list) .header::before {
+    animation:
+      fx-embers 18s linear infinite,
+      mv-breathe 9s ease-in-out infinite;
+  }
+}
+
+@keyframes mv-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   5. ДОСТУПНОСТЬ: при reduced motion слой движения почти выключен
+   (motion.js в этом режиме не инициализируется вовсе — это страховка).
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .content-wrapper.mv-enter {
+    animation: none;
+  }
+
+  .mv-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mv-reveal.mv-in {
+    transition: none;
+  }
+
+  .app-container:has(.chapter-list) .header::before {
+    animation: none;
+  }
+
+  .app-container:has(.chapter-list) .hero-content {
+    will-change: auto;
+    transform: none;
+  }
+
+  .nav-btn:hover,
+  .nav-btn:active,
+  .character-card:active,
+  .chapter-list button:active {
+    transform: none;
+  }
+}
