@@ -1,6 +1,32 @@
 // Blog posts for Avotu. Add a post: one object, both languages.
 export const BLOG_POSTS = [
   {
+    slug: 'the-dome-over-agdash',
+    date: '2026-12-18',
+    ru: {
+      title: 'Купол над Агдашем: как город держится в главе 29',
+      description: 'Глава 29 «Пока держится» уже на сайте. Разбираем купол над порталом: смены магов по восемь часов, монстры, которые воскресают сильнее, и почему эвакуации не будет.',
+      paragraphs: [
+        'Глава 29 «Пока держится» вышла на сайте, и в ней Агдаш живёт под куполом. Портал, который нельзя закрыть магией, накрыли барьером — и теперь вся жизнь города зависит от того, сколько продержится этот барьер. Это не стена и не армия. Это смена за сменой магов, которые держат купол по восемь часов и сменяют друг друга, пока не упадут.',
+        'Внутри купола — хуже, чем снаружи. Монстры, запертые с порталом, убивают друг друга, а слабые после смерти возвращаются сильнее. У этого усиления есть предел, и умнее твари не становятся, но крепнет вся стая. А из портала продолжают лезть новые, поэтому давление на купол растёт каждый день, а не падает.',
+        'Все, кто остался внутри, мертвы. Это в городе знают. Эвакуации нет не потому, что король Агшам жесток, а потому что эвакуироваться некуда: за пределами Агдаша свои порталы и свои мёртвые земли. Король знает о положении города всё — и приедет сам, а не пришлёт гонца с приказом держаться.',
+        'Мне было важно показать войну без героизма на показ. Никто не совершает подвиг раз в главу и не уходит под аплодисменты. Люди и эльфы просто делают свою смену: держат купол, хоронят своих, чинят, готовят, дежурят. Авоту в этой главе рядом с Утмышем — они равны по силе и союзники, и именно поэтому могут позволить себе роскошь не спорить, а работать.',
+        'Глава 29 — первая глава финала первой книги, и дальше будет поход: совет уже решает, как закрыть портал надолго, а не на одну смену. Сюжет книги — мой; оформление текста, перевод на английский и публикации делаются с помощью искусственного интеллекта, и я этого не скрываю. Читайте «Пока держится» на сайте — на русском и по-английски, английская версия есть и в аудио.',
+      ],
+    },
+    en: {
+      title: 'The Dome over Agdash: How the City Holds On in Chapter 29',
+      description: 'Chapter 29, "While It Holds", is live. A look at the dome over the portal: eight-hour mage shifts, monsters that resurrect stronger, and why there will be no evacuation.',
+      paragraphs: [
+        'Chapter 29, "While It Holds", is now live, and in it Agdash lives under a dome. The portal that cannot be closed by magic has been covered with a barrier, and now the whole life of the city depends on how long that barrier lasts. It is not a wall and not an army. It is shift after shift of mages holding the dome for eight hours at a time, relieving each other before they drop.',
+        'Inside the dome it is worse than outside. The monsters trapped in with the portal kill each other, and the weak come back from death stronger. There is a limit to that growth, and the creatures do not get any smarter, but the whole pack grows harder to kill. And new ones keep crawling out of the portal, so the pressure on the dome rises every day instead of falling.',
+        'Everyone who stayed inside is dead. The city knows it. There is no evacuation not because King Agsham is cruel, but because there is nowhere to evacuate to: beyond Agdash there are other portals and other dead lands. The king knows everything about the city\'s situation — and he will come himself rather than send a messenger with an order to hold on.',
+        'I wanted to show a war without heroics performed for an audience. Nobody performs a feat once a chapter and walks away to applause. People and elves simply work their shift: they hold the dome, bury their dead, repair, cook, stand watch. In this chapter Avotu stands beside Utmysh — they are equals in strength and allies, and that is exactly why they can afford the luxury of working instead of arguing.',
+        'Chapter 29 is the first chapter of the first book\'s finale, and a march is coming next: the council is already deciding how to close the portal for good, not just for one more shift. The story of this book is mine; the text editing, the English translation and the publishing are done with the help of artificial intelligence, and I do not hide that. Read "While It Holds" on the site — in Russian and in English, and the English version also has audio.',
+      ],
+    },
+  },
+  {
     slug: 'learn-english-with-avotu',
     date: '2026-12-10',
     ru: {
