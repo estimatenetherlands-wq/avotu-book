@@ -1,6 +1,32 @@
 // Blog posts for Avotu. Add a post: one object, both languages.
 export const BLOG_POSTS = [
   {
+    slug: 'atysh-mamysh-the-missing-student',
+    date: '2026-12-20',
+    ru: {
+      title: 'Атыш Мамыш: ученик, которого считали мёртвым',
+      description: 'Атыш Мамыш исчез при первом разрыве небес восемь лет назад, и тела его не нашли. В главе 28 он возвращается — с мечом в груди и одним вопросом: «Где Авоту?» Разбираем его телепортацию и характер.',
+      paragraphs: [
+        'Атыш Мамыш — один из двенадцати учеников Сиваруса. Восемь лет назад, при первом разрыве небес, он исчез, и его записали в мёртвые. Только тела так и не нашли. В мире, где порталы пожирают целые земли, «нет тела» — это не надежда и не приговор. Это просто дыра в списке погибших, которую никто не смог закрыть.',
+        'Его магия — телепортация, но не та, что в красивых сказках. Атыш не открывает проходов и не переносит людей на расстоянии. Он сам мгновенно исчезает и появляется в другом месте — с хлопком схлопнувшегося воздуха, тёмным дымом и пеплом. С собой он может утащить только тех, кто держится за него или замыкает живую цепочку контакта, а цена прыжка растёт от веса, расстояния и числа людей. Поэтому его сила — не побег, а работа вплотную, на вытянутой руке.',
+        'Выглядит он так, что его легко принять за врага: глубокий красный капюшон, лицо полностью в чёрной тени, и из этой тени светятся только красные глаза. Чёрный доспех, кинжал, рваные края одеяния. Он быстрый боец, а не жрец и не парадный воин — и первое впечатление о нём почти всегда неверное, что в этом мире обычное дело.',
+        'В главе 28 он появляется прямо в зале арены, истекая кровью, с мечом в груди. И не просит помощи. Его первый вопрос — требование: «Где Авоту?» А потом, всё ещё истекая кровью, он серией коротких жёстких прыжков вытаскивает людей из-под портала, открывшегося над ареной. Атыш не пессимист и не жертва: он брутальный лидер, близкий по характеру к Утмышу, — приказывает коротко, ответственность берёт на себя и не ноет даже тогда, когда имеет на это полное право.',
+        'Кто его ранил и где он был все эти восемь лет — пока неизвестно, и я не буду делать вид, что ответ уже есть. Это одна из главных нитей финала первой книги. Сюжет и герои — мои; оформление текста, перевод на английский и публикации делаются с помощью искусственного интеллекта, и я этого не скрываю. Карточка Атыша и глава 28 «Где Авоту?» уже на сайте — начните с них, если хотите увидеть его возвращение своими глазами.',
+      ],
+    },
+    en: {
+      title: 'Atysh Mamysh: The Student Everyone Thought Was Dead',
+      description: 'Atysh Mamysh vanished at the first rupture of the heavens eight years ago, and no body was ever found. In Chapter 28 he returns — with a sword in his chest and one question: "Where is Avotu?" A look at his teleportation and his character.',
+      paragraphs: [
+        'Atysh Mamysh is one of Sivarus\'s twelve students. Eight years ago, at the first rupture of the heavens, he vanished and was written off as dead. Except that no body was ever found. In a world where portals devour whole lands, "no body" is neither hope nor a verdict. It is simply a hole in the list of the dead that nobody managed to close.',
+        'His magic is teleportation, but not the kind from pretty fairy tales. Atysh opens no passages and moves no one from a distance. He himself vanishes in an instant and appears elsewhere — with a crack of collapsing air, dark smoke and ash. He can only take those who are holding on to him or linked in a living chain of contact, and the price of a jump grows with weight, distance and the number of people. So his power is not an escape trick; it is work at arm\'s length.',
+        'He looks like someone easy to mistake for an enemy: a deep red hood, a face completely lost in black shadow, and only red eyes glowing out of that shadow. Black armor, a dagger, torn hems. He is a fast fighter, not a priest and not a parade warrior — and the first impression of him is almost always wrong, which in this world is nothing unusual.',
+        'In Chapter 28 he appears right in the arena hall, bleeding, with a sword in his chest. And he does not beg for help. His first question is a demand: "Where is Avotu?" Then, still bleeding, he drags people out from under the portal that opened above the arena in a series of short, brutal jumps. Atysh is no pessimist and no victim: he is a brutal leader, close in character to Utmysh — he gives short orders, takes responsibility himself, and does not whine even when he would have every right to.',
+        'Who wounded him, and where he has been all these eight years, is still unknown — and I will not pretend the answer is already there. It is one of the main threads of the first book\'s finale. The story and the characters are mine; the text editing, the English translation and the publishing are done with the help of artificial intelligence, and I do not hide that. Atysh\'s character card and Chapter 28, "Where Is Avotu?", are already on the site — start there if you want to see his return with your own eyes.',
+      ],
+    },
+  },
+  {
     slug: 'the-dome-over-agdash',
     date: '2026-12-18',
     ru: {
