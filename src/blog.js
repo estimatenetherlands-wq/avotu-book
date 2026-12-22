@@ -1,6 +1,32 @@
 // Blog posts for Avotu. Add a post: one object, both languages.
 export const BLOG_POSTS = [
   {
+    slug: 'utmysh-the-equal',
+    date: '2026-12-22',
+    ru: {
+      title: 'Утмыш: тот, кто почти равен Авоту',
+      description: 'В мире Avotu почти нет равных огненному эльфу Авоту по силе. Утмыш — исключение: боец арены, который дал Анару право спонсорства и учит его не побеждать в одиночку, а держать славу командой.',
+      paragraphs: [
+        'Сила Авоту — мера, которой в этом мире меряют всех остальных, и почти никто рядом не встаёт. Утмыш встаёт. Он почти равен Авоту по силе, и это не комплимент из вежливости и не слух с трибун: это факт, с которым считаются и бойцы, и те, кто делает на бойцов ставки. Когда такой человек говорит тихо, его слушают не из страха. Его слушают, потому что он редко говорит зря.',
+        'Читатель встречает Утмыша на арене в главах 26–27 — и встречает не в бою, а за столом переговоров и на тренировке. Именно Утмыш кладёт перед Анаром маленькую чёрную табличку — право спонсорства. В мире, где имя бойца стоит денег, а чужое имя может стоить жизни, это не подарок и не одолжение. Это ставка, которую сильный делает на того, в ком разглядел силу.',
+        'Его самая известная фраза звучит почти как пословица арены: «Турниры выигрывают одиночки. Но славу удерживают команды. Один сильный боец — это зрелище. Пять сильных бойцов — это сила, с которой приходится считаться». Утмыш не романтизирует одиночек. Он сам мог бы быть главным зрелищем любой арены — и вместо этого собирает вокруг себя тех, кто удержит результат, когда зрелище закончится.',
+        'Как наставник он жёстче многих врагов. Двести повторений одного движения — не обсуждаются. Жалобы не злят его и не смягчают: он просто не поворачивает головы. Никаких вдохновляющих речей, никакого «верь в себя». Утмыш учит так, как сам выжил: повторением, дисциплиной и холодной оценкой — этого хватит, чтобы пройти первый этап, а дальше посмотрим. Рядом с Авоту в главе 29 он стоит уже как равный союзник: двое сильнейших не спорят, кто главнее, а работают.',
+        'Утмыш — напоминание, что в увядающем мире выживает не самый громкий и не самый эффектный. Выживает тот, кто умеет быть сильным среди сильных и не тратить силу на позу. Сюжет и герои книги — мои; оформление текста, перевод на английский и публикации делаются с помощью искусственного интеллекта, и я этого не скрываю. Утмыша вы встретите в главах 26–27 и дальше в главе 29 «Пока держится» — все они уже на сайте, на русском и по-английски, английская версия есть и в аудио.',
+      ],
+    },
+    en: {
+      title: 'Utmysh: The One Who Is Almost Avotu\'s Equal',
+      description: 'Almost no one in the world of AVOTU matches the fire elf Avotu in strength. Utmysh is the exception: an arena fighter who gave Anar the right of sponsorship and teaches him not to win alone, but to hold glory as a team.',
+      paragraphs: [
+        'Avotu\'s strength is the measure everyone else in this world is measured by, and almost no one stands level with it. Utmysh does. He is almost Avotu\'s equal in strength, and that is not a polite compliment or a rumor from the stands: it is a fact that fighters reckon with, and so do the people who bet on fighters. When a man like that speaks quietly, people listen not out of fear. They listen because he rarely wastes words.',
+        'The reader meets Utmysh at the arena in Chapters 26–27 — and meets him not in a fight, but at a negotiating table and in training. It is Utmysh who sets a small black plate in front of Anar: the right of sponsorship. In a world where a fighter\'s name is worth money, and someone else\'s name can cost a life, that is neither a gift nor a favor. It is a bet that a strong man places on someone in whom he has seen strength.',
+        'His best-known line sounds almost like an arena proverb: "Tournaments are won by loners. But glory is held on to by teams. One strong fighter is entertainment. Five strong fighters are a force people have to reckon with." Utmysh does not romanticize loners. He could be the main spectacle of any arena himself — and instead he gathers around him the people who will hold the result when the spectacle is over.',
+        'As a mentor he is harsher than many enemies. Two hundred repetitions of the same movement are not up for discussion. Complaints neither anger nor soften him: he simply does not turn his head. No inspiring speeches, no "believe in yourself". Utmysh teaches the way he himself survived: by repetition, discipline and cold assessment — that will be enough to survive the first stage, and after that we shall see. Beside Avotu in Chapter 29 he already stands as an equal ally: the two strongest do not argue over who is in charge; they work.',
+        'Utmysh is a reminder that in a fading world the survivor is not the loudest or the flashiest. The survivor is the one who knows how to be strong among the strong and not waste strength on posing. The story and the characters of this book are mine; the text editing, the English translation and the publishing are done with the help of artificial intelligence, and I do not hide that. You will meet Utmysh in Chapters 26–27 and again in Chapter 29, "While It Holds" — all of them are already on the site, in Russian and in English, and the English version also has audio.',
+      ],
+    },
+  },
+  {
     slug: 'atysh-mamysh-the-missing-student',
     date: '2026-12-20',
     ru: {
