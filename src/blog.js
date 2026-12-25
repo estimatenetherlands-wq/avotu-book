@@ -1,6 +1,32 @@
 // Blog posts for Avotu. Add a post: one object, both languages.
 export const BLOG_POSTS = [
   {
+    slug: 'fire-elves-red-skin-black-flame',
+    date: '2026-12-24',
+    ru: {
+      title: 'Красная кожа и чёрное пламя: кто такие огненные эльфы',
+      description: 'У огненных эльфов Avotu красная кожа, а вместо волос по голове ходит чёрное пламя. В Агдаше это обычное дело, а за его стенами их принимают за демонов. Разбираем, каково жить с такой внешностью в увядающем мире.',
+      paragraphs: [
+        'Огненного эльфа в этом мире видно издалека: красная кожа и чёрное пламя вместо волос, которое не гаснет и не обжигает самого носителя. Для Авоту это не костюм и не проклятие — это просто то, как он родился. Пламя на голове у него с детства, и внутри Агдаша на это давно никто не обращает внимания: в городе, где рядом живут люди с Земли, гидроли и ещё полдюжины рас, внешность — последнее, по чему судят.',
+        'За стенами Агдаша всё наоборот. Во многих землях огненных эльфов принимают за демонов: красная кожа, огонь на голове — в глазах крестьянина или стражника на чужой дороге этого достаточно, чтобы схватиться за оружие. Никакой магии и никакого злого умысла для такого приговора не нужно — хватает страха и старых сказок. Поэтому эльф в пути — это всегда риск: его могут не пустить в деревню, не продать ему еду или попытаться прогнать, как нечисть.',
+        'Самое горькое в этом то, что огненные эльфы — не пришельцы и не порождения порталов. Они жили в этом мире задолго до первого разрыва небес восемь лет назад. Но катастрофа всё перемешала: порталы принесли настоящих чудовищ, люди напуганы, и под подозрение попадает каждый, кто выглядит «не так». Чужая внешность стала удобной мишенью для страха, у которого нет лица.',
+        'Авоту несёт эту внешность через всю книгу — и ни разу не прячет её. Ни капюшона, чтобы «не пугать», ни попыток казаться своим среди чужих. В Агдаше он — маг и боец, которого знают по делам. Вне Агдаша он сначала «демон», и только потом — человек, которому придётся доказывать, что он пришёл не жечь, а помогать. Это не делает его жертвой: он просто живёт в мире, где первое впечатление почти всегда лжёт, и платит за эту ложь полную цену.',
+        'Если вы только начинаете книгу, присмотритесь к этим сценам: почти каждый новый народ в увядающем мире встречает чужака по коже и пламени, а провожает — по поступкам. Сюжет и герои книги — мои; оформление текста, перевод на английский и публикации делаются с помощью искусственного интеллекта, и я этого не скрываю. Начать можно с главы 1 «Пепел и пламя» и карточки Авоту на сайте — книга выходит на русском и по-английски, английская версия есть и в аудио.',
+      ],
+    },
+    en: {
+      title: 'Red Skin and Black Flame: Who the Fire Elves Are',
+      description: 'The fire elves of AVOTU have red skin, and black flame moves across their heads instead of hair. In Agdash that is ordinary; beyond its walls they are mistaken for demons. A look at what it means to live with such a face in a fading world.',
+      paragraphs: [
+        'A fire elf in this world can be seen from far away: red skin and black flame instead of hair, a flame that never goes out and never burns its bearer. For Avotu this is neither a costume nor a curse — it is simply how he was born. The flame on his head has been there since childhood, and inside Agdash nobody has paid it any attention for a long time: in a city where humans from Earth, hydroli and half a dozen other races live side by side, appearance is the last thing anyone is judged by.',
+        'Beyond the walls of Agdash it is the opposite. In many lands, fire elves are mistaken for demons: red skin, fire on the head — in the eyes of a peasant or a guard on a foreign road, that is enough to reach for a weapon. No magic and no evil intent are needed for such a verdict; fear and old tales are quite enough. So an elf on the road is always a risk: he may be refused entry to a village, refused food, or chased away like something unclean.',
+        'The bitterest part is that fire elves are neither newcomers nor creatures of the portals. They lived in this world long before the first rupture of the heavens eight years ago. But the catastrophe mixed everything up: the portals brought real monsters, people are frightened, and everyone who looks "wrong" falls under suspicion. A foreign appearance has become a convenient target for a fear that has no face of its own.',
+        'Avotu carries this appearance through the whole book — and never once hides it. No hood pulled down "so as not to scare anyone", no attempts to pass for one of the locals among strangers. In Agdash he is a mage and a fighter known by his deeds. Outside Agdash he is a "demon" first, and only then a man who will have to prove he came not to burn, but to help. That does not make him a victim: he simply lives in a world where first impressions almost always lie, and he pays the full price for that lie.',
+        'If you are just starting the book, watch for these scenes: almost every new people in the fading world meets a stranger by his skin and his flame, and sees him off by his deeds. The story and the characters of this book are mine; the text editing, the English translation and the publishing are done with the help of artificial intelligence, and I do not hide that. You can start with Chapter 1, "Ash and Flame", and Avotu\'s character card on the site — the book is published in Russian and in English, and the English version also has audio.',
+      ],
+    },
+  },
+  {
     slug: 'utmysh-the-equal',
     date: '2026-12-22',
     ru: {
