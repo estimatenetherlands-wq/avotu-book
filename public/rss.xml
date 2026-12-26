@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Avotu — блог</title>
+    <link>https://avotu-book.vercel.app/blog</link>
+    <atom:link href="https://avotu-book.vercel.app/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Статьи о мире «Хроник Увядающего Мира»: персонажи, лор и закулисье книги Avotu.</description>
+    <language>ru</language>
+    <lastBuildDate>Sat, 26 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Клинок Природы: меч, который пьёт бурю</title>
+      <link>https://avotu-book.vercel.app/blog/blade-of-nature-drinks-the-storm</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/blade-of-nature-drinks-the-storm</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Клинок Природы — метеоритный меч Авоту, зачарованный Сиварусом. Он впитывает пепел, ветер и грозу и обращает силу умирающего мира против него самого. Разбираем, что клинок делает в главах 3 и 4 и чего он не умеет.</description>
+    </item>
+    <item>
+      <title>Красная кожа и чёрное пламя: кто такие огненные эльфы</title>
+      <link>https://avotu-book.vercel.app/blog/fire-elves-red-skin-black-flame</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/fire-elves-red-skin-black-flame</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+      <description>У огненных эльфов Avotu красная кожа, а вместо волос по голове ходит чёрное пламя. В Агдаше это обычное дело, а за его стенами их принимают за демонов. Разбираем, каково жить с такой внешностью в увядающем мире.</description>
+    </item>
+    <item>
+      <title>Утмыш: тот, кто почти равен Авоту</title>
+      <link>https://avotu-book.vercel.app/blog/utmysh-the-equal</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/utmysh-the-equal</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>В мире Avotu почти нет равных огненному эльфу Авоту по силе. Утмыш — исключение: боец арены, который дал Анару право спонсорства и учит его не побеждать в одиночку, а держать славу командой.</description>
+    </item>
+    <item>
+      <title>Атыш Мамыш: ученик, которого считали мёртвым</title>
+      <link>https://avotu-book.vercel.app/blog/atysh-mamysh-the-missing-student</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/atysh-mamysh-the-missing-student</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Атыш Мамыш исчез при первом разрыве небес восемь лет назад, и тела его не нашли. В главе 28 он возвращается — с мечом в груди и одним вопросом: «Где Авоту?» Разбираем его телепортацию и характер.</description>
+    </item>
+    <item>
+      <title>Купол над Агдашем: как город держится в главе 29</title>
+      <link>https://avotu-book.vercel.app/blog/the-dome-over-agdash</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/the-dome-over-agdash</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Глава 29 «Пока держится» уже на сайте. Разбираем купол над порталом: смены магов по восемь часов, монстры, которые воскресают сильнее, и почему эвакуации не будет.</description>
+    </item>
+    <item>
+      <title>Учить английский по тёмному фэнтези: как работает Avotu Learn</title>
+      <link>https://avotu-book.vercel.app/blog/learn-english-with-avotu</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/learn-english-with-avotu</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Avotu Learn: читайте 28 глав тёмного фэнтези по-английски, нажимайте на незнакомое слово и сразу видите перевод и другие значения. Бесплатно, с озвучкой глав.</description>
+    </item>
+    <item>
+      <title>Порталы, пепел и Биотрикс: мир Avotu</title>
+      <link>https://avotu-book.vercel.app/blog/portals-and-biotrix</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/portals-and-biotrix</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Как устроен мир Avotu: первый разрыв восемь лет назад, порталы, которых нельзя закрыть магией, двенадцать учеников Сиваруса и погибшая Биотрикс.</description>
+    </item>
+    <item>
+      <title>Пятеро друзей с Земли: Анар, Саша, Юра, Женя и Раван</title>
+      <link>https://avotu-book.vercel.app/blog/five-friends-from-earth</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/five-friends-from-earth</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Герои Avotu: маг молний Анар, стратег Саша, бригадир Юра, механик Женя и боец-медик Раван. Пустые сосуды, впитывающие ману чужого мира.</description>
+    </item>
+    <item>
+      <title>Джанавар и волчьи фразы: «Ауф» в мире Avotu</title>
+      <link>https://avotu-book.vercel.app/blog/dzhanavar-wolf-phrases</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/dzhanavar-wolf-phrases</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Джанавар — волк-оборотень из Avotu, который говорит местными волчьими фразами: «Волк слабее льва и тигра, но в цирке не выступает». Ленивый философ с гигантским топором.</description>
+    </item>
+  </channel>
+</rss>

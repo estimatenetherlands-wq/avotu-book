@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>AVOTU — blog</title>
+    <link>https://avotu-book.vercel.app/blog?lang=en</link>
+    <atom:link href="https://avotu-book.vercel.app/rss-en.xml" rel="self" type="application/rss+xml"/>
+    <description>Posts about the world of Chronicles of a Fading World: characters, lore and behind the scenes of AVOTU.</description>
+    <language>en</language>
+    <lastBuildDate>Sat, 26 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>The Blade of Nature: The Sword That Drinks the Storm</title>
+      <link>https://avotu-book.vercel.app/blog/blade-of-nature-drinks-the-storm?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/blade-of-nature-drinks-the-storm?lang=en</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>The Blade of Nature is Avotu’s meteorite sword, enchanted by Sivarus. It drinks ash, wind and storm, and turns the force of a dying world against itself. A look at what the blade does in Chapters 3 and 4 — and what it cannot do.</description>
+    </item>
+    <item>
+      <title>Red Skin and Black Flame: Who the Fire Elves Are</title>
+      <link>https://avotu-book.vercel.app/blog/fire-elves-red-skin-black-flame?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/fire-elves-red-skin-black-flame?lang=en</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+      <description>The fire elves of AVOTU have red skin, and black flame moves across their heads instead of hair. In Agdash that is ordinary; beyond its walls they are mistaken for demons. A look at what it means to live with such a face in a fading world.</description>
+    </item>
+    <item>
+      <title>Utmysh: The One Who Is Almost Avotu's Equal</title>
+      <link>https://avotu-book.vercel.app/blog/utmysh-the-equal?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/utmysh-the-equal?lang=en</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Almost no one in the world of AVOTU matches the fire elf Avotu in strength. Utmysh is the exception: an arena fighter who gave Anar the right of sponsorship and teaches him not to win alone, but to hold glory as a team.</description>
+    </item>
+    <item>
+      <title>Atysh Mamysh: The Student Everyone Thought Was Dead</title>
+      <link>https://avotu-book.vercel.app/blog/atysh-mamysh-the-missing-student?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/atysh-mamysh-the-missing-student?lang=en</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Atysh Mamysh vanished at the first rupture of the heavens eight years ago, and no body was ever found. In Chapter 28 he returns — with a sword in his chest and one question: "Where is Avotu?" A look at his teleportation and his character.</description>
+    </item>
+    <item>
+      <title>The Dome over Agdash: How the City Holds On in Chapter 29</title>
+      <link>https://avotu-book.vercel.app/blog/the-dome-over-agdash?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/the-dome-over-agdash?lang=en</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Chapter 29, "While It Holds", is live. A look at the dome over the portal: eight-hour mage shifts, monsters that resurrect stronger, and why there will be no evacuation.</description>
+    </item>
+    <item>
+      <title>Learning English with Dark Fantasy: How Avotu Learn Works</title>
+      <link>https://avotu-book.vercel.app/blog/learn-english-with-avotu?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/learn-english-with-avotu?lang=en</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Avotu Learn: read 28 chapters of dark fantasy in English, tap any unknown word and instantly see its translation and other meanings. Free, with chapter audio.</description>
+    </item>
+    <item>
+      <title>Portals, Ash and Biotrix: The World of AVOTU</title>
+      <link>https://avotu-book.vercel.app/blog/portals-and-biotrix?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/portals-and-biotrix?lang=en</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How the world of AVOTU works: the first rupture eight years ago, portals that magic cannot close, the twelve students of Sivarus, and the fallen Biotrix.</description>
+    </item>
+    <item>
+      <title>Five Friends from Earth: Anar, Sasha, Yura, Zhenya and Ravan</title>
+      <link>https://avotu-book.vercel.app/blog/five-friends-from-earth?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/five-friends-from-earth?lang=en</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>The heroes of AVOTU: lightning mage Anar, strategist Sasha, foreman Yura, mechanic Zhenya, and fighter-medic Ravan. Empty vessels absorbing the mana of an alien world.</description>
+    </item>
+    <item>
+      <title>Dzhanavar and the Wolf Sayings: "Auff" in the World of AVOTU</title>
+      <link>https://avotu-book.vercel.app/blog/dzhanavar-wolf-phrases?lang=en</link>
+      <guid isPermaLink="true">https://avotu-book.vercel.app/blog/dzhanavar-wolf-phrases?lang=en</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Dzhanavar is the werewolf of AVOTU who speaks in local wolf sayings: "A wolf is weaker than a lion and a tiger, but a wolf does not perform in a circus." A lazy philosopher with a giant axe.</description>
+    </item>
+  </channel>
+</rss>

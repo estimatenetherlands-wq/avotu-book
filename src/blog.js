@@ -1,6 +1,32 @@
 // Blog posts for Avotu. Add a post: one object, both languages.
 export const BLOG_POSTS = [
   {
+    slug: 'blade-of-nature-drinks-the-storm',
+    date: '2026-12-26',
+    ru: {
+      title: 'Клинок Природы: меч, который пьёт бурю',
+      description: 'Клинок Природы — метеоритный меч Авоту, зачарованный Сиварусом. Он впитывает пепел, ветер и грозу и обращает силу умирающего мира против него самого. Разбираем, что клинок делает в главах 3 и 4 и чего он не умеет.',
+      paragraphs: [
+        'У Авоту почти ничего не осталось от прежней жизни: ни учителя, ни братьев по оружию, ни мира, который он знал до первого разрыва небес восемь лет назад. Но Клинок Природы всё ещё при нём. Это метеоритный меч, зачарованный самим Сиварусом, учителем Авоту, — и это не просто острое железо. Клинок не столько режет, сколько пьёт: он впитывает агрессивную силу того, что происходит вокруг, и меняет свои свойства под неё.',
+        'Впервые по-настоящему мы видим это в главе 3, у руин Обсерватории Сиваруса. Авоту вторые сутки идёт через пепельные пустоши и у алтарного зала расправляется с демонами-мародёрами. Клинок там впитывает пепел и ветер, и вокруг него закручивается абразивная аура пыли. Меч не создаёт силу из ничего — он берёт то, чем пустошь и так пытается убить путника, и обращает это против врагов своего хозяина.',
+        'Настоящий экзамен клинок держит в главе 4, когда пятеро друзей с Земли добираются до Обсерватории прямо в кислотную бурю. Авоту вонзает Клинок Природы в пол зала — и клинок впитывает грозу. Вокруг зала встаёт электрический купол, который держит бурю и не пускает внутрь гигантских сколопендр, тянущихся к воде и радиации. Для пятерых землян, у которых нет ни магии, ни оружия против этого мира, это первый раз, когда сила этого мира работает на них, а не против них.',
+        'Важно и то, чего клинок не умеет. Он не закрывает порталы и не чинит ткань мироздания — порталы в этом мире вообще не магия и не заговор, а гангрена реальности, и одним мечом её не вырезать. Клинок не даёт бесконечной силы: нет вокруг бури, пепла или ветра — нечего и пить. Он отзывается вибрацией и гудением, когда активируется, но остаётся инструментом в руке, а не отдельным героем. Решает всё равно тот, кто его держит, — и платит за решения тоже он.',
+        'Поэтому Клинок Природы — это, по сути, весь Авоту в одном предмете: он берёт худшее, что бросает в него умирающий мир, и превращает это в защиту для тех, кто рядом. Если вы только начинаете книгу, обратите внимание на сцены глав 3 и 4 — там клинок показан честнее всего. Сюжет и герои книги — мои; оформление текста, перевод на английский и публикации делаются с помощью искусственного интеллекта, и я этого не скрываю. Начать можно с главы 1 «Пепел и пламя» — книга выходит на русском и по-английски, английская версия есть и в аудио.',
+      ],
+    },
+    en: {
+      title: 'The Blade of Nature: The Sword That Drinks the Storm',
+      description: 'The Blade of Nature is Avotu’s meteorite sword, enchanted by Sivarus. It drinks ash, wind and storm, and turns the force of a dying world against itself. A look at what the blade does in Chapters 3 and 4 — and what it cannot do.',
+      paragraphs: [
+        'Avotu has almost nothing left of his former life: no teacher, no brothers-in-arms, and no world as he knew it before the first rupture of the heavens eight years ago. But the Blade of Nature is still with him. It is a meteorite sword enchanted by Sivarus himself, Avotu’s teacher — and it is not merely sharp iron. The blade does not so much cut as drink: it absorbs the aggressive force of whatever is happening around it, and changes its properties to match.',
+        'We first truly see this in Chapter 3, at the ruins of the Observatory of Sivarus. Avotu has walked the ash wastes for two days, and by the altar hall he deals with demon marauders. There the blade drinks in ash and wind, and an abrasive aura of dust spins up around it. The sword does not create power out of nothing — it takes what the wastes are already trying to kill the traveller with, and turns it against its bearer’s enemies.',
+        'The blade faces its real test in Chapter 4, when the five friends from Earth reach the Observatory in the middle of an acid storm. Avotu drives the Blade of Nature into the floor of the hall — and the blade drinks the storm. An electric dome rises around the hall, holding back the storm and keeping out the giant scolopendras drawn to water and radiation. For the five Earthlings, who have neither magic nor weapons against this world, it is the first time the power of this world works for them instead of against them.',
+        'What the blade cannot do matters just as much. It does not close portals and it does not mend the fabric of creation — in this world the portals are not magic and not a conspiracy at all, but a gangrene of reality, and no single sword can cut that out. The blade gives no endless power either: if there is no storm, ash or wind around, there is nothing to drink. It answers with a vibration and a hum when it activates, but it remains a tool in a hand, not a hero of its own. The one who holds it still makes the decisions — and pays for them.',
+        'That is why the Blade of Nature is, in essence, all of Avotu in a single object: he takes the worst a dying world throws at him and turns it into protection for those beside him. If you are just starting the book, watch the scenes in Chapters 3 and 4 — the blade is shown most honestly there. The story and the characters of this book are mine; the text editing, the English translation and the publishing are done with the help of artificial intelligence, and I do not hide that. You can start with Chapter 1, “Ash and Flame” — the book is published in Russian and in English, and the English version also has audio.',
+      ],
+    },
+  },
+  {
     slug: 'fire-elves-red-skin-black-flame',
     date: '2026-12-24',
     ru: {

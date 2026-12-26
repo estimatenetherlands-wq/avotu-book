@@ -2081,6 +2081,7 @@ function App() {
                 </button>
               ))}
             </div>
+            <p className="home-description"><a href={lang === 'en' ? '/rss-en.xml' : '/rss.xml'}>RSS · {lang === 'en' ? 'Subscribe to new posts' : 'Подписаться на новые статьи'}</a></p>
             <QuizPromo t={t} onOpen={() => openQuiz()} />
           </section>
         )}
